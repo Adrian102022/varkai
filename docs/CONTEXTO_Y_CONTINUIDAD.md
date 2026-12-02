@@ -1040,3 +1040,9 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 
 - `.github/workflows/checks.yml` reproduce en Linux y Windows con Node.js 24 la instalación con `npm ci`, ESLint, contraste, las pruebas sin servicios de Intelligence y Voice y la compilación de producción de Turbopack. El flujo se ejecuta en PRs y al actualizar `main`. La suite de JWT requiere Supabase Local. El benchmark congelado queda pendiente por la discrepancia previa en el hash de `scoring.mjs`.
 - En Linux pasaron `actionlint`, la instalación, ESLint, contraste, 23 pruebas y la compilación con TypeScript. La primera ejecución de Windows se verificará en GitHub Actions. El cambio sirve para detectar si reaparece el fallo de PostCSS al compilar en Windows.
+
+## 2026-12-02 · Codex · Seguridad, privacidad y reglamento
+
+- Se revisaron Auth, RLS, Intelligence, Voice y la recepción de evidencia. Se restringió el retorno de Auth al origen de la aplicación. El script de Auth Local admite el puerto de Mailpit del entorno de pruebas.
+- Pasaron dos pruebas de rutas de retorno, el flujo completo de Auth con JWT y Mailpit, las comprobaciones de aislamiento de la instancia de prueba, ESLint y Turbopack.
+- Se dejaron borradores de aviso, términos y retención, y se contrastaron los requisitos con las reglas oficiales del hackatón. Falta completar responsable, domicilio y canal de atención y verificar la entrega en el Portal. [Revisión](REVISION_SEGURIDAD_Y_HACKATON.md)

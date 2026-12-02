@@ -495,3 +495,7 @@ npm run build         # ✅ Producción compilada correctamente
 ## 2026-12-02 · Codex · Compilación y pruebas en CI
 
 - Agregó comprobaciones de lint, contraste, Intelligence, Voice y Turbopack en Linux y Windows. `actionlint` y la secuencia completa pasaron en Linux con Node.js 24. La matriz de GitHub Actions comprobará Windows.
+
+## 2026-12-02 · Codex · Seguridad y privacidad
+
+- Validó el retorno interno de Auth, probó RLS con JWT en Supabase Local y registró el alcance de la revisión. Se añadieron borradores de aviso, términos y retención y una comprobación del reglamento.
