@@ -1,0 +1,13 @@
+[
+  {
+    "model": "gpt-oss-120b",
+    "status": 200,
+    "route": "groq/openai/gpt-oss-120b",
+    "returned": "openai/gpt-oss-120b",
+    "fallback": null,
+    "ms": 629.0107,
+    "retryAfter": null,
+    "error": null,
+    "message": ""
+  }
+]

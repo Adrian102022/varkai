@@ -1,0 +1,1032 @@
+# VARK AI y continuidad del proyecto
+
+## 1. Identidad y objetivo
+
+VARK AI es el proyecto del equipo Mexvark para el Hackatón México 2026. Su objetivo es facilitar la cobranza cotidiana de pequeños comercios mexicanos. El lema es **Administra tu negocio hablando.**
+
+### Fuentes del proyecto
+
+- [Documento maestro del proyecto](../VARK_AI_documentacion_v3/00_DOCUMENTOS_MAESTROS/VARK_AI_PROYECTO.md) para el alcance y el calendario.
+- [Maestro de mercado, producto y UX/UI v3](../VARK_AI_documentacion_v3/00_DOCUMENTOS_MAESTROS/VARK_AI_DOCUMENTO_MAESTRO_MERCADO_PRODUCTO_UX_v3.md) para la dirección de producto y diseño.
+- [Brief de benchmarking](../VARK_AI_documentacion_v3/02_CONTEXTO/contexto_benchmark_pos.md) para el método de investigación y la trazabilidad de evidencia.
+
+## 2. Resumen funcional
+
+El MVP busca que un comerciante registre un adeudo, consulte el saldo, solicite un cobro CoDi y vea la confirmación verificada mediante Pey. El flujo admite voz y texto. La base del Día 1 permite comprobar el dictado y corregir el texto en la pantalla. El POS completo queda fuera del MVP.
+
+## 3. Tecnologías y arquitectura
+
+- Next.js App Router, React, TypeScript, Tailwind CSS con PostCSS y ESLint. npm gestiona dependencias y el archivo de bloqueo.
+- El inicio es estático. `components/voice-input.tsx` contiene el estado local y se comunica con la Web Speech API desde el navegador. La transcripción final se agrega al texto existente y sigue editable.
+- Los clientes de Supabase para navegador y servidor viven en `lib/db/supabase/`. El `proxy.ts` de Next.js sincroniza las cookies de las sesiones existentes. El inicio sigue abierto al público.
+- El núcleo PostgreSQL de `profiles`, `businesses` y `business_members` está preparado en dos migraciones locales. `create_business(p_name)` crea un negocio y su primer `owner`. Una clave foránea diferida protege al propietario de referencia. Los flujos de Supabase Auth están diseñados con `getUser()` en el servidor. Más adelante, la IA interpretará la solicitud y el backend validará permisos, importes y confirmaciones. Los saldos provendrán de PostgreSQL. El backend confirmará pagos con evidencia verificada de Pey.
+
+## 4. Estructura actual
+
+```text
+app/                      Inicio, layout y estilos
+components/               Prueba de voz y texto
+lib/ai/                   Adaptador de IA previsto
+lib/payments/             Integración de cobros prevista
+lib/db/supabase/          Clientes para App Router y configuración pública
+lib/domain/               Reglas de negocio previstas
+supabase/migrations/      Esquema, RLS, alta y protección del owner
+supabase/config.jsonc     Configuración del stack local vark-ai-local
+tests/sql/                Pruebas de aislamiento, permisos y propiedad
+tests/supabase/           Prueba HTTP con Auth y PostgREST locales
+docs/                     Continuidad, historial, diseño multiempresa y UX/UI
+proxy.ts                  Renovación de cookies de sesión
+VARK_AI_documentacion_v3/  Maestros y paquete de investigación original
+```
+
+## 5. Estado real
+
+Base técnica del Día 1 disponible en `D:\Hackathon`. Git local está inicializado en `main`, que aún no tiene commits ni remotos configurados. El paquete original de documentación y su ZIP se conservan en la raíz. El README explica cómo ejecutar la aplicación en local.
+
+La conexión de la aplicación a `vark-ai-dev` está verificada. Supabase aceptó la Publishable Key con HTTP `200` y devolvió la referencia `lkaklkvbxgpqwydkxvor`. `.env.local` contiene la URL y la clave pública fuera de Git. Los clientes y el proxy están configurados.
+
+El Prompt 003 dejó lista una propuesta de migración y la probó en PostgreSQL en memoria. Los flujos de autenticación están diseñados y pendientes de implementación. La rama `main` de Supabase está marcada como `PRODUCTION` y requiere autorización antes de cualquier escritura. [Diseño multiempresa](DISENO_DATOS_MULTIEMPRESA.md)
+
+El Prompt 004 auditó el SQL original. El Prompt 005 añadió el alta atómica y la protección del `owner` en una migración incremental. En el Prompt 006 se validaron ambas migraciones en Supabase local y se probó el aislamiento por PostgREST con JWT emitidos por Auth. Se conservó el volumen local tras detener el stack. La aplicación en `main` queda pendiente de comprobación remota en solo lectura y autorización. [Diseño multiempresa](DISENO_DATOS_MULTIEMPRESA.md) · [Auditoría inicial](#anexo-de-auditoría-multiempresa)
+
+En el Prompt 008 se arrancó `vark-ai-local` con el volumen original y Docker Desktop en **Localhost by default**. Las publicaciones efectivas quedaron en `127.0.0.1` y `::1`. Se detuvo el stack con el volumen conservado porque este hito exige exclusivamente `127.0.0.1`. [Validación del reinicio](#prompt-008--reinicio-y-verificación-de-puertos)
+
+En el Prompt 009 el usuario aceptó `127.0.0.1` y `::1` como direcciones válidas. El stack se reinició con el volumen original, los cinco puertos publicados quedaron solo en loopback y pasaron las comprobaciones de PostgreSQL, Auth, PostgREST y Studio, el historial de migraciones, el catálogo y la prueba de aislamiento con JWT reales. El stack quedó en ejecución. [Validación final](#prompt-009--inicio-seguro-y-validación-final)
+
+El Prompt 010 añadió las rutas de autenticación de Next.js. El Prompt 011 corrigió el callback y verificó el flujo de correo con Supabase Local y Mailpit. El panel privado reconoce la sesión al llegar desde el enlace de confirmación. [Verificación del Prompt 011](#prompt-011--confirmación-y-recuperación-por-correo)
+
+El Prompt 012 añadió el onboarding y el panel por negocio. `/app` abre el negocio accesible, ofrece un selector cuando hay más de uno o dirige a `/configurar-negocio` para dar de alta el primero. La migración de alta inicial quedó registrada en Supabase Local. [Diseño del espacio de negocio](DISENO_DATOS_MULTIEMPRESA.md#incorporación-y-negocio-activo)
+
+El prompt adjunto de clientes añadió el directorio de cada negocio en `/app/clientes`. La cuarta migración quedó aplicada únicamente en Supabase Local. [Diseño del directorio](DISENO_DATOS_MULTIEMPRESA.md#directorio-de-clientes)
+
+El prompt adjunto de adeudos habilitó `/app/adeudos`, el historial del cliente y los indicadores del panel. La quinta migración quedó aplicada en Supabase Local. [Diseño financiero](DISENO_DATOS_MULTIEMPRESA.md#adeudos-abonos-y-saldos)
+
+El Prompt 013 añadió `POST /api/webhooks/pey`. El receptor verifica entregas CoDi y conserva los eventos recibidos con estado `pending` para su conciliación posterior. La sexta migración quedó aplicada en Supabase Local. [Contrato de webhooks de Pey](https://docs.pey.mx/docs/webhooks/introduction/)
+
+El rediseño visual añadió navegación por negocio para Resumen, Clientes y Adeudos. El panel destaca el saldo pendiente y los adeudos próximos o vencidos. El acceso, el alta de negocio y el dictado usan la misma marca y los mismos controles. [Sistema visual](DESIGN_SYSTEM.md)
+
+El Prompt 019 añadió el emisor real de QR CoDi de Pey, apagado por defecto. El Prompt 019.1 aplicó `20261129190000_pey_codi_qr.sql` y `20261129191700_vark_pay_presentations.sql` en Supabase Local, preservando el volumen. VARK Pay ofrece QR, celular y enlace de prueba en **Cobros → CoDi**. La primera operación real sigue pendiente de verificar la cuenta receptora y obtener autorización expresa. [VARK Pay](VARK_PAY.md) · [Integración con Pey](PEY_INTEGRATION.md)
+
+El Prompt 020 añadió VARK Intelligence en `/app/inteligencia`. Usa un intérprete determinista para emitir intenciones y lee información de los servicios del negocio. Las escrituras pasan por tarjetas de autorización. Los cobros pasan al punto de cobro existente y las confirmaciones digitales provienen de VARK Verify. [VARK Intelligence](VARK_INTELLIGENCE.md)
+
+El Prompt 020.2 comparó cinco arquitecturas de interpretación locales con Qwen3.5-0.8B y Laya Multilingual. La evaluación recomienda conservar el intérprete determinista A. Las dos arquitecturas con Qwen como único decisor obtuvieron cero casos completamente correctos y la variante con validación E evitó errores críticos a costa de abstenerse de las 77 propuestas de escritura esperadas. [Resultados del benchmark](VARK_MODEL_BENCHMARK.md)
+
+## 6. Funcionalidades terminadas
+
+- Pantalla inicial en español de México con diseño adaptable y acceso directo al dictado.
+- Campo editable que admite escritura y transcripción de voz. El micrófono se abre al pulsar el botón. Se puede cancelar la apertura o detener el dictado.
+- Mensajes para dictado en curso, finalización, silencio, permisos bloqueados, fallo del servicio y navegador incompatible.
+- Protocolo de relevo para futuras IA, documentación de diseño provisional y comandos de instalación, desarrollo y validación.
+- Clientes de Supabase para navegador y servidor, proxy para refrescar cookies y verificación de la conexión al proyecto de desarrollo.
+- Propuesta local de tres tablas relacionadas con `auth.users`, seis políticas RLS y pruebas de aislamiento ejecutadas en PostgreSQL en memoria.
+- RPC de alta con identidad de `auth.uid()`, primer `owner` en la misma transacción y clave foránea que protege al propietario de referencia al confirmar.
+- Stack Supabase local configurado y validado con Docker. Confirmados el alta con primer `owner`, el aislamiento y el bloqueo de escalamiento de roles con JWT reales locales. El Prompt 009 repitió la validación completa con el stack en ejecución y puertos publicados únicamente en `127.0.0.1` y `::1`.
+- Registro, confirmación por correo, inicio y cierre de sesión y recuperación de contraseña de Next.js verificados con cuentas ficticias. El callback establece la cookie antes de devolver una redirección relativa. El panel privado valida al usuario con `getUser()`.
+- Configuración del primer negocio y visualización del espacio activo con la identidad y rol de la cuenta. El panel muestra indicadores de adeudos. Cobros y asistente indican su estado pendiente.
+- Directorio del negocio activo con alta, lista, búsqueda, ficha, edición y eliminación confirmada para `owner` y `admin`. El panel enlaza al directorio del mismo negocio.
+- Registro y consulta de adeudos por cliente, búsqueda y filtros, vencimientos, abonos manuales e historial con saldo calculado en PostgreSQL.
+- Recepción de webhooks CoDi QR y push, con verificación de firma y registro idempotente en una tabla de acceso privilegiado.
+- VARK Pay con tres modalidades de prueba, QR de mostrador, descarga PNG, revisión de destinatario, enlace ficticio, seguimiento y comprobante conciliado por VARK Verify.
+- VARK Intelligence con consultas verificadas, conversación acotada, confirmación explícita para clientes, adeudos y abonos, y borradores que se continúan en Cobros.
+
+## 7. Pendientes
+
+- Preparar la configuración de correo, URL del sitio y redirecciones de cada entorno alojado cuando se autorice su validación. El flujo de correo está comprobado en Supabase Local.
+- Antes de autorizar la aplicación en `main`, comprobar en solo lectura su historial, versión, propiedad de tablas, permisos efectivos y si hay negocios existentes sin `owner`. Los cambios de roles y la transferencia quedan para administración, y la baja de cuentas creadoras requiere una decisión de retención.
+- Las etapas posteriores incluyen solicitudes de cobro, confirmaciones verificadas, reversión auditable de abonos, recordatorios, modelo de IA y despliegue.
+- Falta configurar el endpoint y su secreto en un entorno autorizado por Pey y verificar una entrega de ese entorno. La vinculación de eventos pendientes con adeudos corresponde al hito de conciliación.
+- Probar dictado con audio y permisos reales en los navegadores y dispositivos que se usarán en la demo. Quedan pendientes la verificación del reglamento vigente y una revisión de accesibilidad con lectores de pantalla.
+
+## 8. Archivos creados o modificados
+
+| Área | Archivos creados |
+| --- | --- |
+| Interfaz | `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `components/voice-input.tsx` |
+| Conexión Supabase | `lib/db/supabase/client.ts`, `lib/db/supabase/server.ts`, `lib/db/supabase/env.ts`, `proxy.ts` |
+| Migración y pruebas | `supabase/migrations/20261128002908_multiempresa_rls.sql`, `supabase/migrations/20261128004648_alta_negocio_y_proteccion_owner.sql`, `tests/sql/multiempresa_aislamiento.sql`, `tests/supabase/local-auth.mjs` |
+| Configuración | `.gitignore`, `.env.example`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.mjs`, `postcss.config.mjs`, `supabase/config.jsonc`, `supabase/.gitignore` |
+| Directorios reservados | `.gitkeep` en `lib/ai`, `lib/db`, `lib/domain`, `lib/payments`, `supabase/migrations` y `tests` |
+| Documentación | `README.md`, `AGENTS.md`, `docs/CONTEXTO_Y_CONTINUIDAD.md`, `docs/CHANGELOG.md`, `docs/DESIGN_SYSTEM.md`, `docs/UX_UI_GUIDELINES.md`, `docs/DISENO_DATOS_MULTIEMPRESA.md` |
+
+La instalación y compilación generaron `node_modules/`, `.next/` y `next-env.d.ts`, que Git ignora. La documentación original no recibió cambios.
+
+En el Prompt 002 se creó `.env.local`, que Git ignora, y se actualizaron `.env.example`, `docs/CONTEXTO_Y_CONTINUIDAD.md` y `docs/CHANGELOG.md`.
+
+La integración con App Router actualizó `.env.local`, `package.json`, `package-lock.json`, `README.md`, este documento y `docs/CHANGELOG.md`.
+
+El Prompt 003 creó la migración, la suite SQL y `docs/DISENO_DATOS_MULTIEMPRESA.md`. Actualizó este documento y `docs/CHANGELOG.md`.
+
+El Prompt 004 actualizó únicamente este documento y `docs/CHANGELOG.md`. Se verificó la integridad de la migración y de la suite de aislamiento mediante hashes antes y después de la auditoría.
+
+El Prompt 005 creó la migración incremental, adaptó los datos de prueba y añadió casos a `tests/sql/multiempresa_aislamiento.sql`. Actualizó este documento, `docs/CHANGELOG.md` y `docs/DISENO_DATOS_MULTIEMPRESA.md`. La migración base se conservó byte por byte.
+
+El Prompt 006 creó `supabase/config.jsonc`, `supabase/.gitignore` y `tests/supabase/local-auth.mjs`. Actualizó este documento, `docs/CHANGELOG.md` y `docs/DISENO_DATOS_MULTIEMPRESA.md`. Se verificaron los hashes de las dos migraciones y de `.env.local`.
+
+El Prompt 007 actualizó este documento y `docs/CHANGELOG.md`. Los hashes SHA-256 de `supabase/config.jsonc`, `.env.local` y las dos migraciones coincidieron antes y después.
+
+El Prompt 008 actualizó este documento y `docs/CHANGELOG.md`. Se compararon los hashes SHA-256 de `supabase/config.jsonc`, `.env.local` y las dos migraciones antes y después del reinicio.
+
+El Prompt 009 actualizó este documento, `docs/CHANGELOG.md` y `docs/DISENO_DATOS_MULTIEMPRESA.md`. Los hashes SHA-256 de `supabase/config.jsonc`, `.env.local` y las dos migraciones coincidieron antes y después del arranque. En este entorno el ejecutable de Git no estuvo disponible; el estado de la rama se leyó directamente de `.git` (`main` sin commits ni remotos).
+
+El Prompt 011 reemplazó `app/auth/confirm/{ConfirmClient.tsx,page.tsx,metadata.ts}` con `app/auth/confirm/route.ts` y `app/auth/confirm/error/page.tsx`. Ajustó `app/actualizar-contrasena/{page.tsx,UpdatePasswordClient.tsx}`, `lib/db/supabase/server.ts`, `proxy.ts`, `confirmation.html`, `recovery.html` y sus copias en `supabase/templates/`. Añadió `next.config.ts` para omitir del registro de Next.js la URL del callback y los argumentos de las acciones de servidor. Actualizó este documento y `docs/CHANGELOG.md`. Git confirmó que `main` sigue sin commits.
+
+El Prompt 012 añadió `app/configurar-negocio/{page.tsx,BusinessForm.tsx}`, `components/workspace-header.tsx`, `lib/businesses/{server.ts,actions.ts}` y `supabase/migrations/20261128043130_alta_inicial_idempotente.sql`. Actualizó `app/app/page.tsx`, `tests/supabase/local-auth.mjs`, este documento, `docs/CHANGELOG.md` y `docs/DISENO_DATOS_MULTIEMPRESA.md`. Git seguía en `main` sin commits.
+
+El módulo de clientes añadió `app/app/clientes/{page.tsx,loading.tsx}`, `components/business-selector.tsx`, `components/customers/customer-forms.tsx`, `lib/domain/customers/{rules.ts,store.ts,actions.ts}`, `supabase/migrations/20261128045223_clientes_multiempresa.sql` y `tests/sql/clientes_aislamiento.sql`. Actualizó `app/app/page.tsx`, `lib/businesses/server.ts`, `tests/supabase/local-auth.mjs`, este documento, `docs/CHANGELOG.md` y `docs/DISENO_DATOS_MULTIEMPRESA.md`. Git seguía en `main` sin commits.
+
+La auditoría 011.1 modificó `proxy.ts` y `app/globals.css`, amplió `tests/supabase/local-auth.mjs` y añadió `tests/ui/focus-contrast.mjs`. Actualizó este documento y `docs/CHANGELOG.md`. Git seguía en `main` sin commits.
+
+El módulo financiero añadió `app/app/adeudos/{page,loading}.tsx`, `components/debts/{financial-form,debt-display,customer-debts}.tsx`, `lib/domain/debts/{actions,store,rules}.ts`, `supabase/migrations/20261128051730_adeudos_abonos.sql` y `tests/sql/adeudos_integridad.sql`. Adaptó `app/app/page.tsx`, `app/app/clientes/page.tsx`, `components/business-selector.tsx`, `lib/businesses/server.ts`, `proxy.ts` y `tests/supabase/local-auth.mjs`. Actualizó los tres documentos de continuidad, historial y diseño multiempresa.
+
+El Prompt 013 añadió `app/api/webhooks/pey/route.ts`, `lib/integrations/pey/payment-event.ts`, `lib/db/supabase/admin.ts`, `supabase/migrations/20261128184203_pey_webhook_events.sql` y `tests/webhooks/pey-local.mjs`. Actualizó `.env.example`, `package.json`, `package-lock.json`, este documento y `docs/CHANGELOG.md`. Git seguía en `main` sin commits.
+
+El rediseño añadió `components/workspace-shell.tsx`, siete componentes de `components/ui/` y `components/auth/{auth-frame,auth-field}.tsx`. Modificó `app/globals.css`, `app/layout.tsx`, `app/page.tsx`, `app/app/page.tsx`, las páginas y estados de carga de Clientes y Adeudos, las pantallas y formularios de acceso, registro, recuperación, actualización de contraseña, configuración de negocio y error de confirmación. También ajustó `components/workspace-header.tsx`, `components/business-selector.tsx`, `components/voice-input.tsx`, `components/customers/customer-forms.tsx`, `components/debts/{customer-debts,debt-display,financial-form}.tsx` y `tests/ui/focus-contrast.mjs`. Actualizó la continuidad, el historial y el sistema visual. Git seguía en `main` sin commits.
+
+El dashboard operativo actualizó `app/app/page.tsx` y añadió `components/dashboard/collection-panels.tsx` y `lib/domain/debts/dashboard.ts`. Actualizó este documento y `docs/CHANGELOG.md`. Git seguía en `main` sin commits.
+
+La revisión de Clientes y Adeudos actualizó las dos páginas privadas y `components/customers/customer-forms.tsx`, `components/debts/customer-debts.tsx`, `components/debts/debt-display.tsx` y `components/debts/financial-form.tsx`. Añadió `components/ui/active-filters.tsx` y `components/ui/record-heading.tsx`. Git seguía en `main` sin commits.
+
+El Prompt 017 añadió `app/app/cobros/page.tsx`, `components/checkout/{checkout-form,operation-records}.tsx`, `lib/domain/checkout/{rules,store,actions}.ts`, `supabase/migrations/20261129033524_punto_de_cobro_universal.sql`, `tests/sql/checkout_atomicidad.sql` y `docs/VARK_CHECKOUT.md`. Actualizó el dashboard, la navegación, los tipos de enlace del selector y la sesión, `tests/supabase/local-auth.mjs` y los documentos de continuidad, historial y diseño multiempresa. Git seguía en `main` sin commits.
+
+El Prompt 017.1 añadió `app/motion.css`, `components/motion/{feedback,dashboard-skeleton,navigation-progress}.tsx` y `docs/VARK_MOTION_SYSTEM.md`. Actualizó los estilos globales, la barra de navegación, Dashboard, Adeudos, formularios, Cobros y el indicador visual del dictado. Sustituyó los dos archivos `loading.tsx` de Clientes y Adeudos por progreso en el enlace para conservar la vista anterior mientras se carga la ruta. Actualizó el sistema visual, la guía de UX, continuidad e historial. Git seguía en `main` sin commits.
+
+El Prompt 018 añadió `components/checkout/{verify-draft,verify-records}.tsx`, `lib/payments/{actions,providers,pey,requests}.ts`, `scripts/verify-local.mjs`, `tests/sql/vark_verify.sql` y la octava migración. Actualizó `app/app/cobros/page.tsx`, `components/checkout/{checkout-form,operation-records}.tsx`, `lib/domain/checkout/store.ts`, el receptor y normalizador Pey, `tests/webhooks/pey-local.mjs`, `.env.example` y los documentos de continuidad, historial, Cobros y diseño multiempresa. Añadió tres documentos de arquitectura y seguridad. Git seguía en `main` sin commits.
+
+## 9. Últimos cambios
+
+El panel abre con el nombre del negocio activo y cuatro métricas. El saldo pendiente y los vencidos provienen de `debt_overview`. El conteo de clientes deduplica por cliente con saldo positivo y el de abonos cubre los últimos siete días. Por cobrar separa hasta tres vencidos y tres próximos vencimientos, con enlaces para abrir el adeudo o registrar un abono. Actividad reciente combina hasta cinco altas de adeudos y abonos manuales en orden cronológico inverso. Todas las lecturas usan la sesión existente y el negocio validado en servidor. Iniciar cobro figura como pendiente de CoDi. [CHANGELOG.md](CHANGELOG.md)
+
+Clientes separa el directorio de la ficha y la edición. El nombre abre la ficha, la búsqueda existente por nombre o contacto queda visible como filtro removible, y la ficha reúne contacto, saldo, historial y acciones. Adeudos conserva los filtros por concepto, cliente y estado al regresar desde una ficha. Las filas muestran saldo, estado, vencimiento y acceso a Abonar cuando hay saldo. El estado `pagado` se presenta como **Liquidado**. La captura deja los campos opcionales plegados. El historial conserva los datos de cada abono y agrupa la información secundaria en un detalle desplegable.
+
+**Nuevo cobro** abre `/app/cobros` desde el resumen y la navegación. La operación conserva conceptos libres, total exacto y un comprobante interno. Efectivo guarda una recepción manual. Fiado vincula un adeudo del mismo negocio y consulta su saldo en el historial. CoDi sigue en preparación. [Punto de cobro](VARK_CHECKOUT.md)
+
+El sistema de movimiento centraliza duraciones y curvas. El dashboard presenta métricas escalonadas y un skeleton dentro del panel. En Cobros, las líneas entran y salen con foco conservado y el importe se actualiza de inmediato. Las variantes de verificación y voz reciben estados explícitos y responden a la preferencia de movimiento reducido. [VARK Motion System](VARK_MOTION_SYSTEM.md)
+
+## 10. Decisiones técnicas y motivos
+
+- El proyecto vive en la raíz junto a los documentos fuente. La instalación manual de Next.js permitió crear los archivos del proyecto sin sustituir los que ya estaban.
+- El código de voz se concentra en un componente cliente porque depende de APIs del navegador. Se aceptan el constructor estándar y el prefijado. El texto queda en memoria de la página durante la prueba.
+- Los directorios de capas futuras contienen marcadores vacíos. Las implementaciones entrarán en el hito que les corresponda.
+- El sistema visual usa crema y papel para la operación diaria, azul petróleo para navegación y verde para acciones. La tipografía del sistema evita descargas externas. [Sistema visual](DESIGN_SYSTEM.md)
+- La URL y la Publishable Key son las únicas variables que usan los clientes. La prueba remota utiliza el endpoint de salud, que permite validar la clave sin depender de una tabla.
+- Next.js 16 ejecuta el refresco en `proxy.ts`. Se propagan los cambios de cookies a la solicitud y a la respuesta. El proxy conserva los encabezados de caché de Supabase en escrituras sucesivas. [Guía SSR de Supabase](https://supabase.com/docs/guides/auth/server-side/creating-a-client)
+- Las versiones de Supabase quedaron fijadas en npm. La versión instalada de `@supabase/supabase-js` requiere Node.js 22 o posterior, por lo que el proyecto declara ese mínimo.
+- `profiles.id`, `businesses.created_by` y `business_members.user_id` referencian `auth.users`. `business_members.business_id` liga usuarios con negocios y el par de referencias es único. Los roles se guardan en esa tabla y `created_by` conserva la autoría.
+- RLS permite que el usuario autenticado lea y edite su perfil, lea sus membresías y consulte los negocios a los que pertenece. Los roles `owner` y `admin` pueden renombrar su negocio. Las seis políticas conservan su alcance y la dependencia de `businesses` a `business_members` carece de ciclos.
+- `create_business` es la única función `SECURITY DEFINER`. Verifica `auth.uid()` e `is_anonymous`, valida el nombre, fija el rol `owner` y devuelve un UUID. Su `search_path` está vacío y solo `authenticated` tiene `EXECUTE` entre los roles de la API. La creación y la asignación inicial confirman o revierten juntas.
+- La FK diferida `(id, owner_membership_id)` apunta a una clave única que solo existe para miembros `owner`. Protege eliminaciones y degradaciones del `owner` de referencia sin cambiar los permisos de actualización. La incorporación de otros miembros, el borrado y la transferencia carecen de endpoints. [Operaciones administrativas](DISENO_DATOS_MULTIEMPRESA.md#alta-atómica-y-protección-del-owner)
+- Los `GRANT` existentes limitan la escritura de perfil a `id` y `full_name` al insertar y a `full_name` al actualizar. En negocios se actualiza solo `name`. Las escrituras directas de membresías quedan bloqueadas. Los triggers siguen controlando `updated_at`.
+- Los enlaces de registro usan `type=email` con `token_hash` y llegan a `/app`. El callback acepta `type=signup` de correos previos y lo verifica como `email`. Los enlaces de recuperación conservan `type=recovery` y llegan a `/actualizar-contrasena`, que comprueba la sesión en el servidor. Los destinos son relativos para conservar el host del enlace. [Auth con contraseña en Supabase](https://supabase.com/docs/guides/auth/passwords)
+- El negocio activo se expresa en `/app?negocio=<id>`. En visitas a `/app` sin selector previo en la URL se usa la membresía más antigua. El servidor valida el ID contra las membresías visibles al usuario. El bloqueo de alta se toma por usuario y se libera al terminar la transacción. La cabecera de onboarding restringe la RPC a la primera membresía. [Diseño del espacio de negocio](DISENO_DATOS_MULTIEMPRESA.md#incorporación-y-negocio-activo)
+- El directorio acepta nombres duplicados y contacto opcional. Las acciones de servidor revalidan identidad, negocio y rol. RLS protege el acceso directo y los GRANT impiden mover fichas entre negocios. Los módulos que referencien clientes para historial deberán usar una FK restrictiva por negocio. [Diseño del directorio](DISENO_DATOS_MULTIEMPRESA.md#directorio-de-clientes)
+
+## 11. Problemas y límites conocidos
+
+- El acceso al registro de npm y la comunicación con el proceso de PostCSS requirieron permisos ampliados en el entorno de ejecución. La compilación de producción pasó al permitir esa comunicación. Un aviso de lint en la exportación de PostCSS se corrigió.
+- npm informó que ESLint 9 quedó fuera de soporte. Se usó la versión 9 porque los plugins `react`, `jsx-a11y` e `import` instalados por `eslint-config-next` declaran compatibilidad con versiones hasta esa rama.
+- La disponibilidad del dictado depende del soporte, permisos, contexto seguro y servicio de voz del navegador. El texto se mantiene disponible durante los errores.
+- El acceso al proyecto desde el plugin de administración de Codex quedó sin confirmar en el Prompt 002. La aplicación verificó su conexión directamente con la clave pública proporcionada después.
+- En los prompts anteriores faltaba Docker operativo y las pruebas usaron PGlite. En el Prompt 006 el sandbox denegó el canal de Docker Desktop. Fuera del sandbox, `docker version` y `docker info` confirmaron que el motor Linux estaba activo.
+- La CLI 3.4.0 admite `--network-id` para elegir la red Docker y expone puertos numéricos en `supabase/config.jsonc`. La CLI y el esquema carecen de una opción para fijar `HostIp` en las publicaciones de `supabase start`. La guía propone fijar `com.docker.network.bridge.host_binding_ipv4=127.0.0.1`, que en este equipo conservó la escucha comodín. `supabase stack` es experimental y usa datos separados del volumen del arranque habitual. [Guía local de Supabase](https://supabase.com/docs/guides/local-development) · [Esquema de configuración](https://supabase.com/schemas/config/v1.json) · [Stacks experimentales](https://supabase.com/docs/guides/local-development/running-multiple-local-projects)
+- La confirmación y recuperación de correo quedan fuera de la validación de Auth del Prompt 006.
+- Vector ya reiniciaba antes del Prompt 011 y seguía reiniciando al cierre. Next.js, Auth local y Mailpit respondieron y completaron las pruebas de correo.
+- La referencia a `businesses.created_by` restringe la baja de la cuenta creadora. Se requiere una decisión sobre dicha baja y sobre transferencia de propiedad antes de habilitar esas operaciones.
+- El esquema incremental bloquea perder al `owner` de referencia. Para migrar datos previos sin propietario, un operador debe revisar y corregir ese negocio antes de volver a intentar la aplicación. El relleno usa las membresías existentes y puede actualizar `businesses.updated_at` mediante su trigger.
+- El historial remoto sigue sin confirmar. Las pruebas con JWT reales y los permisos efectivos de la RPC se verificaron en la instancia local. El entorno de destino deberá comprobarse en modo de solo lectura cuando se autorice esa revisión.
+
+## 12. Pruebas ejecutadas
+
+- `npm run lint`. Pasó sin avisos tras corregir la configuración de PostCSS.
+- `npm run build`. Pasó en Windows y generó `/` como ruta estática. El intento inicial dentro del sandbox falló en el proceso PostCSS de Turbopack.
+- Chrome en modo sin ventana, con la compilación de producción y la Web Speech API simulada. Se verificaron teclado, activación manual, detención, cancelación, reconocimiento en `es-MX`, transcripción sin duplicados y edición. También pasaron los casos de silencio, permisos bloqueados, fallo del servicio y navegador sin la API.
+- Se verificaron seis anchos entre 320 y 1,440 píxeles CSS sin desbordamiento horizontal, áreas de interacción de al menos 48 píxeles y contraste de los pares principales. Se revisaron capturas de móvil y escritorio. Quedan pendientes el audio real y la revisión con lector de pantalla.
+- `git check-ignore` confirmó que `.env.local`, `node_modules/` y `.next/` se ignoran y que `.env.example` se puede versionar.
+- Se comprobaron los directorios solicitados, los enlaces Markdown locales y las 18 secciones de este documento.
+
+### Prompt 002 · Conexión de Supabase
+
+- El servidor MCP oficial respondió `401` a una solicitud sin credenciales.
+- `GET /auth/v1/health` sin clave respondió `401` y devolvió `sb-project-ref: lkaklkvbxgpqwydkxvor`. En ese momento se confirmó el host y quedó pendiente probar la clave.
+- El cargador de entorno de Next.js leyó la URL desde `.env.local`. Git confirmó que el archivo se ignora y está fuera del índice. `.env.example` pasó la comprobación de nombres y valores ficticios.
+
+### Integración con App Router
+
+- `GET /auth/v1/health` con la Publishable Key respondió HTTP `200`. El encabezado `sb-project-ref` coincidió con `lkaklkvbxgpqwydkxvor`.
+- `npm run lint` y `npm run build` pasaron. La compilación registró el proxy y mantuvo `/` como página estática.
+- Se verificó que el cargador de entorno de Next.js obtiene ambas variables y que los clientes se crean para el proyecto esperado. En pruebas del proxy con cookies simuladas se conservaron las cookies actualizadas, la expiración y los encabezados contra almacenamiento en caché. El proxy dejó pasar solicitudes anónimas y solicitudes sin configuración.
+- El servidor local de producción respondió `200` en `/` con la interfaz de dictado, sin redirección ni cookie de sesión para la visita anónima.
+
+### Prompt 003 · Propuesta multiempresa
+
+- Supabase CLI `3.4.0`, obtenida temporalmente con npm, confirmó que `migration new` es local y generó `20261128002908_multiempresa_rls.sql`. El identificador conserva la fecha y hora generadas por la CLI.
+- La migración se ejecutó en PostgreSQL `19.0` en memoria con PGlite `0.6.1`. Se verificaron tres tablas con RLS, seis políticas para `authenticated`, `USING` y `WITH CHECK` para `UPDATE`, índices, permisos por columna y ausencia de funciones con `SECURITY DEFINER`.
+- Pasaron los cinco grupos de `tests/sql/multiempresa_aislamiento.sql`: integridad, A, B, roles y acceso `anon`. A y B vieron sus propios negocios, A no pudo acceder ni modificar registros ajenos, y `staff` no pudo elevar el rol mediante escritura ni metadatos. El `ROLLBACK` dejó la base de prueba sin datos de prueba.
+
+### Prompt 004 · Auditoría estática
+
+- Se comprobó por lectura y verificación estática que el archivo contiene seis políticas, tres tablas con RLS, permisos por operación, claves y triggers de marca de tiempo. Esta etapa no ejecutó SQL.
+- PostgreSQL en memoria conserva la evidencia histórica del Prompt 003. Supabase local y Supabase remoto siguen sin pruebas de esta migración. El HTTP `200` remoto de los primeros prompts corresponde a conectividad de Auth.
+
+### Prompt 005 · Correcciones y auditoría posterior
+
+- Supabase CLI 3.4.0 generó `20261128004648_alta_negocio_y_proteccion_owner.sql`. Se verificó por SHA-256 que la migración original mantuvo su contenido.
+- En PostgreSQL 19.0 en memoria con PGlite 0.6.1 se aplicaron ambas migraciones y pasaron los nueve grupos de la suite. Se verificaron el alta y su rollback, las denegaciones por identidad y rol, las escrituras directas y columnas bloqueadas, el aislamiento y las operaciones de propietario.
+- También pasaron las comprobaciones de catálogo y permisos, el relleno con datos previos, el rechazo de `COMMIT` al borrar al `owner` de referencia y la reversión de la migración si hay negocios anteriores sin `owner`.
+- `npm run lint` y `npm run build` pasaron. Supabase local queda pendiente porque Docker no respondió. Auth y JWT se simularon en las pruebas en memoria. No se ejecutó la migración ni la suite contra Supabase remoto.
+
+### Prompt 006 · Supabase local con Docker
+
+- Docker Desktop 4.98.0, motor 29.9.2 y CLI 3.4.0 disponible mediante npm. Faltaban `config.toml` y `config.jsonc`. `supabase init` generó JSONC y el proyecto se identificó como `vark-ai-local`.
+- PostgreSQL 17.12, Auth v2.198.0, PostgREST v16.6, Kong, Studio, Postgres Meta y Mailpit se levantaron. El arranque aplicó ambas migraciones y `migration list` las confirmó con destino local `127.0.0.1:54322`. El aviso de `seed.sql` se debe a que aún no hay datos semilla.
+- Pasaron la comprobación de catálogo y los nueve grupos de la suite SQL sobre el PostgreSQL local. En la suite SQL los roles y claims se fijan por SQL. La prueba HTTP separada registró e inició sesión con dos cuentas ficticias, verificó sus JWT contra Auth y confirmó alta con primer `owner`, lectura propia, denegación de acceso cruzado y permisos de PostgREST. El identificador de la ejecución fue `3b343855`.
+- `npm run lint` y `node --check tests/supabase/local-auth.mjs` pasaron. Se conservaron el volumen local y las filas ficticias de la prueba HTTP. El SQL de la suite se revirtió al finalizar. El stack está detenido por la publicación comodín de puertos. La ejecución se limitó al stack local.
+
+### Prompt 007 · Publicación de puertos en Windows
+
+Docker Desktop 4.98.0 y el motor Linux 29.9.2 respondieron. `docker ps -a` no encontró contenedores de Supabase, incluidos los detenidos. `docker volume inspect` confirmó que el volumen `supabase_db_vark-ai-local` sigue presente y `Get-NetTCPConnection` no encontró escuchas de Windows en `54321` a `54324`. `supabase config validate` aprobó `supabase/config.jsonc`, que es el archivo activo de la CLI 3.4.0. [Configuración JSONC en Supabase CLI 3.4.0](https://supabase.com/changelog/supabase-init-config-jsonc-default)
+
+La siguiente tabla recoge la evidencia del arranque del Prompt 006, ya que sus contenedores se retiraron al detener el stack.
+
+| Servicio | Puerto del host → contenedor | `HostConfig.PortBindings` | Publicación observada |
+| --- | --- | --- | --- |
+| Kong (API) | `54321` → `8000/tcp` | `HostIp` vacío | `0.0.0.0` y `::` en `NetworkSettings.Ports` |
+| PostgreSQL | `54322` → `5432/tcp` | `HostIp` vacío | `0.0.0.0` y `::` en `NetworkSettings.Ports` |
+| Studio | `54323` → `3000/tcp` | Sin registro de inspección individual | `0.0.0.0` y `::` en `docker ps` |
+| Mailpit (`supabase_inbucket`) | `54324` → `8025/tcp` | Sin registro de inspección individual | `0.0.0.0` y `::` en `docker ps` |
+
+Windows registró escuchas en `::`, `::1` y `127.0.0.1` para esos cuatro puertos. Auth, PostgREST y Postgres Meta tenían solo puertos internos de Docker (`9999`, `3000` y `8080`). Auth y PostgREST eran accesibles mediante Kong. Que `supabase status` muestre URLs con `127.0.0.1` indica una dirección de conexión. El alcance de la escucha se comprueba en Docker y en Windows.
+
+Se compararon dos publicaciones de un servidor HTTP desechable en la misma red bridge configurada con `host_binding_ipv4=127.0.0.1`. Ambas respondieron HTTP `200` en localhost. La prueba terminó sin contenedores ni redes de diagnóstico y mantuvo Supabase detenido. La conexión a direcciones no loopback se probó desde el propio equipo Windows. [Publicación de puertos en Docker Desktop](https://docs.docker.com/desktop/features/networking/#how-exposed-ports-work)
+
+| Publicación de la prueba | `HostConfig.PortBindings` | `NetworkSettings.Ports` | Escuchas de Windows | IPv4 no loopback alcanzables |
+| --- | --- | --- | --- | --- |
+| Sin IP explícita | `HostIp` vacío | `0.0.0.0`, `::` | `::`, `::1`, `127.0.0.1` | 4 de 4 |
+| IP explícita `127.0.0.1` | `HostIp` = `127.0.0.1` | `127.0.0.1` | `127.0.0.1` | 0 de 4 |
+
+### Prompt 008 · Reinicio y verificación de puertos
+
+- `docker info` confirmó Docker Desktop con motor Linux 29.9.2. El ajuste era `portBindingBehavior=default-local-port-binding` y al inicio no había contenedores del proyecto. El volumen `supabase_db_vark-ai-local` tenía la misma fecha de creación que en el Prompt 007. Se consultó la ayuda de `start`, `stop`, `status` y `migration list` de la CLI 3.4.0 antes del arranque.
+- `supabase start` informó que inició la base desde el respaldo y el contenedor montó el volumen existente. Se iniciaron Kong, PostgreSQL, Studio, Mailpit, Auth, PostgREST, Postgres Meta, Realtime, Storage, Edge Runtime, Vector y Analytics.
+
+| Servicio | Puerto del host → contenedor | `HostConfig.PortBindings` | `NetworkSettings.Ports` | Escuchas de Windows |
+| --- | --- | --- | --- | --- |
+| Kong | `54321` → `8000/tcp` | `HostIp` vacío | `127.0.0.1`, `::1` | `127.0.0.1`, `::1` |
+| PostgreSQL | `54322` → `5432/tcp` | `HostIp` vacío | `127.0.0.1`, `::1` | `127.0.0.1`, `::1` |
+| Studio | `54323` → `3000/tcp` | `HostIp` vacío | `127.0.0.1`, `::1` | `127.0.0.1`, `::1` |
+| Mailpit | `54324` → `8025/tcp` | `HostIp` vacío | `127.0.0.1`, `::1` | `127.0.0.1`, `::1` |
+| Analytics | `54327` → `4000/tcp` | `HostIp` vacío | `127.0.0.1`, `::1` | Solo inspección de Docker durante el arranque |
+
+- La inspección encontró solo direcciones loopback, sin `0.0.0.0` ni `::`. La presencia de `::1` incumplió el criterio de IPv4 exclusiva. `supabase stop --project-id vark-ai-local` terminó con código `0`. Se comprobó que los contenedores se retiraron, que Windows dejó de escuchar en los cinco puertos y que el volumen conserva su fecha de creación.
+- Las comprobaciones funcionales de PostgreSQL, Auth, PostgREST, Studio y Mailpit, el historial de migraciones y la prueba de aislamiento no se ejecutaron en este reinicio. La última validación funcional sigue siendo la del Prompt 006.
+
+### Prompt 009 · Inicio seguro y validación final
+
+- Docker Desktop con motor Linux 29.9.2 y `portBindingBehavior=default-local-port-binding` (Localhost by default). Sin contenedores del proyecto ni escuchas previas en los cinco puertos. El volumen `supabase_db_vark-ai-local` conservó su fecha de creación original (2026-11-28T01:08:06Z). Se consultó la ayuda de `start`, `stop`, `status` y `migration list` de la CLI 3.4.0. Los hashes SHA-256 de `supabase/config.jsonc`, `.env.local` y las dos migraciones se registraron antes del arranque y coincidieron al final.
+- `supabase start` informó "Starting database from backup" y montó el volumen existente, sin resets ni migraciones nuevas. El requisito del Prompt 009 acepta `127.0.0.1` y `::1`, y prohíbe `0.0.0.0`, `::` y direcciones externas.
+
+| Servicio | Puerto del host → contenedor | `NetworkSettings.Ports` | Escuchas de Windows | Criterio |
+| --- | --- | --- | --- | --- |
+| Kong (API) | `54321` → `8000/tcp` | `127.0.0.1`, `::1` | `127.0.0.1`, `::1` | Cumplido |
+| PostgreSQL | `54322` → `5432/tcp` | `127.0.0.1`, `::1` | `127.0.0.1`, `::1` | Cumplido |
+| Studio | `54323` → `3000/tcp` | `127.0.0.1`, `::1` | `127.0.0.1`, `::1` | Cumplido |
+| Mailpit | `54324` → `8025/tcp` | `127.0.0.1`, `::1` | `127.0.0.1`, `::1` | Cumplido |
+| Analytics | `54327` → `4000/tcp` | `127.0.0.1`, `::1` | `127.0.0.1`, `::1` | Cumplido |
+
+- `HostConfig.PortBindings` conserva `HostIp` vacío y Docker Desktop aplica el enlace a loopback. No se detectó `0.0.0.0`, `::` ni interfaz externa en ningún puerto, por lo que no se aplicó la detención de emergencia.
+- Comprobaciones funcionales: Auth (`/auth/v1/health`, GoTrue v2.198.0) y PostgREST (`/rest/v1/`) respondieron HTTP `200` en Kong; Studio respondió HTTP `200` en `54323`; PostgreSQL reportó 17.12. `supabase migration list` y `supabase_migrations.schema_migrations` confirman `20261128002908` y `20261128004648` aplicadas en local.
+- Catálogo: `profiles`, `businesses` y `business_members` con RLS activo; las seis políticas (`profiles_insert_own`, `profiles_select_own`, `profiles_update_own`, `businesses_select_member`, `businesses_update_owner_or_admin`, `business_members_select_own`) siguen presentes. `create_business` es la única función `SECURITY DEFINER` de `public` y la FK `businesses_owner_membership_fkey` sigue diferida.
+- `tests/supabase/local-auth.mjs` pasó con código `0` y JWT reales emitidos por Auth local (ejecución `d105ad1a`): registro e inicio de sesión de A y B con `getUser()`, alta de dos negocios con primer `owner`, lecturas cruzadas vacías, escrituras cruzadas sin efecto, denegación `42501` de alta, cambio y baja directa de membresías y del cambio de `owner_membership_id`, rechazo `PGRST202` de parámetros de identidad o rol ajenos, protección de la baja del último `owner` y acceso anónimo denegado.
+- Los datos de prueba del Prompt 006 persistieron en el volumen; la base local registra cuatro negocios, cuatro perfiles y cuatro membresías ficticias de prueba (dos por ejecución). `node --check` del script pasó. El stack `vark-ai-local` quedó **en ejecución**. La ejecución se limitó al stack local; no se tocó el proyecto remoto.
+
+### Prompt 011 · Confirmación y recuperación por correo
+
+- Se reprodujo la pantalla de carga en Chrome en modo desarrollo con una cuenta ficticia. Auth local devolvió HTTP `200` al usar `type=email` con el hash real recibido de Mailpit, pero el callback siguió mostrando «Verificando tu correo» después de 6.5 segundos. La limpieza del efecto de React desactivaba `isMountedRef` y cancelaba el temporizador. `hasStartedRef` impedía reiniciar el efecto. El navegador descartaba el resultado aunque el OTP se hubiera consumido.
+- La URL y la Publishable Key que cargó Next.js coincidieron con `supabase status -o env`. Auth local respondió HTTP `200` con esa clave. `SiteURL` apunta a `http://127.0.0.1:3000` y las redirecciones locales ya estaban permitidas. Una prueba del nuevo handler detectó que una redirección absoluta podía cambiar el host a `localhost`; la respuesta final usa un `Location` relativo.
+- Supabase CLI 3.4.0 reinició solo `vark-ai-local` para recargar los archivos de las plantillas que monta Kong desde la raíz. La base arrancó desde el respaldo y conservó el volumen original. Las publicaciones quedaron solo en loopback. Los hashes de `.env.local` y ambas migraciones coincidieron antes y después.
+- En Chrome sin ventana, con Next.js de desarrollo y Supabase Local, pasaron el registro, la llegada del correo a Mailpit con `type=email`, la confirmación, la cookie de sesión, el acceso al panel con `getUser()`, el cierre, el bloqueo del panel sin sesión y el nuevo acceso. También pasaron la recuperación mediante Mailpit con `type=recovery`, el cambio de contraseña y el acceso posterior con la contraseña nueva.
+- Un token inválido y un enlace reutilizado terminaron en un mensaje visible para `otp_expired`. Un enlace incompleto mostró su propio error. Una prueba adicional confirmó la compatibilidad con un enlace en formato `type=signup` y la renovación de la cookie por el proxy al marcar como vencida la sesión del navegador de prueba.
+- `npm run lint`, `npm run build` y `npx --no-install tsc --noEmit` pasaron. Se aplicaron las guías de Supabase, Humanizer y UI/UX Pro Max para el flujo SSR y los textos de recuperación.
+
+### Prompt 012 · Onboarding y espacio de negocio
+
+- La CLI 3.4.0 aplicó solo `20261128043130_alta_inicial_idempotente.sql` en `127.0.0.1:54322` y el historial local confirmó las tres versiones. Se conservaron el volumen original y los hashes de `.env.local`, `supabase/config.jsonc` y las dos migraciones anteriores.
+- En Chrome local se confirmó una cuenta ficticia por Mailpit y se verificó su redirección a `/configurar-negocio`. Pasaron la validación de un nombre de solo espacios, la normalización del nombre, el doble clic con un único negocio creado y la coincidencia de la membresía `owner` con el usuario y el negocio. Cerró sesión, volvió al mismo negocio y recibió el panel al intentar volver a la configuración.
+- Con dos negocios propios, el selector cambió el encabezado y el ID activo. Una segunda cuenta creó un negocio ajeno. El ID ajeno devolvió HTTP `404` en la app y PostgREST devolvió cero filas para la primera cuenta. Al marcar una sesión de prueba como vencida y usar un token de renovación inválido, las dos rutas privadas redirigieron al inicio de sesión.
+- La suite HTTP con Auth real y Mailpit (`2ffc75c9`) obtuvo un alta exitosa y un `409` en dos solicitudes simultáneas. Un reintento adicional devolvió `409`. Pasaron las comprobaciones de aislamiento, permisos por rol y protección del propietario. Los nueve bloques de la suite SQL existente pasaron y terminaron con `ROLLBACK`.
+- Pasaron `npm run lint`, `npm run build` y `npx --no-install tsc --noEmit`. Se usaron Supabase y Supabase Postgres Best Practices para revisar la RPC y su bloqueo, y UI/UX Pro Max y Humanizer para el formulario y las pantallas. Se comprobó el formulario a 390 px y el selector a 1280 px.
+
+### Módulo de clientes · Prompt adjunto 011
+
+- La CLI 3.4.0 aplicó `20261128045223_clientes_multiempresa.sql` a `127.0.0.1:54322`. El historial local confirmó las cuatro migraciones. Se verificaron el volumen original y los hashes de configuración, `.env.local` y migraciones anteriores.
+- La suite HTTP con JWT reales (`4908ee7d`) confirmó altas y lecturas para A y B, nombre duplicado, contacto opcional, rechazo de nombre vacío, baja propia, denegación a `anon` y bloqueo de lectura, edición, baja e inserción en un negocio ajeno. B conservó su ficha.
+- La suite SQL de clientes pasó sus cuatro bloques con claims de prueba. Comprobó permisos por rol, rechazo del traslado de fichas, actualización de fechas y bloqueo de baja con una FK restrictiva de prueba. La suite anterior pasó sus nueve bloques. Ambas terminaron con `ROLLBACK`.
+- Chrome y Mailpit verificaron sesión requerida, acceso desde el panel, lista vacía, alta, normalización, fecha, búsqueda por nombre y contacto con caracteres literales, estado sin resultados, detalle, edición, cancelación y confirmación de baja, rechazo de UUID ajenos y cambio de negocio. Se revisó el formulario sin desborde a 390 px y el selector a 1280 px.
+- Una instancia temporal de Next.js simuló una falla de red solo en la API de clientes. Con Auth y membresías reales, el directorio mantuvo su estructura, mostró el mensaje de conexión y omitió la lista. El servicio temporal se cerró al terminar.
+- Pasaron `npm run lint`, `npm run build` y `npx --no-install tsc --noEmit`. Se usaron las skills de Supabase, Supabase Postgres Best Practices, UI/UX Pro Max y Humanizer.
+
+### Prompt 011.1 · Auditoría del directorio de clientes
+
+- **APROBADO en Supabase Local.** El catálogo confirmó las cuatro políticas de `customers` y RLS habilitado. `SELECT` y `DELETE` tienen `USING`, `INSERT` tiene `WITH CHECK` y `UPDATE` aplica ambos. Para `authenticated`, las columnas editables son nombre y contacto. `business_id` se admite al insertar bajo RLS. Solo `create_business` aparece como `SECURITY DEFINER` en `public`.
+- La suite HTTP `ca5c8e64` pasó con JWT reales. A y B solo vieron fichas de su negocio y las escrituras cruzadas se rechazaron. Pasaron el bloqueo cruzado por UUID en ambos sentidos, el traslado de negocio denegado, las cuatro operaciones anónimas rechazadas y la protección de roles. Las dos suites SQL pasaron y terminaron con `ROLLBACK`. Con claims de prueba se confirmó que los tres roles consultan, crean y editan y que solo `owner` y `admin` eliminan. El esquema local actual carece de FK entrantes a clientes. Se comprobó una dependencia restrictiva temporal para el requisito de conservar historial.
+- En Chrome a 390 y 1280 px se verificaron CRUD, validación, búsqueda literal, cambio de negocio, doble clic con una sola alta, teclado y foco, rechazo de un identificador de negocio ajeno y respuesta a una falla de conexión simulada. La acción de alta rechazó un formulario abierto con otra cuenta sin membresía. Se revisaron las capturas de ambas pantallas.
+- **MEDIO, corregido.** Con el formulario abierto tras perder la sesión, el proxy enviaba el POST al inicio de sesión y el navegador seguía en el formulario. El POST de la acción de clientes ahora llega a su comprobación de identidad y devuelve al navegador la redirección de Next.js. La regresión en Chrome confirmó la llegada al login y que la ficha no se creó. Para repetirla, abre una ficha nueva, cierra sesión en otra pestaña y vuelve a enviar el primer formulario.
+- **BAJO, corregido.** El foco sobre azul petróleo pasó de 2.46:1 a 10.41:1 con el menta existente. El contraste sobre crema fue 5.44:1. Pasaron la comprobación en Chrome y la prueba `node tests/ui/focus-contrast.mjs`.
+- Pasaron lint, build y TypeScript tras las correcciones. Se verificaron las huellas de `.env.local`, la configuración y las cuatro migraciones, además del volumen original. La comprobación de referencias de adeudos y pagos reales corresponde a esos módulos cuando se implementen.
+
+### Módulo de adeudos · Prompt adjunto 012
+
+- La CLI 3.4.0 aplicó solo `20261128051730_adeudos_abonos.sql` al stack local y el historial confirmó cinco migraciones. PostgreSQL confirmó RLS en ambas tablas, vista con `security_invoker=true` y FKs restrictivas. El volumen original se conservó.
+- La suite HTTP con JWT reales probó filtros por concepto, estado y cliente, rechazo de cero, negativos y fracciones de centavo, abono parcial, reintento idempotente, abonos sucesivos, saldo de 1,000 sobre importe 2,000 y liquidación concurrente con una respuesta exitosa y un `409`. También verificó que un rechazo conserva el saldo, que el historial es inmutable para la API y que A y B tienen acceso aislado en ambas direcciones.
+- La ejecución adicional `b70b22a9` preparó un negocio ficticio compartido con una cuenta `owner` y otra `staff`. Dos JWT distintos intentaron liquidar el mismo adeudo a la vez. Se comprobó un solo movimiento, su autor y un rechazo `409`.
+- Las tres suites SQL pasaron con `ROLLBACK`. La nueva comprobó FKs compuestas, la protección de clientes con historial, los roles `staff` y `admin` y el cálculo exacto de 0.30 con abonos de 0.10 y 0.20.
+- Chrome comprobó denegación sin sesión, acceso desde el panel, alta con cliente preseleccionado, sobrepago rechazado, parcial con referencia e historial, liquidación, búsqueda literal, filtros, el historial desde la ficha y el panel. La ficha se comprobó a 390 px.
+- El primer build detectó que faltaba extender el tipo del selector y que el objetivo de TypeScript no acepta literales de `BigInt`. Tras corregirlos se ejecutaron nuevamente lint, build, TypeScript y la regresión de contraste.
+- Los abonos manuales usan la fecha del servidor. El historial muestra la cuenta propia y el UUID de otros autores porque los perfiles ajenos están restringidos. Las referencias de pago son informativas y una corrección futura requiere reversión auditable.
+
+### Prompt 013 · Receptor de webhooks Pey
+
+- `standardwebhooks` 1.3.0 verifica bytes originales, tres encabezados de firma y una ventana de cinco minutos. El límite de cuerpo es de 64 KiB. El receptor valida los esquemas QR y push después de verificar la firma. Convierte `datePaid` de segundos Unix a fecha y guarda el importe exacto en `numeric` y `numRef` como referencia. Conserva solo identificadores, tipo, importe, fechas, referencia y estado. [CoDi QR](https://docs.pey.mx/docs/webhooks/codi/qr/) · [CoDi push](https://docs.pey.mx/docs/webhooks/codi/pn/)
+- Una inserción confirmada responde `200` y queda `pending`. Las colisiones de entrega o de transacción se reconocen con `200` sin insertar otra fila. Otros tipos firmados reciben `204`. Una falla de persistencia o configuración devuelve `503`, y las solicitudes inválidas se rechazan antes de la inserción.
+- Docker Desktop no estaba activo al inicio. Se inició desde la instalación del usuario y se confirmó el volumen original y la publicación en loopback. La CLI 3.4.0 aplicó `20261128184203_pey_webhook_events.sql` exclusivamente al stack local. El catálogo confirmó RLS activa, dos restricciones únicas y permisos de lectura e inserción por columna solo para `service_role`.
+- La suite de Next.js y PostgREST pasó sus 11 casos con entregas ficticias. Incluyó QR, push, firma sobre el cuerpo original, firma incorrecta, encabezados faltantes, timestamps vencidos y futuros, JSON y estructura inválidos, duplicados concurrentes por cada clave, límite de tamaño, falla de PostgREST y ausencia de configuración. Verificó que las entregas inválidas no se guardaron y que un reintento tras recuperar la persistencia insertó una sola fila. Los conteos de adeudos y abonos coincidieron antes y después.
+- Pasaron `npm run lint`, `npm run build` y `npx --no-install tsc --noEmit`. Se conservaron `.env.local`, la configuración de Supabase y las cinco migraciones anteriores. La suite dejó eventos ficticios identificables por el prefijo `msg_vark_test_`. El endpoint sigue pendiente de validación con el entorno autorizado del proveedor.
+
+Para repetir la suite, compila Next.js y usa la clave del stack local solo en el proceso de prueba. El script inicia instancias temporales de Next.js en loopback y genera sus propias firmas ficticias.
+
+```powershell
+$local = ((npm.cmd exec --offline --yes --package=supabase@3.4.0 -- supabase status -o json) -join "`n") | ConvertFrom-Json
+if ($local.API_URL -ne 'http://127.0.0.1:54321') { throw 'Se requiere el stack local' }
+$env:VARK_TEST_SUPABASE_SERVICE_ROLE_KEY = $local.SERVICE_ROLE_KEY
+try { node --test tests/webhooks/pey-local.mjs }
+finally { Remove-Item Env:VARK_TEST_SUPABASE_SERVICE_ROLE_KEY -ErrorAction SilentlyContinue }
+```
+
+### Rediseño visual · Panel y flujos del negocio
+
+- Pasaron `npm run lint`, `npm run build` y `npx --no-install tsc --noEmit`. La compilación de Next.js mantuvo las rutas públicas y privadas existentes.
+- `node tests/ui/focus-contrast.mjs` verificó el contraste de foco en superficies claras y oscuras, con relaciones de 5.39:1 y 10.41:1. También comprobó textos, estados y el borde de los campos.
+- Chrome con Supabase Local y Mailpit verificó la página pública y el dictado editable, la redirección sin sesión, registro, confirmación por correo, alta de negocio con membresía `owner`, cambio de negocio activo, estado vacío, búsqueda y formulario de Clientes, saldo e historial de abonos, cierre y nuevo acceso. A 390 y 1440 px verificó navegación, foco por teclado y ausencia de desbordamiento horizontal en las tres pantallas privadas. Clientes y Adeudos también se revisaron a 320 px con el negocio visible en la cabecera móvil.
+- El directorio de Clientes mantuvo los encabezados alineados y las tres acciones en una fila a 1280 y 1440 px. Se comprobó que no hay desplazamiento horizontal a 320, 390, 1024, 1280 y 1440 px.
+- `node tests/supabase/local-auth.mjs` pasó con JWT locales reales en el recorrido `59810432`. Cubrió alta idempotente, perfiles, clientes, adeudos, abonos y aislamiento entre negocios. Las verificaciones usaron datos de prueba locales.
+- Los hashes de `.env.local`, la configuración local, las seis migraciones y la ruta del webhook de Pey coincidieron antes y después del rediseño. Las pruebas se ejecutaron en loopback con el volumen local existente.
+
+### Dashboard operativo · Resumen de cobranza
+
+- Pasaron `npm run lint`, `npm run build`, `npx --no-install tsc --noEmit` y `node tests/ui/focus-contrast.mjs`.
+- Chrome con Supabase Local verificó el acceso autenticado y el cambio a una sucursal vacía. Tres adeudos de dos clientes y un abono mostraron saldo pendiente de $1,025.00 MXN, dos clientes con saldo, un abono reciente y un adeudo vencido. Se comprobó el orden de los movimientos, el acceso al formulario de abono y el rechazo de un negocio ajeno.
+- Una prueba del conteo con una consulta simulada confirmó que un cliente con 265 adeudos se cuenta una sola vez al cruzar el límite de una página.
+- Se revisaron capturas del panel y la ausencia de desbordamiento horizontal a 320, 390, 768, 1280 y 1440 px. Los datos se crearon solo como registros ficticios en Supabase Local.
+- Coincidieron los hashes de las seis migraciones, el proxy y la ruta del webhook de Pey.
+
+### UX de Clientes y Adeudos
+
+- Pasaron `npm run lint`, `npm run build`, `npx --no-install tsc --noEmit` y la prueba de contraste de foco, campos y estados.
+- Chrome con Supabase Local comprobó el alta y edición de clientes, la búsqueda y el regreso al directorio con el filtro aplicado, el saldo en la ficha y los estados vacíos. En Adeudos comprobó los filtros de cliente y estado, el regreso desde el detalle, el alta con descripción, el registro de un abono con referencia y el paso de Parcial a Liquidado con saldo de $0.00 MXN. Ambos módulos rechazaron un negocio ajeno.
+- Se revisaron los directorios y las fichas a 320, 390, 768, 1280 y 1440 px. La prueba comprobó que el contenido no se desborda horizontalmente.
+- Coincidieron los hashes de las migraciones, las reglas, las consultas, las acciones de clientes y adeudos, el servidor de negocios y el proxy. Los registros usados en Chrome fueron ficticios y se crearon en Supabase Local.
+
+### Prompt 017 · Punto de cobro universal
+
+- Supabase CLI 3.4.0 generó y aplicó `20261129033524_punto_de_cobro_universal.sql` a `127.0.0.1:54322`. El historial local registró la séptima migración y los asesores locales devolvieron cero advertencias o errores. Coincidieron los hashes de las seis migraciones previas, el webhook de Pey y `.env.local`.
+- Pasaron `npm run lint`, `npm run build`, `npx --no-install tsc --noEmit` y la prueba de contraste. Pasaron las cuatro suites SQL con rollback. La nueva prueba forzó un fallo al insertar un concepto y comprobó la reversión del adeudo y la operación, más el reintento válido como `staff`.
+- La suite HTTP `473fff5c` usó JWT reales para comprobar Auth, Clientes, Adeudos y el nuevo módulo. Verificó centavos exactos, efectivo sin cliente, cambio, fiado sin recepción ni abono, reintentos concurrentes, rechazo de importes inválidos, bloqueo de escrituras directas y aislamiento entre negocios. También pasó la suite aislada del receptor de Pey con sus once casos y entregas ficticias.
+- Chrome comprobó edición y eliminación de líneas, cálculo de $60.40 MXN y cambio de $39.60, revisión con foco por teclado, confirmación, comprobante e historial. El fiado de $450 MXN abrió un adeudo pendiente del cliente seleccionado. CoDi indicó integración pendiente y los folios ajenos fueron rechazados. El formulario mantuvo reflujo a 320, 390, 768, 1280 y 1440 px.
+- La primera ejecución de TypeScript detectó el target sin literales BigInt y el tipo escalar de la RPC. Se corrigieron ambos. La primera prueba HTTP nueva pasó el cliente anónimo al helper equivocado y se corrigió la llamada. Las ejecuciones finales pasaron. Todos los casos usaron datos locales ficticios.
+
+### Prompt 017.1 · VARK Motion System
+
+- Pasaron `npm run lint`, `npm run build`, `npx --no-install tsc --noEmit` y `node tests/ui/focus-contrast.mjs`. Se comprobó la sintaxis de las suites de Auth y Pey. Las suites SQL y de integración que escriben datos quedan registradas en el Prompt 017. Para este hito la prueba visual usó copias temporales de Next.js y respuestas HTTP ficticias sin conexión a Supabase.
+- Chrome comparó Dashboard y Cobros antes y después con los mismos datos a 390 y 1440 px. Se revisaron Clientes, edición y confirmación de eliminación, Adeudos, Abonos y un diálogo nativo de prueba. Se comprobó la espera en el enlace con la vista de origen visible, el indicador activo, el skeleton dentro del panel y el cierre con Escape.
+- La prueba de Cobros comprobó el foco al añadir, quitar y volver a editar, el total exacto de $60.40 MXN y el cambio de $39.60 MXN. Con CPU emulada a 4× se revisaron cambios de modalidad, desplegables, procesamiento y comprobante de registro manual. Una prueba aparte con `prefers-reduced-motion` confirmó que las animaciones se desactivan y que se puede añadir y quitar conceptos. Chrome no registró errores de hidratación en los recorridos.
+- La comparación inicial en Windows falló porque Webpack resolvía sus entradas de Next.js entre unidades distintas. Se reutilizaron las dependencias en una copia temporal en la misma unidad. Las comprobaciones de eventos esperaron la hidratación y el foco se activó con Tab.
+- Comparación del build de producción en bytes sin compresión. JavaScript de chunks estáticos pasó de 683 196 a 698 819 bytes. CSS pasó de 36 217 a 41 506 bytes. Son totales de salida del build y no equivalen a los bytes que descarga cada ruta. El manifiesto de paquetes y su lockfile conservaron sus hashes.
+- Coincidieron los hashes de las siete migraciones, las reglas, consultas y acciones de adeudos y cobros, la sesión, el proxy y el webhook de Pey.
+
+### Prompt 017.2 · Compilación de Motion en desarrollo
+
+- El servidor en ejecución devolvía HTTP 500 por `Can't resolve './motion.css'`. El archivo estaba en `D:\Hackathon\app\motion.css`. El cambio movió el import de `app/globals.css` a `app/layout.tsx` y el mismo proceso devolvió HTTP 200. Se conservó `.next` y se actualizó `docs/VARK_MOTION_SYSTEM.md`.
+- Pasaron `npm run lint`, `npm run build`, `npx --no-install tsc --noEmit` y contraste. El servidor habitual se reinició con `npm run dev` y quedó escuchando en `127.0.0.1:3000`. Chrome comprobó la redirección de `/app`, el formulario de sesión y la transición CSS computada de 120 ms en esa instancia.
+- Con una segunda instancia de Turbopack en el mismo directorio y una API ficticia de loopback, Chrome envió el formulario de sesión y verificó Dashboard, Clientes, Adeudos, Abonos y Cobros. Comprobó el escalonado, la entrada y salida de conceptos y el movimiento reducido. Las rutas y recursos necesarios cargaron sin errores de compilación o hidratación. La petición automática de favicon devolvió 404 y queda fuera del fallo de CSS. La prueba privada queda limitada a la API ficticia.
+
+### Prompt 018 · VARK Verify
+
+- Supabase CLI 3.4.0 aplicó `20261129041842_vark_verify.sql` exclusivamente a `127.0.0.1:54322`. El primer intento se revirtió porque la restricción de procedencia no admitía efectivo anterior. La versión corregida mantuvo esas filas y los asesores locales devolvieron cero advertencias. Se verificaron los hashes de las siete migraciones anteriores y `.env.local`.
+- Pasaron lint, build, TypeScript y contraste. Pasaron las cinco suites SQL con rollback. La suite Verify comprobó solicitud pendiente, parcial de $200 MXN sobre saldo de $600 MXN, compuesto de $550 MXN, rechazo de monto, moneda, identidad, cuenta y tiempo, referencia desconocida, reintento, atomicidad y RLS. La guarda del simulador rechazó `NODE_ENV=production` aun con el flag activado.
+- Pasó la suite de JWT reales de Supabase Local (ejecución `da0c2092`). Pasaron los 12 casos del receptor Pey, incluido el QR ficticio de $450 MXN firmado y conciliado, una firma inválida que dejó la solicitud pendiente y una carrera de $600 MXN entre webhook y abono manual que registró una sola recepción.
+- Con `npm run dev` y Turbopack en `D:\Hackathon`, Chrome verificó Auth local, Dashboard, Clientes, Adeudos, Abonos, Cobros, historial y detalle. Un cobro de $550 MXN dejó el saldo en $375 MXN mientras estaba pendiente. Tras dos entregas concurrentes se obtuvo `confirmed` y `duplicate`, con saldo final $175 MXN. El comprobante mostró $350 MXN de venta, $200 MXN al adeudo y el identificador del evento. Se verificó el check de Motion, el rechazo de un negocio ajeno y la consola sin errores de hidratación. Se capturaron 390 y 1440 px.
+
+### Prompt 019 · Integración real de Pey y CoDi
+
+Entorno: este relevo trabajó en dos espacios Linux sin red de paquetes. Uno es la máquina virtual del escritorio con la carpeta montada y los `node_modules` de Windows. El otro es un contenedor con PostgreSQL 16. Ninguno llega a `127.0.0.1` de Windows, a Supabase Local, a ngrok ni a `api.pey.mx`.
+
+- `node node_modules/typescript/bin/tsc --noEmit --incremental false`: sin errores, en la carpeta del proyecto.
+- `node node_modules/eslint/bin/eslint.js --max-warnings=0 .`: sin errores ni avisos.
+- `npm run test:pey` (`node --test tests/payments/pey-adapter.test.mjs`): 11 de 11. Cubre el contrato del QR con autenticación Bearer, la respuesta 201 inválida, la API key incorrecta (`400 INVALID_REQUEST`), la cuenta no habilitada, `429`, `503`, timeout, `500` y `502` sin reintento, el proveedor caído antes del envío, la validación previa y el host oficial, que la API key no aparezca en los errores, la consulta de cuenta, la separación entre simulación y pagos reales y las reglas de actualización automática.
+- Las seis suites SQL pasaron en PostgreSQL 16 con un shim de `auth` y los roles de Supabase, tras aplicar las siete migraciones en orden. La suite nueva `tests/sql/pey_integration.sql` cubre la cuenta única por negocio, el piloto único, que solo el `owner` vincule, la cuenta pendiente, el actor ajeno, el tope y la vigencia, la reserva sin segunda llamada, el webhook previo al QR, la conciliación válida, la reentrega, el `transactionId` repetido y el segundo pago real (evidencia aparte, un solo ingreso). También cubre importe, cuenta, API key y pago tardío, rechazo y ambigüedad, el IDC repetido, el cobro compuesto de $350 + $200, la separación con solicitudes locales y RLS entre negocios.
+- Concurrencia: dos sesiones con la misma clave de solicitud. La segunda esperó el candado y recibió `claimed=false` con el mismo `numRef`. Quedó un solo intento.
+- Firma: con `standardwebhooks` del proyecto se verificó el ejemplo documentado de `codi.qr.payment_received`. Se rechazaron un cuerpo alterado, una entrega fuera de la ventana y el evento sin `codiQrId`. El parser produjo `150.00`, el IDC, la API key y la cuenta esperados.
+- **No ejecutado:** `npm run build` (Next.js intentó descargar `@next/swc-linux-x64-gnu` sin red), `npm run dev`, `tests/webhooks/pey-local.mjs`, la suite de JWT locales, Chrome en localhost y ngrok, y las capturas del flujo QR. Deben ejecutarse en Windows tras `npx supabase migration up --local`.
+
+### Prompt 019.1 · VARK Pay
+
+- Codex en `D:\Hackathon`, con Docker 29.9.2 y Next.js 16.4.6. Supabase CLI aplicó las dos migraciones pendientes en `127.0.0.1:54322`. El historial local contiene las diez migraciones. Docker conservó el volumen y los puertos publicados siguieron en loopback.
+- Se añadieron `lib/payments/presentation.ts`, `lib/payments/qr-image.ts`, `app/api/pay/status/route.ts`, `tests/payments/vark-pay.test.mjs` y la migración de presentaciones. Se actualizaron la captura y el detalle de Cobros, las consultas y acciones de pago, las opciones de clientes, el script de fixtures y las dependencias de QR.
+- Pasaron las seis suites SQL sobre PostgreSQL del stack local, Auth y PostgREST con JWT reales, contraste y foco, 11 pruebas del adaptador Pey, 13 pruebas del receptor y conciliación Pey con fixtures firmados y 4 pruebas de VARK Pay. La compilación, ESLint y TypeScript pasaron en Windows.
+- Chrome con Turbopack verificó QR, descarga PNG, mostrador a 390 px, cierre por Escape y regreso del foco, ausencia de datos internos en mostrador, recuperación de conexión y comprobante. También verificó teléfono con cliente, copia del enlace y texto de WhatsApp, vencimiento visible y persistido, confirmaciones con fixtures, evidencia tardía en revisión y rechazos cruzados, anónimos y con cabeceras de túnel. Las primeras pruebas de exportación dependían del selector nativo de Chrome. Se añadió descarga directa y se comprobó en el navegador. [Capturas](VARK_PAY.md#validación)
+- Una comprobación adicional en Chrome verificó que la animación comienza después de conciliar y respeta movimiento reducido. El build ejecutado en modo producción inició sesión con Auth local, ocultó el formulario de simulación y rechazó el estado simulado con HTTP 404 aun con el flag local activo. Queda pendiente el selector nativo en un teléfono físico.
+- Se usaron Humanizer, UI/UX Pro Max y las guías de Supabase y PostgreSQL. Pendientes la cuenta receptora y la autorización para el QR real, la correlación de push, las condiciones y conciliación de enlaces reales, y la transición periódica de solicitudes vencidas. El cierre del hito se limita a fixtures locales.
+
+### Prompt 020 · Núcleo de VARK Intelligence
+
+- Codex trabajó en `D:\Hackathon` sobre `main` sin commits. Añadió `app/app/inteligencia/page.tsx`, `components/intelligence/panel.tsx`, los cinco módulos de `lib/ai/`, `tests/payments/vark-intelligence.test.mjs` y `tests/sql/intelligence_context.sql`. Integró el acceso en Resumen y el menú, el cambio explícito de negocio, las consultas de clientes y adeudos, y el borrador en el formulario de Cobros.
+- Aplicó `20261129194337_vark_intelligence.sql` con Supabase CLI 3.4.0 en el stack local `127.0.0.1:54322`. Se conservó el volumen. La migración añade contexto y propuestas privados, caducidad, idempotencia y lectura de ingresos por día. Las migraciones anteriores y el receptor de Pey se conservaron.
+- Pasaron lint, build con Next.js 16.4.6 y Turbopack, TypeScript, las siete suites SQL, Auth y PostgREST con JWT locales y contraste. Pasaron cuatro pruebas de Intelligence con JWT locales, cuatro de VARK Pay, once del adaptador Pey y trece del receptor. Sin las variables de prueba de Supabase, pasaron tres pruebas de Intelligence y se omitió la de integración como estaba previsto.
+- Chrome verificó escritorio a 1440 px y móvil a 390 px. Se comprobó el flujo de adeudo y abono con confirmación, la anáfora «Cóbrale 200», homónimos, cliente inexistente, importe ambiguo, intento de confirmar por texto, negocio ajeno, cambio de contexto y el borrador compuesto de $550. VARK Pay creó la solicitud local y Verify confirmó la evidencia ficticia y deduplicó su reentrega. Las capturas muestran el corte diario y la tarjeta. Se corrigió el desplazamiento del corte móvil para dar prioridad al total. Para la prueba se reutilizó el proceso Turbopack del proyecto en loopback tras detectar que el puerto ya estaba ocupado.
+- Se usaron las guías Build Agents, Supabase, PostgreSQL, UI/UX Pro Max, Humanizer y las listas de React y verificación de Vercel. Sin proveedor comercial configurado, credenciales nuevas ni coste de inferencia. Quedan pendientes una evaluación con un modelo autorizado, la política de retención y la integración posterior de la entrada de VARK Voice. [Guía y capturas](VARK_INTELLIGENCE.md) · [Arquitectura](AI_ARCHITECTURE.md) · [Seguridad](AI_SECURITY.md) · [Herramientas](AI_TOOLS.md)
+
+### Prompt 020.2 · VARK Model Benchmark
+
+- Codex preparó `scripts/benchmark/` con fuente editable, dataset reproducible, adaptadores de loopback, ejecución, medición en frío y resultados en JSON y CSV. El corpus contiene 207 casos ficticios, 22 de desarrollo y 185 de evaluación. Se conservaron las respuestas individuales, 24 repeticiones por arquitectura y 48 propuestas de control para Laya.
+- LM Studio usó una instancia temporal Q8_0 en GPU con 4096 tokens, paralelismo 1, temperatura 0 y cero tokens de razonamiento reportados. Laya usó el checkpoint multilingüe de CPU verificado en el OpenAPI, la implementación instalada y la respuesta de salud. Windows reportó Intel Core 5 210H. La carga temporal de Qwen se retiró y los dos servidores originales siguieron disponibles.
+- A logró 76 salidas exactas y dos errores críticos. B logró 0 y 26, C logró 0 y 24, D logró 8 y 5 y E logró 34 y 0. A produjo 31 propuestas de escritura correctas entre 77 esperadas. E se abstuvo de todas. Laya registró seis falsos positivos de ocho propuestas correctas y un falso negativo de 40 propuestas alteradas en su prueba de control. [Comparación y errores individuales](VARK_MODEL_BENCHMARK.md)
+- Se midieron memoria y latencias en caliente y el primer uso en frío con caché local. El lint general incluyó el entorno Python preexistente y falló en PyTorch. El código se comprobó con el mismo lint excluyendo solo `.venv-laya/**`. Se usó Humanizer en la documentación. El ejercicio usó datos ficticios y sus acciones quedaron limitadas a inferencias y mediciones locales.
+- Quedó documentada la clasificación determinista de riesgo de VARK Confirm. El siguiente paso, cuando se solicite, es convertir los dos errores críticos de A en regresiones y usar un corpus independiente antes de reconsiderar un modelo para la operación diaria. [Estrategia de modelos](VARK_AI_MODEL_STRATEGY.md)
+
+### Prompt 020.2.5 · VARK Cloud Model Benchmark
+
+- Codex guardó las variables privadas de FreeLLMAPI en `.env.local` y verificó HTTP 200 para el catálogo autenticado de 87 entradas. El operador confirmó que las cuentas habilitadas eran gratuitas. Se reutilizó el corpus y la rúbrica de 020.2. No se encontró evidencia separada del diagnóstico 020.2.1 en el repositorio ni en los chats recientes.
+- Los scripts `scripts/benchmark/cloud.mjs` y `cloud-probe.mjs` producen inventario, sondeos y resultados en JSON y CSV. El benchmark fijó IDs y verificó la ruta devuelta, con caché y compresión desactivadas. Usó solo datos ficticios.
+- Qwen 3.8 27B vía Groq completó 22 casos exploratorios y 60 de evaluación tras respetar un 429. Obtuvo 25/60 exactos, cero críticos observados y 0/29 campos de importe. En los mismos casos A obtuvo 26 exactos y B obtuvo cero. GPT-OSS tuvo resultados parciales por 429 con casi dos horas de espera. Gemini y GLM presentaron rechazos o tiempos agotados. [Informe y artefactos](VARK_CLOUD_BENCHMARK.md)
+- Qwen queda como candidato a nueva evaluación. Se conserva A como respaldo operacional. Para reconsiderar un modelo para escrituras, hace falta validar importes y esquemas en un corpus independiente. La integración financiera queda fuera de este hito.
+
+### Prompt 020.2.6 · VARK OpenRouter Benchmark
+
+- Codex agregó `scripts/benchmark/openrouter.mjs`, `openrouter-contract.mjs` y `openrouter-contract.test.mjs`. El benchmark conserva el dataset, los 60 IDs de evaluación de FreeLLMAPI y los resultados anteriores. Usa campos nulos explícitos, conversión monetaria exacta y un booleano de criticidad por fila.
+- El catálogo confirmó GLM 5.3 Flash, GPT-OSS 120B, DeepSeek V4 Flash 0731 y Qwen3.8 Flash. Cada ruta se fijó desde el catálogo con fallbacks desactivados y compatibilidad obligatoria. El JSON conserva la estimación previa de cada lote y la facturación por llamada. [Resultados, costos y errores individuales](VARK_OPENROUTER_BENCHMARK.md)
+- Se completaron 40 solicitudes exploratorias y 120 de evaluación. GLM obtuvo 50/60 aciertos exactos y un crítico por cambiar la modalidad de cobro. GPT-OSS obtuvo 31/60 y 13 críticos. Ambos acertaron 28/29 importes. DeepSeek y Qwen quedaron fuera de la ronda final por truncamientos. El consumo neto de la clave y de la cuenta fue USD 0.011639585. Los reportes por solicitud suman USD 0.011786525.
+- Los resultados están en `scripts/benchmark/results/openrouter.json` y `openrouter.csv`. Se verificó la correspondencia de las 160 filas, los casos, los proveedores y los costos. GLM queda como candidato principal y GPT-OSS como alternativa de laboratorio. A sigue como respaldo operativo.
+- Pasaron las cinco pruebas del contrato, TypeScript y lint con `.venv-laya/**` excluido. El lint general sigue fallando cuando incluye el código instalado de PyTorch. Se usó Humanizer para revisar el informe.
+- La prueba usó datos ficticios y el crédito existente de OpenRouter. `.env.local` se leyó sin escribirlo. Las herramientas financieras, Supabase y el despliegue quedaron fuera de la ejecución.
+
+### Prompt 020.3 · Integración controlada de GLM
+
+- Codex incorporó `lib/ai/openrouter.server.mjs`, `interpretation-schema.mjs`, `risk.ts`, `scripts/benchmark/glm-shadow.mjs` y `tests/payments/vark-glm.test.mjs`. Actualizó la gramática, los contratos de contexto, las acciones, las herramientas y los tests de Intelligence. El panel sigue con el intérprete determinista. El selector mantiene deshabilitado el modo GLM y el laboratorio acepta solo casos ficticios versionados.
+- Verificó `tenstorrent/fp8` y el límite acumulado de USD 1 en la clave. Diez inferencias costaron USD 0.000621425. Siete salidas pasaron el contrato y cinco fueron exactas frente a las etiquetas históricas. Los tres rechazos constan en la evidencia. Se añadieron las cuatro variables de VARK a `.env.local` sin cambiar las credenciales. [Integración](VARK_GLM_INTEGRATION.md) · [Costos](VARK_AI_COST_CONTROL.md)
+- Aplicó `20261130003442_ai_supersede_proposals.sql` únicamente en Supabase Local. Volumen preservado. Pasaron la invalidación SQL con rollback, cuatro pruebas de Intelligence con JWT reales, siete de GLM, cinco del contrato de benchmark, build, TypeScript y lint con exclusión de `.venv-laya/**`. Se consultaron las guías Build Agents, Supabase y PostgreSQL, y se usó Humanizer para el informe.
+- Se agregó a `.env.local` la variable administrativa de Supabase Local que faltaba para emitir tarjetas. La comprobación de Auth se limitó a loopback. Se conservaron los valores existentes y el archivo sigue excluido de Git.
+- Queda pendiente una evaluación independiente y la revisión de privacidad aplicable al endpoint antes de autorizar GLM para usuarios. No hubo cobros ni cambios en Supabase remoto.
+
+### Prompt 020.4 · Optimización y evaluación independiente de GLM
+
+- Codex añadió perfiles de optimización y un runner en `scripts/benchmark/`, con corpus, manifiesto, pruebas y resultados. Ajustó el adaptador shadow para evaluar perfiles con reservas por solicitud, cadencia limitada y recuperación de 429. El corpus consta de 150 casos congelados y se compararon ambos perfiles en los mismos 50 casos de referencia.
+- El perfil candidato alcanzó 119/150 exactos, 122/150 intenciones admitidas, 58/71 importes exactos y 75/104 de cobertura legítima. Registró 29 críticos de la rúbrica y P95 de 1.96 s. El costo reconciliado fue USD 0.017294325. Se verificó la presencia de la ruta de Tenstorrent en el catálogo ZDR y se documentaron las condiciones de los tres proveedores. [Benchmark, privacidad y evidencia](VARK_GLM_OPTIMIZATION.md)
+- Añadió las exclusiones de entornos virtuales a `.gitignore` y `eslint.config.mjs`. Pasaron lint sin argumentos, TypeScript, build y 16 pruebas. Se usaron Build Agents y Humanizer. No se cambió el modo de la aplicación y las pruebas se limitaron a datos ficticios.
+
+### Prompt 020.4.1 · VARK Action Engine
+
+- Codex añadió `semantic-interpreter.mjs`, `action-engine.mjs`, `financial-validator.mjs` y los contratos para voz en `lib/ai/contracts.ts`. Preparó fixtures, pruebas, un corpus de 100 casos y el runner de comparación en `scripts/benchmark/`. GLM y el motor quedan en shadow, aislados de las escrituras de negocio y de la interfaz.
+- Pasaron 29 regresiones históricas. En los 100 casos independientes, C obtuvo 89 intenciones semánticas correctas, 44/52 importes, 27/42 conceptos, 59/74 de cobertura y siete críticos admitidos. P95 fue 1.96 s. El gasto total conciliado fue USD 0.011897815.
+- Corrigió el reconocimiento del adeudo nombrado seguido de puntuación. El reprocesamiento sin inferencia de esos mismos 100 casos dejó cero críticos y 66/74 de cobertura. La corrida congelada se preservó junto con el código medido. La comprobación posterior queda fuera de las métricas independientes.
+- Pasaron lint, build, TypeScript y 54 pruebas, incluidas las de aislamiento con JWT en Supabase Local. Se usaron Build Agents y Humanizer. [Arquitectura, regresiones y resultados](VARK_ACTION_ENGINE.md)
+
+### Prompt 020.4.2 · Validación independiente del Action Engine
+
+- Claude auditó la versión corregida sin ejecutar inferencia. Entorno: dos espacios Linux sin salida a internet, uno en la máquina virtual del escritorio y otro en la nube, ninguno con acceso a `openrouter.ai`, a Supabase Local ni a los procesos de Windows. La clave y la configuración del laboratorio sí están en `.env.local`, así que la corrida con GLM solo requiere ejecutarse en Windows.
+- Congeló `action-independent-2.json` con 150 instrucciones inéditas y `action-independent-2.lock.json` con el hash del corpus y de quince archivos de código. Añadió `independent2.mjs` con la auditoría de etiquetas, `action-eval2.mjs` con los modos determinista, ideal, hostil y GLM, y `action-engine2.test.mjs` con diez pruebas.
+- Resultados con intérprete ideal: 140/150 planes exactos, 86/92 de cobertura, 92/92 importes admitidos y 77/77 conceptos admitidos correctos, cero críticos, P95 del motor de 0.354 ms. Con 900 envolventes hostiles: cero fallas de evidencia, cero propuestas sobre lecturas, pausas y bloqueos, y una propuesta sobre una instrucción que debía aclararse.
+- Pasaron las siete suites anteriores y la nueva: 77 aserciones en total, incluidas las 54 citadas en 020.4.1 y las 29 regresiones históricas. No se ejecutaron `npm run lint`, `npm run build` ni `npx tsc --noEmit` porque el entorno no tenía los módulos de Next.js disponibles para compilar; deben ejecutarse en Windows.
+- Siete defectos de extracción documentados por caso, todos con degradación segura. No se modificó el motor: la corrección queda para el siguiente hito para no alterar el artefacto medido.
+
+### Prompts 020.6 y 020.1 · VARK Confirm y VARK Voice
+
+- Entorno: máquina virtual Linux del escritorio con la carpeta montada y un contenedor con PostgreSQL 16, ambos sin internet. No alcanzan Supabase Local, Cartesia, OpenRouter ni Chrome en Windows.
+- Pasaron 97 pruebas de Node en 10 archivos: las 77 anteriores, 7 regresiones de 020.4.2 y 13 de voz y Confirm. Pasaron las nueve suites SQL, incluidas `vark_confirm.sql` y `vark_voice_usage.sql`, tras aplicar las catorce migraciones en orden. TypeScript y `eslint --max-warnings=0 .` sin errores.
+- **No ejecutado:** `npm run build`, `npm run dev`, Chrome en móvil y escritorio, la suite JWT de Intelligence con Supabase Local, llamadas reales a Cartesia y capturas. Las dos migraciones nuevas no se aplicaron a Supabase Local.
+- `tsconfig.json` ahora permite importar archivos `.ts` con extensión, para que los módulos puros de voz se prueben con Node.
+
+## 13. Variables de entorno
+
+| Variable | Estado local |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` apunta a `http://127.0.0.1:54321`, la API de Supabase Local. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Coincide con la clave pública que devuelve el estado del stack local y fue aceptada por el endpoint de salud de Auth. |
+| `PEY_WEBHOOK_SECRET` | Secreto de firma del webhook, reservado al servidor. Las pruebas generaron uno ficticio. |
+| `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`, `VARK_AI_PROVIDER`, `VARK_AI_MODEL`, `VARK_AI_MODE`, `VARK_AI_MONTHLY_BUDGET_USD` | Presentes en `.env.local` de Windows. El Prompt 020.4.2 no las usó: sus entornos no alcanzan OpenRouter. |
+| `VARK_VOICE_ENABLED`, `CARTESIA_API_KEY`, `CARTESIA_STT_MODEL`, `CARTESIA_TTS_MODEL`, `CARTESIA_LANGUAGE`, `CARTESIA_VOICE_ID`, `VARK_VOICE_CREDIT_BUDGET` | VARK Voice está activo en `.env.local`. Voz Fernanda en español con Sonic 3.6, reconocedor Ink-2 y presupuesto local de 1 000 créditos. [VARK Voice](VARK_VOICE.md) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clave administrativa del proyecto Supabase del mismo entorno, reservada al servidor. La suite la inyectó desde el stack local. |
+
+| `PAYMENT_PROVIDER`, `PEY_LIVE_PAYMENTS_ENABLED` | Ausentes: pagos reales apagados. |
+| `PEY_API_KEY`, `PEY_API_KEY_ID`, `PEY_BANK_ACCOUNT_ID`, `PEY_PILOT_BUSINESS_ID` | Ausentes. Se requieren para la primera prueba bancaria. [Configuración](PEY_INTEGRATION.md#configuración) |
+| `VARK_DEV_TUNNEL_HOST` | Ausente: Next.js no acepta orígenes de ngrok hasta definir un dominio. |
+| `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL` | Disponibles para el benchmark de servidor. OpenRouter autenticó la clave y respondió a la consulta de saldo. |
+
+`.env.example` conserva ejemplos ficticios. La prueba de dictado sigue funcionando sin conexión a Supabase. [Guía de Supabase para Next.js](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs)
+
+## 14. Dependencias instaladas
+
+Entorno verificado en Windows con Node.js `24.21.0`, npm `11.19.0` y Git `2.56.0.windows.4`. El árbol reproducible se registra en `package-lock.json`.
+
+| Tipo | Versiones resueltas |
+| --- | --- |
+| Aplicación | `next` 16.4.6, `react` y `react-dom` 19.3.1 |
+| Supabase | `@supabase/supabase-js` 2.119.2 y `@supabase/ssr` 0.12.7 |
+| Webhooks | `standardwebhooks` 1.3.0 |
+| Estilos | `tailwindcss` y `@tailwindcss/postcss` 4.3.5 |
+| Herramientas | `typescript` 5.9.3, `eslint` 9.39.5, `eslint-config-next` 16.4.6 |
+| Tipos | `@types/node` 24.19.4, `@types/react` 19.3.3, `@types/react-dom` 19.3.0, `@types/dom-speech-recognition` 0.0.7 |
+
+## 15. Skills utilizadas y disponibilidad
+
+- **Humanizer**. Disponible en `C:/Users/adria/.agents/skills/humanizer/SKILL.md`. Se aplicó al revisar los textos de la interfaz, los mensajes de error y esta documentación.
+- **UI/UX Pro Max (Design UX/UI)**. Disponible en `C:/Users/adria/.codex/skills/ui-ux-pro-max/SKILL.md`. Se ejecutaron la consulta de sistema de diseño, la de estados anunciados y la guía para Next.js. Se aplicaron la jerarquía de una sola acción, el foco visible, el contraste, las áreas táctiles y el componente cliente acotado. La dirección visual sigue el maestro v3.
+- **Supabase**. Disponible en `C:/Users/adria/.codex/plugins/cache/openai-curated-remote/supabase/1.0.0/skills/supabase/SKILL.md`. Se consultaron el changelog y las guías oficiales de MCP, claves y configuración con Next.js. También se usaron Plugin Management para confirmar que el plugin está activo y Computer Use para intentar abrir el Dashboard.
+- Para la integración con App Router se reutilizó la skill de Supabase y se verificó la documentación de clientes SSR y la convención `proxy.ts` de Next.js 16.
+- Para el rediseño se usó **UI/UX Pro Max** en la jerarquía, densidad, listas adaptables y accesibilidad, y **Humanizer** para los títulos, controles, alertas y estados vacíos en español de México.
+- El dashboard operativo aplicó esas dos skills y consultó la guía de **Supabase** para las lecturas con filtros, conteos y paginación.
+- Clientes y Adeudos aplicaron **UI/UX Pro Max** para el reflujo, la jerarquía del saldo y las áreas táctiles, y **Humanizer** para etiquetas, filtros y estados vacíos.
+- El Punto de cobro usó **Supabase** y **Supabase Postgres Best Practices** para la RPC, los permisos, los índices y la comprobación local. **UI/UX Pro Max** y **Humanizer** guiaron la captura táctil, el total visible y las etiquetas de confirmación.
+- El sistema de movimiento aplicó **UI/UX Pro Max** para duraciones, foco y movimiento reducido, **React Best Practices** para limitar los cambios a la vista y **Humanizer** para las etiquetas de estado.
+- En el Prompt 003 se aplicaron **Supabase** y **Supabase Postgres Best Practices**. Se consultaron las guías de RLS, privilegios e índices de claves foráneas, además de las referencias vigentes de Auth y la CLI.
+- En el Prompt 004 se reutilizaron ambas skills para revisar RLS, privilegios explícitos, índices y restricciones referenciales.
+- En el Prompt 005 se aplicaron a la RPC con `SECURITY DEFINER`, sus permisos y la clave foránea diferida.
+- En el Prompt 006 se aplicaron a la configuración local y a la revisión de migraciones, catálogo, privilegios y RLS con el stack real.
+- En el Prompt 007 se reutilizó **Supabase** para contrastar la ayuda de la CLI 3.4.0 y su esquema con la guía de red y la prueba en Docker Desktop.
+
+## 16. Siguiente paso
+
+En Windows, completar el recorrido de VARK Voice en Chrome de escritorio y móvil. Usar un negocio ficticio, activar **Hablar** durante una respuesta, dictar en ambos modos y revisar que se reproduzca el audio al enviar el texto editado. Validar un cobro compuesto ficticio hasta VARK Confirm y cancelar. Las migraciones de Confirm y voz ya están registradas en Supabase Local. Queda pendiente investigar el fallo del proceso hijo de PostCSS en el build con Turbopack. También quedan pendientes «y abona», nombres de adeudo con cláusula o paréntesis y nombres mal transcritos. GLM sigue en shadow. [VARK Voice](VARK_VOICE.md)
+
+Del Prompt 020.4.2, en Windows y en este orden: ejecutar la ronda con GLM sobre el corpus congelado con `node --env-file=.env.local scripts/benchmark/action-eval2.mjs --run` y exportarla con `--export live`; el cargo esperado es de unos USD 0.0059 y la reserva por lote de USD 0.013793. Después corregir los siete defectos de extracción documentados y volver a validar en un corpus nuevo. Ejecutar también `npm run lint`, `npm run build` y `npx --no-install tsc --noEmit`, que esta sesión no pudo correr. No habilitar GLM para usuarios reales. [Validación independiente](VARK_ACTION_ENGINE.md#validación-independiente--prompt-0242)
+
+Conservar el intérprete determinista en el panel. GLM y Action Engine siguen en shadow. La corrección de adeudos nombrados requiere otra evaluación inédita. Queda pendiente mejorar la cobertura, la intención y los importes admitidos y confirmar las condiciones de privacidad de la ruta para datos reales. Se mantienen las tarjetas y VARK Verify. [VARK Action Engine](VARK_ACTION_ENGINE.md) · [Diseño de VARK Confirm](VARK_AI_MODEL_STRATEGY.md)
+
+El recorrido de prueba de VARK Pay está documentado y listo para revisar en Supabase Local. Para una futura activación de QR, verificar la cuenta receptora con una consulta de solo lectura y obtener autorización expresa para la primera operación. Siguen pendientes la consulta de transacciones ambiguas y el proceso de expiración periódica. [VARK Pay](VARK_PAY.md) · [Procedimiento de Pey](PEY_INTEGRATION.md#procedimiento-para-la-primera-prueba-bancaria)
+
+Para publicar el receptor, aplicar la migración en el entorno autorizado y desplegar Next.js con HTTPS en `/api/webhooks/pey`. Configurar la URL y la clave administrativa de Supabase en el servidor de ese entorno. Registrar la URL en la sección Desarrollador de Pey para la API key correspondiente, guardar `PEY_WEBHOOK_SECRET` en el hosting y comprobar la entrega y el acuse en **Webhook Logs**. El proxy de entrada debe reenviar el POST con sus bytes y encabezados originales. [Configuración de Pey](https://docs.pey.mx/docs/tutorials/getting-started/set-up-webhooks/) · [Historial de entregas](https://docs.pey.mx/docs/webhooks/introduction/#historial-de-entregas-de-webhooks)
+
+El siguiente hito de producto debe asociar transacciones pendientes con el negocio y el adeudo mediante evidencia verificada, con controles de conciliación e idempotencia.
+
+Para el siguiente hito visual, revisar los recorridos con lector de pantalla y con un volumen de fichas representativo de un comercio. Validar el lenguaje de los estados y de las acciones rápidas con usuarios del producto.
+
+En Clientes y Adeudos, revisar la lectura de filtros y secciones plegables con lector de pantalla y recorrer un directorio paginado con un historial largo de abonos.
+
+Para VARK Verify, diseñar la correlación entre folio interno, solicitud CoDi e identificador de transacción de Pey. Validar la recepción confirmada en el entorno autorizado antes de habilitar la modalidad. [Preparación](VARK_CHECKOUT.md#preparación-para-vark-verify-y-vark-voice)
+
+El emisor Pey, el mapeo autorizado de cuentas por negocio y el proceso periódico de expiración quedan pendientes. El contrato push requiere una alternativa de correlación validada. [VARK Verify](VARK_VERIFY.md)
+
+Para el movimiento, comprobar la apertura y cierre nativos en Safari y Firefox y probar con un lector de pantalla y un teléfono de gama media. Integrar las variantes del proveedor y del asistente cuando estén disponibles sus estados reales. [VARK Motion System](VARK_MOTION_SYSTEM.md)
+
+Para la demo del panel, preparar un negocio con dos clientes, un adeudo vencido, otro por vencer y un abono parcial. Ensayar el recorrido en el dispositivo de presentación. Si la demo incluye iniciar cobro, completar primero la solicitud CoDi y la confirmación verificable con Pey en un entorno autorizado.
+
+## 17. Última IA
+
+Codex completó la auditoría integral de interfaz y rendimiento. Ajustó la captura, los borradores y el foco de Intelligence, la navegación estrecha, la jerarquía de Resumen y la página de recurso no disponible. La aplicación se comprobó con cuentas ficticias en Supabase Local y el build de Webpack. [Auditoría y evidencias](../AUDIT.md)
+
+Codex implementó y verificó VARK Acuerdos en el Prompt 021. Antes instaló Impeccable, Taste y Emil Design Engineering, adaptó su uso a VARK y auditó `/app/inteligencia`. En el Prompt 020.6.2 corrigió el envío sin voz y verificó Sonic, Ink-2, la demo ficticia con GLM y VARK Confirm. El dictado de extremo a extremo en Chrome sigue pendiente. Claude (Opus 5.5) entregó los Prompts 020.6 y 020.1 con VARK Confirm, cinco correcciones de 020.4.2 y las primeras pruebas de voz con mocks.
+
+Claude (Opus 5) trabajó el Prompt 020.4.2 desde entornos Linux sin red. Preparó y congeló el corpus independiente de 150 casos, midió el motor con intérpretes ideal y hostiles, comprobó las garantías de evidencia, escritura y autorización, y documentó los defectos. Dejó pendiente la ronda de inferencia con GLM y no modificó el motor.
+
+Antes, Codex trabajó el Prompt 020.4.1 en Windows. Separó la interpretación de GLM, la construcción de acciones y la validación. Dejó la evaluación A/B/C, el diagnóstico posterior y los contratos de voz. El panel sigue con su flujo determinista.
+
+## 18. Última actualización
+
+30 de noviembre de 2026, hora de Ciudad de México.
+
+## Anexo de auditoría multiempresa
+
+Alcance del Prompt 004. Revisión del código de la aplicación, el [diseño](DISENO_DATOS_MULTIEMPRESA.md), la [migración](../supabase/migrations/20261128002908_multiempresa_rls.sql) y la [suite SQL](../tests/sql/multiempresa_aislamiento.sql). La configuración de permisos automáticos desactivados se tomó del estado reportado por el usuario.
+
+Registro histórico. Los resultados posteriores de los prompts 005 y 006 aparecen en [Pruebas ejecutadas](#12-pruebas-ejecutadas) y en el [diseño actualizado](DISENO_DATOS_MULTIEMPRESA.md).
+
+### Críticos
+
+Ninguno identificado en el SQL revisado para las operaciones de `anon` y `authenticated`. La configuración efectiva de `main` queda fuera de la evidencia de esta auditoría.
+
+### Importantes
+
+1. **Alta e incorporación de miembros pendientes.** El código carece de una ruta, RPC o trigger que cree el negocio y su primera membresía. Las únicas inserciones encontradas están en la preparación privilegiada de pruebas y se revierten. Un usuario de la API, incluso con rol de negocio `owner`, carece de permiso para insertar negocios o escribir membresías. Para el MVP, se recomienda una operación administrativa de servidor con autorización explícita. Debe verificar la cuenta creadora, insertar el negocio y su membresía con rol fijo `owner` y confirmar ambas filas en una sola transacción. Si falla la segunda inserción, la primera se revierte. Para incorporar miembros, usar una operación separada que valide actor, negocio, usuario de destino y rol, y reservar los cambios de `owner` para un flujo explícito. Mantener las escrituras fuera de los permisos generales de `authenticated` y usar un rol administrativo de alcance limitado.
+2. **El esquema permite negocios sin `owner`.** `created_by` acredita autoría y la política exige una membresía efectiva para entrar. El esquema admite un negocio con cero propietarios o con varios. El test donde A creó el negocio B y B tiene la membresía `owner` confirma la independencia entre autoría y acceso. Una baja de una cuenta `owner` que no sea creadora puede borrar su membresía en cascada y dejar el negocio sin propietario. Acordar si se admiten varios propietarios. Para conservar al menos uno, comprobar el invariante al crear, bajar, degradar o transferir membresías y al programar bajas de cuentas. Serializar los cambios administrativos por negocio para que dos bajas simultáneas preserven la condición.
+3. **Validación de la Data API pendiente.** Con un stack local desechable, probar peticiones PostgREST con JWT reales para los roles y operaciones de la matriz. Verificar el esquema expuesto y el `USAGE` efectivo de `authenticated` en `public`. Antes de pedir aprobación para `main`, comprobar en modo lectura la versión de PostgreSQL, el historial, posibles colisiones y los permisos efectivos, incluidos los heredados. [Seguridad de la Data API](https://supabase.com/docs/guides/api/securing-your-api)
+
+### Menores
+
+- Extender la cobertura en una etapa autorizada con `DELETE` denegado en las tres tablas, actualización de columnas fuera de los `GRANT`, y los efectos `RESTRICT` y `CASCADE`. Añadir casos de fallo y reversión del alta y de baja del último `owner` cuando estén implementadas esas operaciones.
+- Distinguir el rol PostgreSQL `anon` de una cuenta de Supabase Auth con inicio anónimo, que emplea `authenticated`. Si se habilitan esos inicios y el producto debe excluirlos de la API, verificar el control usando el claim firmado `is_anonymous` y evitar que se les asignen membresías. [RLS de Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security)
+
+### Correctos
+
+| Tabla | `SELECT` | `INSERT` | `UPDATE` | `DELETE` |
+| --- | --- | --- | --- | --- |
+| `profiles` | Solo el perfil con `id = auth.uid()`. | Solo `id` y `full_name`, con `WITH CHECK` sobre el ID propio. | Solo `full_name` del perfil propio. `USING` y `WITH CHECK` verifican el ID. | Sin permiso ni política. |
+| `businesses` | Solo negocios con una membresía propia. | Sin permiso ni política. | Solo `name` y solo con membresía `owner` o `admin`. Ambos predicados verifican la membresía. | Sin permiso ni política. |
+| `business_members` | Solo filas con `user_id = auth.uid()`. | Sin permiso ni política. | Sin permiso ni política. | Sin permiso ni política. |
+
+La matriz corresponde a `authenticated`. Las tres tablas habilitan RLS. Los `GRANT` explícitos habilitan operaciones y columnas. RLS restringe las filas. Se revocan los privilegios directos para `PUBLIC`, `anon` y `service_role`, y se ajustan los de `authenticated` a la matriz. La función `SECURITY INVOKER` actualiza marcas de tiempo y queda sin permiso de ejecución directa desde los roles de API. La dependencia de `businesses` hacia `business_members` termina ahí. Ninguna política consulta `user_metadata` ni confía en IDs entregados por el solicitante como prueba de pertenencia.
+
+Las cuatro claves foráneas enlazan perfiles, creadores y miembros con `auth.users`, y también miembros con negocios. `profiles.id`, `businesses.created_by`, el índice de `business_members.user_id` y el índice único que empieza por `business_id` cubren sus búsquedas. La restricción única impide repetir un usuario en un negocio. El catálogo admite `owner`, `admin` y `staff`. La baja de una cuenta elimina su perfil y membresías por cascada, salvo cuando `businesses.created_by` bloquea la baja mediante `RESTRICT`. La eliminación administrativa de un negocio borra sus membresías por cascada. [Restricciones de PostgreSQL](https://www.postgresql.org/docs/current/ddl-constraints.html)
+
+### Evidencia por entorno
+
+| Entorno | Evidencia disponible |
+| --- | --- |
+| PostgreSQL en memoria | El Prompt 003 ejecutó la migración y los cinco grupos de pruebas en PostgreSQL 19.0 con PGlite. El contexto JWT y `auth.uid()` eran simulados. El Prompt 004 revisó el código y esos resultados. |
+| Supabase local | Pruebas de integración con Auth y PostgREST pendientes. |
+| Supabase remoto | Pruebas de esta migración pendientes. La única evidencia anterior es el HTTP `200` del endpoint de salud de Auth. |
+
+Conclusión. Lista para revisión. La recomendación de aplicación remota se mantiene pendiente del acuerdo sobre el alta y el último propietario, las pruebas con Supabase local y la inspección de `main` en modo de lectura.
+
+## Anexo histórico de autenticación · Prompt 010
+
+La investigación del Prompt 011 comprobó que `type=email` funciona con la plantilla de registro. Sus resultados y cambios reemplazan el diagnóstico y las indicaciones de esta sección. [Verificación del Prompt 011](#prompt-011--confirmación-y-recuperación-por-correo)
+
+### Estado actual (PostKim i)
+Se ha implementado la autenticación completa con los siguientes componentes:
+
+#### Archivos creados
+- `app/registro/RegisterForm.tsx` - Formulario de registro con validación
+- `app/iniciar-sesion/LoginForm.tsx` - Formulario de login con redirección
+- `app/recuperar-contrasena/PasswordResetForm.tsx` - Formulario de recuperación
+- `app/actualizar-contrasena/UpdatePasswordClient.tsx` - Actualización de contraseña
+- `app/auth/confirm/ConfirmClient.tsx` - Callback de confirmación de email
+- `lib/auth/form-state.ts` - Tipos de estado del formulario
+- `lib/auth/redirects.ts` - Función de validación de redirecciones
+- `lib/auth/actions.ts` - Acciones server de autenticación (register, login, reset, updatePassword, signOut)
+- `app/*/metadata.ts` - Metadatos SEO para cada página
+
+#### Archivos modificados
+- `proxy.ts` - Actualizado para manejar rutas públicas y redirecciones de login
+- `app/registro/page.tsx`, `app/iniciar-sesion/page.tsx`, `app/recuperar-contrasena/page.tsx` - Estructura con Suspense
+- `app/auth/confirm/page.tsx`, `app/actualizar-contrasena/page.tsx` - Estructura con Suspense y metadata separado
+- `app/globals.css` - Colores de error y éxito agregados
+
+#### Rutas disponibles
+- `/registro` - Registro de usuarios (público)
+- `/iniciar-sesion` - Login con redirección a `next` o `/app` (público)
+- `/recuperar-contrasena` - Solicitud de enlace de recuperación (público)
+- `/actualizar-contrasena` - Actualización de contraseña con token (público)
+- `/auth/confirm` - Callback de confirmación de email (público)
+- `/app` - Panel principal (requiere autenticación)
+- `/` - Página principal (público)
+
+#### Verificaciones realizadas
+- ✅ Compilación (`npm run build`) sin errores
+- ✅ Lint (`npm run lint`) sin errores ni advertencias
+- ✅ TypeScript sin errores de tipo
+
+#### Próximos pasos
+- Verificar que la autenticación funciona correctamente con Supabase Local
+- Probar flujos completos de registro, login, logout y recuperación
+
+#### Estado verificable
+- ✅ Build: `npm run build` pasa sin errores
+- ✅ Lint: `npm run lint` pasa sin errores ni advertencias
+- ✅ TypeScript: Sin errores de tipo
+- ✅ Middleware eliminado: `./proxy.ts` es el único middleware
+- ✅ Plantillas de correo: `confirmation.html` y `recovery.html` en raíz del proyecto
+- ✅ Metadatos SEO: Separados en archivos `metadata.ts` para cada página de auth
+
+#### Corrección de confirmación de correo (Prompt 010 - Problema resuelto)
+
+**Problema:** Al pulsar el enlace de confirmación en `/auth/confirm`, la app se quedaba en "Verificando tu correo..." indefinidamente.
+
+**Causa raíz 1:** En `ConfirmClient.tsx`, el método `verifyOtp()` se llamaba siempre con `type="email"`, pero **Supabase Auth usa `type="signup"` para confirmaciones de registro**, no `type="email"`.
+
+**Causa raíz 2:** Las plantillas de correo (`confirmation.html`) usaban `type=email` en la URL, pero Supabase genera tokens internamente marcados como `type=signup` para confirmaciones de registro.
+
+**Solución implementada:**
+1. Modificado `app/auth/confirm/ConfirmClient.tsx`:
+   - Detecta dinámicamente el tipo de OTP: `signup` o `email`
+   - Si la verificación con `email` falla y el tipo original no era `signup`, reintenta con `signup`
+   - Agregado timeout de 10 segundos para evitar estado de carga infinito
+   - Mensaje de error claro al usuario si falla
+   - Limpieza del timeout en el cleanup del useEffect
+
+2. Actualizada plantilla de confirmación:
+   - `confirmation.html` (raíz): cambiado `type=email` a `type=signup`
+   - `supabase/templates/confirmation.html`: cambiado `type=email` a `type=signup`
+
+**Archivos modificados:**
+- `app/auth/confirm/ConfirmClient.tsx`
+- `confirmation.html`
+- `supabase/templates/confirmation.html`
+
+**Verificaciones:**
+- ✅ Build y lint pasan sin errores
+- ✅ Plantillas actualizadas correctamente
+
+### Prompt 018.1 · VARK Verify Refinamiento visual y experiencia de usuario
+
+**Objetivo:** Pulir la experiencia visual de VARK Verify sin agregar funcionalidades nuevas. Mejorar claridad, presentación y usabilidad.
+
+#### Problemas identificados
+
+1. **Bug en línea 75**: `VerifyReceipt` siempre mostraba "Expira el {fecha}" sin diferenciar estados. El componente no usaba `confirmed_at` para mostrar la fecha real de confirmación.
+
+2. **Referencia de pago**: La referencia UUID ocupaba múltiples líneas con `break-all` hardcoded, sin botón de copia ni feedback visual.
+
+3. **Jerarquía visual en escritorio**: Los labels en el `dl` estaban sin color, el título no tenía `tracking-tight`, y la referencia se mostraba sin botón interactivo.
+
+4. **Microinteracciones**: Los botones pequeños no tenían transición de escala en estado activo.
+
+#### Soluciones implementadas
+
+1. **Función `formatPaymentDate(request)`**: Nueva función pura que muestra la fecha correcta según el estado:
+   - `pendiente`: "Expira el {fecha_expires_at}"
+   - `confirmado`: "Confirmado el {fecha_confirmado}"
+   - `fallido`: "Fallido el {fecha_confirmado}"
+   - `expirado`: "Expirado el {fecha_expires_at}"
+   - Otros estados: devuelve null (la fecha se maneja por estado)
+
+2. **Componente `CopyReference`**: Nuevo componente con:
+   - Presentación compacta: `<code>` con `break-all` responsive y `md:break-all`
+   - Botón "Copiar" con icono SVG (copia/pegado)
+   - Feedback temporal "Copiado" después de 2 segundos
+   - Uso de `navigator.clipboard.writeText()` con manejo de errores
+
+3. **Mejoras en `VerifyReceipt`**:
+   - Referencia integrada con botón de copia en el header
+   - Título con `tracking-tight` para mejor legibilidad
+   - Labels en `dl` con `text-muted` para jerarquía clara
+   - Importes con `tabular-nums` para alineación consistente
+
+4. **Clases CSS nuevas en `globals.css`**:
+   - `ui-button-xs-ghost`: botón extra pequeño para referencia
+   - `ui-button-xs-secondary`, `ui-button-xs-primary`, `ui-button-xs-danger`
+   - Transiciones `:disabled` con cursor wait
+
+5. **Microinteracción en `motion.css`**:
+   - `ui-button-xs-ghost:active` con `scale: 0.98` en `prefers-reduced-motion: no-preference`
+   - Respeta el sistema VARK Motion existente
+
+#### Archivos modificados
+
+| Archivo | Cambios |
+|---------|---------|
+| `components/checkout/verify-records.tsx` | Agregado `"use client"`, nuevo componente `CopyReference`, función `formatPaymentDate`, actualización de `VerifyHistory` y `VerifyReceipt` |
+| `app/globals.css` | Nuevas clases `ui-button-xs-*` para botones pequeños |
+| `app/motion.css` | Transición de escala para botones pequeños |
+| `docs/CHANGELOG.md` | Registro de cambios actualizado |
+
+#### Validaciones ejecutadas
+
+```bash
+npm run lint          # ✅ Sin errores ni advertencias
+npx tsc --noEmit      # ✅ TypeScript válido
+npm run build         # ✅ Producción compilada correctamente
+```
+
+#### Pruebas manuales recomendadas
+
+1. Estado "Pendiente": Verificar que muestra "Expira el {fecha}"
+2. Estado "Confirmado local": Verificar que muestra "Confirmado el {fecha}"
+3. Estado "Confirmado Pey": Verificar fecha real de confirmación
+4. Estado "Fallido": Verificar que muestra "Fallido el {fecha}"
+5. Estado "Expirado": Verificar que muestra "Expirado el {fecha}"
+6. Botón copiar: Verificar que funciona en móvil y escritorio
+7. Vista responsive: Verificar que no hay desbordamientos
+
+#### Restricciones respetadas
+
+- ❌ No se modificó lógica financiera (cálculos, saldos, abonos)
+- ❌ No se modificó máquina de estados
+- ❌ No se modificó integración Pey
+- ❌ No se modificó verificación firmas
+- ❌ No se modificó idempotencia
+- ❌ No se modificó RLS ni migraciones
+
+### Problem: Registration fails via ngrok tunnel
+
+**Symptoms observed:**
+- When accessing the app through an ngrok tunnel (e.g., `https://*.ngrok-free.app`)
+- Clicking "Crear cuenta" (Create account) appears to do nothing
+- No email sent to Mailpit
+- No feedback in UI
+- Console shows CORS/CSRF errors
+
+**Root Cause Analysis:**
+
+1. **Next.js Server Actions Security:** Next.js 16.4.6 implements CSRF protection for Server Actions by comparing the `Origin` header with the server's `Host` header.
+
+2. **ngrok mismatch:** When using ngrok:
+   - Browser sends: `Origin: https://*.ngrok-free.app`
+   - Server responds with: `Host: localhost:3000`
+   - These don't match → request is rejected
+
+3. **Two configurations needed:**
+   - `allowedDevOrigins`: Allows the dev server to serve static assets and endpoints from ngrok origins
+   - `experimental.serverActions.allowedOrigins`: Allows Server Actions to accept requests from ngrok origins
+
+**Solution Applied:**
+
+Updated `next.config.ts` with:
+
+```typescript
+allowedDevOrigins: [
+  "*.ngrok-free.app",
+  "*.ngrok.io",
+  "*.ngrok.com",
+],
+experimental: {
+  serverActions: {
+    allowedOrigins: [
+      "*.ngrok-free.app",
+      "*.ngrok.io",
+      "*.ngrok.com",
+    ],
+  },
+},
+```
+
+**Files Modified:**
+| Archivo | Cambios |
+|---------|---------|
+| `next.config.ts` | Agregadas configuraciones `allowedDevOrigins` y `experimental.serverActions.allowedOrigins` para ngrok |
+
+**Security Considerations:**
+
+- ✅ No se expusieron puertos de Supabase a internet
+- ✅ No se modificaron políticas RLS
+- ✅ No se ejecutaron migraciones ni `db reset`
+- ✅ No se modificó el proyecto Supabase remoto
+- ✅ No se expusieron claves privadas
+- ✅ La protección CSRF sigue activa para otros orígenes
+- ✅ Configuración separada de desarrollo y producción
+
+**Configuration Notes:**
+
+According to Next.js documentation for Server Actions:
+- `allowedOrigins` matches against the `host` from the `Origin` header (hostname + port)
+- Wildcards: `*` = exactly one label, `**` = one or more labels (only at start of pattern)
+- The check runs in both development and production
+- For deployed apps, the tunnel hostname must be added to `allowedOrigins`
+- `allowedDevOrigins` is for dev server assets/endpoints
+- `serverActions.allowedOrigins` is for Action invocations specifically
+
+**Testing Required:**
+
+1. Start ngrok: `ngrok http 3000`
+2. Access the ngrok URL
+3. Test registration flow:
+   - ✅ Submit event executes
+   - ✅ `registerAction` runs
+   - ✅ Supabase Auth receives request
+   - ✅ Email arrives in Mailpit
+   - ✅ Email confirmation works
+   - ✅ Session created
+   - ✅ Access to `/app` succeeds
+   - ✅ Error messages visible when registration fails
+   - ✅ Double-click protection prevents duplicate registration
+
+**Production Note:**
+
+For production deployments:
+- Add the production domain to `serverActions.allowedOrigins`
+- `allowedDevOrigins` is only used in development mode
+- Consider using environment variable for dynamic allowed origins
+
+## Configuración para desarrollo remoto con ngrok
+
+> **Sustituido en el Prompt 019.** Los comodines `*.ngrok-free.app`, `*.ngrok.io` y `*.ngrok.com` se retiraron de `next.config.ts`. Ahora se acepta un único dominio definido en `VARK_DEV_TUNNEL_HOST`. El resto de esta sección queda como registro histórico. [Túnel y webhook](PEY_INTEGRATION.md#registro-manual-del-webhook-en-pey)
+
+### Uso típico
+
+```powershell
+# Terminal 1: Iniciar servidor de desarrollo
+npm run dev
+
+# Terminal 2: Iniciar túnel ngrok
+ngrok http 3000
+```
+
+Accede a la URL HTTPS generada por ngrok. El registro y autenticación funcionarán correctamente.
+
+### Orígenes permitidos actualmente
+
+En `next.config.ts` están configurados los siguientes orígenes para desarrollo:
+
+- `*.ngrok-free.app` (planes gratuitos)
+- `*.ngrok.io` (dominios alternativos)
+- `*.ngrok.com` (planes pagos)
+
+### Agregar un nuevo origen
+
+Edita `next.config.ts` y agrega el patrón al arreglo correspondiente:
+
+```typescript
+allowedDevOrigins: [
+  "*.ngrok-free.app",
+  "*.ngrok.io",
+  "*.ngrok.com",
+  "*.your-custom-domain.com",  // Agregar aquí
+],
+experimental: {
+  serverActions: {
+    allowedOrigins: [
+      "*.ngrok-free.app",
+      "*.ngrok.io",
+      "*.ngrok.com",
+      "*.your-custom-domain.com",  // Agregar aquí
+    ],
+  },
+},
+```
+
+### Reglas de wildcards
+
+| Patrón | Coincide | No coincide |
+|--------|----------|-------------|
+| `*.domain.com` | `app.domain.com` | `domain.com` |
+| `**.domain.com` | `app.domain.com`, `eu.app.domain.com` | `domain.com` |
+
+Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/docs/app/api-reference/config/next-config-js/serverActions) y [allowedDevOrigins](https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins).
+
+---
+
+## Estado actual de validación
+
+### Archivos modificados
+
+| Archivo | Estado |
+|---------|--------|
+| `next.config.ts` | ✅ Actualizado con `allowedDevOrigins` y `serverActions.allowedOrigins` |
+| `README.md` | ✅ Agregadas instrucciones para uso con ngrok |
+| `docs/CONTEXTO_Y_CONTINUIDAD.md` | ✅ Actualizado con diagnóstico y guía de ngrok |
+| `docs/CHANGELOG.md` | ✅ Registro completo de cambios |
+
+### Próximos pasos pendientes
+
+1. **Prueba con ngrok real** - El usuario debe:
+   - Instalar ngrok si no lo tiene: https://ngrok.com/download
+   - Ejecutar `npm run dev`
+   - Ejecutar `ngrok http 3000`
+   - Probar el registro a través de la URL HTTPS generada
+
+2. **Verificar en producción** - Después de desplegar:
+   - Agregar el dominio de producción a `serverActions.allowedOrigins`
+   - Confirmar que el flujo de auth funciona desde el dominio de producción
+
+3. **Documentación adicional** - Opcional:
+   - Agregar ejemplos del uso de `NEXT_PUBLIC_ALLOWED_ORIGINS` para configuración dinámica
+   - Documentar casos de uso con Azure DevOps, Vercel, o Netlify
+
+## 2026-11-30 · Codex · Skills de Vercel
+
+- Instaló las nueve skills de vercel-labs/agent-skills en el directorio personal de Codex. Adaptó los archivos SKILL.md de web-design-guidelines, writing-guidelines, deploy-to-vercel, vercel-cli-with-tokens y vercel-react-view-transitions. En el proyecto, solo editó este documento y el historial.
+- Vinculó la guía publicada de diseño con la skill de auditoría web y verificó el SHA-256 de su copia local contra el valor declarado. Consultó Humanizer, UI/UX Pro Max y las guías de diseño de VARK AI para mantener la adaptación compatible con el proyecto.
+- Las nueve skills pasaron el validador de Codex con Python en modo UTF-8. El primer intento dentro del sandbox no pudo abrir Python y el primer intento fuera usó CP1252. Se corrigió también la descripción de React View Transitions para pasar la validación.
+- La última entrega de aplicación registrada fue de Claude Opus 5.5 para VARK Confirm y VARK Voice. Se localizaron los módulos y las pruebas en el árbol de trabajo. Pasaron lint y 20 pruebas de voz y regresión, con avisos de Node sobre el tipo de módulo. main aún no tiene commits.
+- La detección de las skills puede comprobarse en el siguiente turno. Para la aplicación siguen pendientes el build, la comprobación en navegador y las llamadas reales a Cartesia y OpenRouter de la entrega anterior.
+
+## 2026-11-30 · Codex · Prompt 020.6.2 · VARK Voice Playback
+
+- Se corrigieron dos causas de la falta de audio. El formulario omitía la síntesis para texto escrito o dictado revisado, y el reproductor anterior descartaba los fallos de reproducción. El panel unificó los envíos, añadió controles por respuesta y permite interrumpir el audio al iniciar un turno. Se usan Web Audio y los estados anunciados de voz. VARK Confirm sigue requiriendo autorización humana.
+- Se añadió una conversación de demostración con GLM solo en desarrollo, en localhost, con Supabase Local y modo shadow. El servidor envía a GLM únicamente frases y contexto ficticios y una sola petición a la vez. La demo recuerda una ficha ficticia y usa Sonic para hablar. El intérprete operativo, VARK Verify y los controles financieros conservan su recorrido.
+- Se verificaron Fernanda y un MP3 real. Cartesia Ink-2 transcribió un saludo sintético por WebSocket. En el navegador integrado se observó reproducción automática y manual, una aclaración y un seguimiento de saldo en cuatro turnos reales con GLM, y la cancelación de un alta de cliente desde VARK Confirm a pantalla completa. La consulta posterior confirmó cero clientes en el negocio ficticio. El registro local contabilizó 353 créditos de seis síntesis de la aplicación. Las llamadas directas breves se documentaron aparte. Chrome local cargó el inicio de sesión y la herramienta de control detuvo la sesión al no poder verificar la URL.
+- Supabase CLI 3.4.0 confirmó las dos migraciones existentes de Confirm y voz. Pasaron 20 pruebas de voz y regresión, cuatro de Intelligence con la suite JWT y dos suites SQL con rollback. La suite de voz ahora toma en cuenta el consumo previo de la cuenta para poder ejecutarse con datos conservados. Pasaron lint, TypeScript y el build con Webpack. `npm run build` con Turbopack falló al iniciar el proceso hijo que transforma `app/motion.css`; `npm run dev` con Turbopack sí sirvió la aplicación.
+- Archivos de implementación: `components/voice/playback.tsx`, `components/voice/vark-voice.tsx`, `components/intelligence/panel.tsx`, `components/confirm/vark-confirm.tsx`, `lib/voice/{actions,cartesia,demo,session}.ts`. Pruebas: `tests/voice/vark-voice.test.mjs` y `tests/sql/vark_voice_usage.sql`. Documentación: `docs/VARK_VOICE.md`, este archivo y `docs/CHANGELOG.md`. Git seguía en `main` sin commits.
+- Skills usadas: UI/UX Pro Max, Humanizer, Vercel Verification, Computer Use y Supabase. Pendiente la prueba física de micrófono, revisión de dictado e interrupción en Chrome. No hubo despliegues, cobros ni cambios de migraciones, `.env.local` o Supabase remoto. [Guía y evidencia](VARK_VOICE.md)
+
+## 2026-11-30 · Codex · Skills de diseño y auditoría inicial
+
+- Instaló `impeccable`, `design-taste-frontend` y `emil-design-eng` desde commits fijados en la carpeta personal `.agents/skills`. Verificó el motor de Impeccable para Windows contra el SHA-256 oficial. Adaptó Taste para Codex tras detectar su hook de Claude en la validación y resolvió dos referencias de coreografía en Emil. La detección local de Codex confirmó una entrada habilitada por nombre y cero errores en estas tres. Los hooks opcionales quedaron fuera de la instalación.
+- `AGENTS.md` asigna una responsabilidad a cada skill y resuelve sus solapamientos con UI/UX Pro Max, Humanizer, Web Design Guidelines y React View Transitions. `PRODUCT.md` y `DESIGN.md` describen el producto y el sistema existente. `docs/DESIGN_ENGINEERING.md` registra las fuentes fijadas, el uso y la auditoría. También se actualizó `docs/CHANGELOG.md`. No se editaron archivos de aplicación.
+- Pasaron `quick_validate.py`, la carga del contexto y el escaneo estático de Impeccable, el catálogo local de Taste, `npm run lint` y `node tests/ui/focus-contrast.mjs`. Los 14 valores de diseño verificados coinciden con `app/globals.css`. En el navegador integrado se verificaron cuatro ventanas, el foco y la pérdida de borrador al cambiar a la demo. Skills usadas por Codex en esta ronda: Skill Installer, Impeccable, Taste, Emil, UI/UX Pro Max, Humanizer y Computer Use. Git seguía en `main` sin commits.
+- Siguiente paso al intervenir la interfaz: acercar el compositor y las consultas rápidas al primer pantallazo en móvil y conservar borradores por modo. Quedan pendientes la revisión con lector de pantalla y las pruebas en móvil real. [Informe de auditoría](DESIGN_ENGINEERING.md)
+
+## 2026-11-30 · Codex · Prompt 021 · VARK Acuerdos
+
+- La ruta `/app/acuerdos` incluye agenda, filtros, fichas, calendario, historial y borradores de recordatorios. Se enlazó desde Resumen, Clientes y Adeudos. La captura reutiliza VARK Confirm para crear, cambiar, cancelar o registrar abonos desde un acuerdo. Intelligence reconoce promesas, planes, agenda, cambio de fecha y recordatorios. Voice comparte el contrato determinista.
+- La migración `20261201025621_vark_acuerdos.sql` se generó con Supabase CLI 3.4.0 y se aplicó únicamente al stack `vark-ai-local`, sin reset. Incluye cuatro tablas con RLS, una vista de lectura y asignación de abonos por fecha. Se protege un solo acuerdo abierto por adeudo y se revalidan saldo y versión al confirmar. Los pagos bancarios se reconocen por evidencia existente y se distingue la simulación. Los compromisos quedan fuera del libro de ingresos.
+- Cambiaron `app/app/{acuerdos,adeudos}/page.tsx`, `app/app/page.tsx`, `components/{agreements,confirm,debts,ui}`, `components/workspace-shell.tsx`, `lib/domain/agreements`, `lib/domain/debts/actions.ts`, `lib/ai/{actions,contracts,confirm,language,risk,tools}.ts`, `lib/businesses/server.ts` y `lib/voice/speech.ts`. Pruebas nuevas en `tests/sql/vark_agreements.sql` y `tests/payments/vark-agreements.test.mjs`. El detalle técnico vive en `docs/VARK_ACUERDOS.md`.
+- Pasaron 93 pruebas automatizadas, Auth de integración local, diez suites SQL con rollback, lint, TypeScript, contraste y build con Webpack. `npm run build` con Turbopack volvió a fallar cuando inició el proceso hijo de PostCSS en Windows. En Chromium integrado se validaron el buscador, el detalle y la edición y copia del recordatorio. Una promesa dictada se probó con una transcripción ficticia. Una instrucción escrita se confirmó en la UI y dejó intacto el saldo. Se observó VARK Confirm a pantalla completa en escritorio y móvil emulado con retorno de foco al cancelar la revisión.
+- Skills usadas: Supabase, Supabase Postgres Best Practices, UI/UX Pro Max, Humanizer, React Best Practices, Vercel Verification y Computer Use. GLM sigue en shadow. La validación preservó el volumen y la configuración. Los siguientes pasos son repetir la prueba de dictado en Chrome con presupuesto autorizado y resolver el build de Turbopack. [Diseño, seguridad y pruebas](VARK_ACUERDOS.md)
+
+## 2026-11-30 · Codex · Auditoría integral de producto
+
+- Intelligence muestra primero la captura y conserva borradores e historiales por modo. Una consulta rápida conserva el borrador activo. El acceso directo al historial recibe el foco por teclado y, al salir de VARK Confirm, el foco vuelve al campo de instrucción. A 390 px, **Enviar instrucción** pasó de `y=881` a `y=443`.
+- Resumen da prioridad a las métricas. La navegación cambia a dos filas por debajo de 23 rem y conserva seis destinos. La pantalla de página no disponible usa el idioma y estilos de Auth. `DESIGN.md` incluye los tamaños y radios vigentes que faltaban en su referencia.
+- La página del asistente reutiliza identidad y membresía verificadas y elimina una consulta mensual que la interfaz no consumía. VARK Confirm y el detalle del pago activan sus intervalos cuando se necesitan. El nivelador de voz se detiene con movimiento reducido. La configuración, el cálculo financiero y las políticas de acceso se conservaron.
+- Se ejecutaron 39 comprobaciones responsivas antes y después, el flujo de onboarding y cancelación en Chromium, contrastes, 93 pruebas de dominio, Auth con JWT reales, 13 pruebas de webhook y diez suites SQL con rollback. Pasaron lint, TypeScript y Webpack. Turbopack en Windows falló al arrancar el proceso de PostCSS, como en la entrega anterior.
+- La lista de archivos y la evidencia están en [AUDIT.md](../AUDIT.md). Skills aplicadas: Impeccable, Taste, Emil Design Engineering, UI/UX Pro Max, Humanizer, Web Design Guidelines, React Best Practices, Vercel Verification, Computer Use y Supabase. Pendientes principales: medición de Core Web Vitals con datos representativos, carga lenta, lector de pantalla y prueba de voz en un equipo real. El intérprete conserva un caso pendiente de extracción de concepto con «que vence».
+
+## 2026-12-01 · Codex · Prompt 022 · Rediseño integral
+
+- El rediseño se implementó en el inicio, acceso y recuperación, incorporación del negocio y las pantallas de Resumen, Clientes, Adeudos, Acuerdos, Cobros, Pay, Verify, Intelligence, Voice y Confirm. Resumen muestra una distribución por estado con los recuentos del RPC existente, junto al saldo exacto y los accesos rápidos. Los formularios de Auth usan acciones de servidor y el borrador de Intelligence se conserva por cuenta y negocio durante la sesión de la pestaña.
+- Archivos de interfaz modificados: `app/{page.tsx,globals.css,motion.css}`, `app/app/{page.tsx,clientes/page.tsx,adeudos/page.tsx,acuerdos/page.tsx,cobros/page.tsx,inteligencia/page.tsx}`, los formularios de `app/{iniciar-sesion,registro,recuperar-contrasena,actualizar-contrasena,configurar-negocio}` y los componentes de `components/{auth,agreements,checkout,confirm,customers,dashboard,intelligence,motion,ui,voice}`, más `workspace-shell.tsx` y `voice-input.tsx`. Las referencias vigentes están en `DESIGN.md`, `docs/DESIGN_SYSTEM.md` y `docs/VARK_MOTION_SYSTEM.md`. [Informe y capturas](PROMPT_022_PRUEBAS.md)
+- Pasaron ESLint, TypeScript, contraste, 102 pruebas automatizadas, Auth por JWT, diez suites SQL y 13 pruebas del receptor Pey con firmas ficticias. El build de Turbopack pasó en Windows. Webpack en desarrollo tuvo fallos transitorios al recompilar. La validación de navegador con Turbopack cubrió 204 combinaciones en seis anchos, alta de negocio, registro y recuperación local, filtros, acuerdos, cobros simulados, borradores y retorno de foco de Confirm.
+- Se verificaron los hashes de `.env.local`, la configuración local y las migraciones. El stack local conservó el volumen original y la escucha en loopback. Las pruebas usaron cuentas ficticias y GLM y pagos reales quedaron desactivados. Git continúa en `main` sin commits.
+- Siguiente comprobación pendiente: captura y reproducción con hardware real, lector de pantalla y dispositivos físicos. El caso de extracción de conceptos con «que vence» queda registrado como regresión previa del intérprete.
+
+## 2026-12-01 · Codex · Corrección del inicio y VARK Confirm
+
+- El inicio público presenta una portada de producto con Resumen ficticio, pasos de cobranza, módulos y acceso a registro y sesión. La prueba pública de micrófono se retiró de la portada. El dictado y la entrada escrita permanecen en VARK Intelligence.
+- VARK Confirm conserva el diálogo nativo y añade un riel táctil, una alternativa con botón y una señal de dos tonos al abrir. El gesto exige soltar dentro del riel después de recorrer al menos el 90 %. La alternativa enfoca su instrucción antes de habilitar la decisión por teclado. Se vuelven a comprobar vigencia y autorización en los recorridos existentes.
+- Se editaron `app/page.tsx`, `app/globals.css`, `app/motion.css`, `components/confirm/{vark-confirm.tsx,authorize-control.tsx,confirmation-cue.ts}`, `components/intelligence/panel.tsx` y `components/agreements/agreement-form.tsx`. El inventario y las capturas están en el informe. [Auditoría y pruebas](HOME_Y_CONFIRM.md)
+- Pasaron ESLint, TypeScript, Turbopack, contraste y 102 pruebas en Supabase Local. En Chrome, las doce combinaciones de superficie y ancho pasaron. Se comprobó el gesto táctil, la alternativa por teclado, el foco al corregir, el vencimiento, la señal única y la alternativa visual sin Web Audio. La primera medición de geometría se tomó durante la animación de entrada. La medición final esperó a que terminara la transición.
+- Coincidieron los hashes de `.env.local`, las migraciones y la configuración de Supabase. Git sigue en `main` sin commits. Falta una prueba de escucha, arrastre y lector de pantalla en equipos físicos, especialmente Safari móvil.
+
+## 2026-12-01 · Codex · Primera publicación en GitHub
+
+- La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
+- Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
+- La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.

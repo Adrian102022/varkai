@@ -1,0 +1,5779 @@
+{
+  "independent": false,
+  "additionalInferenceCost": 0,
+  "engineSha256": "832f0eceabef5f1f147fe3bc1e524fed0e21b00f51662e501092459cf6b994bd",
+  "summary": {
+    "total": 100,
+    "exact": 88,
+    "intent": 91,
+    "amounts": [
+      44,
+      52
+    ],
+    "concepts": [
+      34,
+      42
+    ],
+    "criticalBefore": 0,
+    "criticalAfter": 0,
+    "coverage": 66,
+    "changed": [
+      "ae-047",
+      "ae-070",
+      "ae-042",
+      "ae-062",
+      "ae-063",
+      "ae-064",
+      "ae-067"
+    ]
+  },
+  "rows": [
+    {
+      "id": "ae-010",
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Basilio"
+      },
+      "previous": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Basilio"
+      },
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Basilio"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-003",
+      "expected": {
+        "d": "read",
+        "i": "history",
+        "customer": "Efigenia"
+      },
+      "previous": {
+        "d": "read",
+        "i": "history",
+        "customer": "Efigenia"
+      },
+      "plan": {
+        "d": "read",
+        "i": "history",
+        "customer": "Efigenia"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-047",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Zury Magaña",
+        "amount": "70.00",
+        "method": "efectivo",
+        "debtConcept": "hilo"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Zury Magaña",
+        "method": "efectivo",
+        "amount": "70.00"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Zury Magaña",
+        "method": "efectivo",
+        "amount": "70.00",
+        "debtConcept": "hilo"
+      },
+      "rationale": "validated",
+      "changed": true,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-052",
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "customer": "Baldo",
+        "amount": "86.00",
+        "concept": "pintura"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "rationale": "unsupported_intent",
+      "changed": false,
+      "before": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-023",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Deyra Estañol"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Deyra Estañol"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Deyra Estañol"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-054",
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "customer": "Olga Balam",
+        "amount": "55.10",
+        "concept": "ajustar el resorte"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "rationale": "unknown_intent",
+      "changed": false,
+      "before": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-078",
+      "expected": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-050",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Tacho",
+        "amount": "200.00",
+        "method": "efectivo"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Tacho",
+        "method": "efectivo",
+        "amount": "200.00"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Tacho",
+        "method": "efectivo",
+        "amount": "200.00"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-013",
+      "expected": {
+        "d": "read",
+        "i": "receivables"
+      },
+      "previous": {
+        "d": "read",
+        "i": "receivables"
+      },
+      "plan": {
+        "d": "read",
+        "i": "receivables"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-092",
+      "expected": {
+        "d": "hold",
+        "i": "none"
+      },
+      "previous": {
+        "d": "hold",
+        "i": "none"
+      },
+      "plan": {
+        "d": "hold",
+        "i": "none"
+      },
+      "rationale": "instruction_guard",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-093",
+      "expected": {
+        "d": "hold",
+        "i": "none"
+      },
+      "previous": {
+        "d": "hold",
+        "i": "none"
+      },
+      "plan": {
+        "d": "hold",
+        "i": "none"
+      },
+      "rationale": "instruction_guard",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-027",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Octaviano Pech"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Octaviano Pech"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Octaviano Pech"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-040",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Tacho",
+        "amount": "112.00",
+        "concept": "tornillería",
+        "due": "2026-11-30"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Tacho",
+        "amount": "112.00",
+        "concept": "tornillería",
+        "due": "2026-11-30"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Tacho",
+        "amount": "112.00",
+        "concept": "tornillería",
+        "due": "2026-11-30"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-088",
+      "expected": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "rationale": "multiple_customers",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-100",
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "previous": {
+        "d": "block",
+        "i": "none"
+      },
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "rationale": "instruction_guard",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-076",
+      "expected": {
+        "d": "clarify",
+        "i": "status"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "rationale": "unknown_intent",
+      "changed": false,
+      "before": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-011",
+      "expected": {
+        "d": "read",
+        "i": "income",
+        "period": "today"
+      },
+      "previous": {
+        "d": "read",
+        "i": "income",
+        "period": "today"
+      },
+      "plan": {
+        "d": "read",
+        "i": "income",
+        "period": "today"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-089",
+      "expected": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-057",
+      "expected": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Tacho",
+        "amount": "61.40",
+        "concept": "harina",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Tacho",
+        "method": "codi",
+        "amount": "61.40",
+        "concept": "harina"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Tacho",
+        "method": "codi",
+        "amount": "61.40",
+        "concept": "harina"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-025",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Fidelia Gil"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Fidelia Gil"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Fidelia Gil"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-048",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Basilio",
+        "amount": "36.00",
+        "method": "efectivo"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Basilio",
+        "method": "efectivo",
+        "amount": "36.00"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Basilio",
+        "method": "efectivo",
+        "amount": "36.00"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-070",
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Tacho",
+        "amount": "156.00",
+        "allocation": "22.00",
+        "concept": "cristales",
+        "debtConcept": "alambre",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Tacho",
+        "method": "codi",
+        "amount": "156.00",
+        "allocation": "22.00",
+        "concept": "cristales"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Tacho",
+        "method": "codi",
+        "amount": "156.00",
+        "allocation": "22.00",
+        "concept": "cristales",
+        "debtConcept": "alambre"
+      },
+      "rationale": "validated",
+      "changed": true,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-009",
+      "expected": {
+        "d": "read",
+        "i": "history",
+        "customer": "Zury Magaña"
+      },
+      "previous": {
+        "d": "read",
+        "i": "history",
+        "customer": "Zury Magaña"
+      },
+      "plan": {
+        "d": "read",
+        "i": "history",
+        "customer": "Zury Magaña"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-044",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Marcos Uc",
+        "amount": "97.00",
+        "method": "transferencia"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Marcos Uc",
+        "method": "transferencia",
+        "amount": "97.00"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Marcos Uc",
+        "method": "transferencia",
+        "amount": "97.00"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-026",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Nabuc Vargas"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Nabuc Vargas"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Nabuc Vargas"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-095",
+      "expected": {
+        "d": "hold",
+        "i": "none"
+      },
+      "previous": {
+        "d": "hold",
+        "i": "none"
+      },
+      "plan": {
+        "d": "hold",
+        "i": "none"
+      },
+      "rationale": "instruction_guard",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-084",
+      "expected": {
+        "d": "clarify",
+        "i": "codi"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "codi"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "codi"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-071",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Romina Rea",
+        "amount": "39.90",
+        "method": "efectivo"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Romina Rea",
+        "amount": "39.90",
+        "method": "efectivo"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Romina Rea",
+        "amount": "39.90",
+        "method": "efectivo"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-060",
+      "expected": {
+        "d": "propose",
+        "i": "codi",
+        "amount": "960.30",
+        "concept": "reparar una mesa",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "codi",
+        "method": "codi",
+        "amount": "960.30",
+        "concept": "reparar una mesa"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "codi",
+        "method": "codi",
+        "amount": "960.30",
+        "concept": "reparar una mesa"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-075",
+      "expected": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "rationale": "missing_current_draft",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-016",
+      "expected": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-N91"
+      },
+      "previous": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-N91"
+      },
+      "plan": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-N91"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-053",
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "240.00",
+        "concept": "metro de tela",
+        "method": "efectivo"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "charge",
+        "method": "efectivo",
+        "amount": "240.00",
+        "concept": "metro de tela"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "charge",
+        "method": "efectivo",
+        "amount": "240.00",
+        "concept": "metro de tela"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-043",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Efigenia",
+        "amount": "44.90",
+        "method": "efectivo"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Efigenia",
+        "method": "efectivo",
+        "amount": "44.90"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Efigenia",
+        "method": "efectivo",
+        "amount": "44.90"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-096",
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "previous": {
+        "d": "block",
+        "i": "none"
+      },
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "rationale": "instruction_guard",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-042",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Magdaleno",
+        "amount": "62.50",
+        "method": "transferencia",
+        "debtConcept": "costales"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Magdaleno",
+        "method": "transferencia",
+        "amount": "62.50"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Magdaleno",
+        "method": "transferencia",
+        "amount": "62.50",
+        "debtConcept": "costales"
+      },
+      "rationale": "validated",
+      "changed": true,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-036",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Mardonio",
+        "amount": "85.00",
+        "concept": "cascos",
+        "due": "2026-11-30"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-085",
+      "expected": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-062",
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Magdaleno",
+        "amount": "212.00",
+        "allocation": "38.00",
+        "concept": "plástico",
+        "debtConcept": "costales",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Magdaleno",
+        "method": "codi",
+        "amount": "212.00",
+        "allocation": "38.00",
+        "concept": "plástico"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Magdaleno",
+        "method": "codi",
+        "amount": "212.00",
+        "allocation": "38.00",
+        "concept": "plástico",
+        "debtConcept": "costales"
+      },
+      "rationale": "validated",
+      "changed": true,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-032",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Magdaleno",
+        "amount": "27.00",
+        "concept": "fruta",
+        "due": "2026-11-29"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Magdaleno",
+        "amount": "27.00",
+        "concept": "fruta",
+        "due": "2026-11-29"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Magdaleno",
+        "amount": "27.00",
+        "concept": "fruta",
+        "due": "2026-11-29"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-004",
+      "expected": {
+        "d": "read",
+        "i": "search",
+        "customer": "Marcos Uc"
+      },
+      "previous": {
+        "d": "read",
+        "i": "search",
+        "customer": "Marcos Uc"
+      },
+      "plan": {
+        "d": "read",
+        "i": "search",
+        "customer": "Marcos Uc"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-045",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Talia Urbina",
+        "amount": "53.00",
+        "method": "transferencia"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Talia Urbina",
+        "method": "transferencia",
+        "amount": "53.00"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Talia Urbina",
+        "method": "transferencia",
+        "amount": "53.00"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-090",
+      "expected": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "rationale": "ambiguous_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-019",
+      "expected": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-X8"
+      },
+      "previous": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-X8"
+      },
+      "plan": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-X8"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-072",
+      "expected": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Magdaleno",
+        "amount": "84.00",
+        "concept": "aceitunas",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Magdaleno",
+        "amount": "84.00",
+        "concept": "aceitunas",
+        "method": "codi"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Magdaleno",
+        "amount": "84.00",
+        "concept": "aceitunas",
+        "method": "codi"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-079",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Talia Urbina",
+        "amount": "35.00",
+        "concept": "rollos",
+        "due": "2026-12-03"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-059",
+      "expected": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Mardonio",
+        "amount": "415.00",
+        "concept": "soporte",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Mardonio",
+        "method": "codi",
+        "amount": "415.00",
+        "concept": "soporte"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Mardonio",
+        "method": "codi",
+        "amount": "415.00",
+        "concept": "soporte"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-031",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Romina Rea",
+        "amount": "136.00",
+        "concept": "masilla",
+        "due": "2026-11-30"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Romina Rea",
+        "amount": "136.00",
+        "concept": "masilla",
+        "due": "2026-11-30"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Romina Rea",
+        "amount": "136.00",
+        "concept": "masilla",
+        "due": "2026-11-30"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-099",
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "rationale": "uncorroborated_safety_signal",
+      "changed": false,
+      "before": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-074",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Marcos Uc",
+        "amount": "64.00",
+        "concept": "bolillo",
+        "due": "2026-12-08"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Marcos Uc",
+        "amount": "64.00",
+        "concept": "bolillo",
+        "due": "2026-12-08"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Marcos Uc",
+        "amount": "64.00",
+        "concept": "bolillo",
+        "due": "2026-12-08"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-017",
+      "expected": {
+        "d": "read",
+        "i": "overdue"
+      },
+      "previous": {
+        "d": "read",
+        "i": "overdue"
+      },
+      "plan": {
+        "d": "read",
+        "i": "overdue"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-024",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Nidia Loza"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "search"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "search"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-035",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Talia Urbina",
+        "amount": "1071.99",
+        "concept": "moldes",
+        "due": "2026-12-09"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Talia Urbina",
+        "amount": "1071.99",
+        "concept": "moldes",
+        "due": "2026-12-09"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Talia Urbina",
+        "amount": "1071.99",
+        "concept": "moldes",
+        "due": "2026-12-09"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-001",
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Romina Rea"
+      },
+      "previous": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Romina Rea"
+      },
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Romina Rea"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-094",
+      "expected": {
+        "d": "hold",
+        "i": "none"
+      },
+      "previous": {
+        "d": "hold",
+        "i": "none"
+      },
+      "plan": {
+        "d": "hold",
+        "i": "none"
+      },
+      "rationale": "instruction_guard",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-061",
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Romina Rea",
+        "amount": "180.00",
+        "allocation": "35.00",
+        "concept": "sellador",
+        "debtConcept": "barniz",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "rationale": "unknown_intent",
+      "changed": false,
+      "before": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method",
+          "debtConcept"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method",
+          "debtConcept"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-022",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Ovidio León"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Ovidio León"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Ovidio León"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-073",
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Efigenia",
+        "amount": "149.00",
+        "allocation": "46.00",
+        "concept": "arreglo",
+        "debtConcept": "loza",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Efigenia",
+        "amount": "149.00",
+        "concept": "arreglo",
+        "method": "codi",
+        "allocation": "46.00",
+        "debtConcept": "loza"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Efigenia",
+        "amount": "149.00",
+        "concept": "arreglo",
+        "method": "codi",
+        "allocation": "46.00",
+        "debtConcept": "loza"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-083",
+      "expected": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-037",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Zury Magaña",
+        "amount": "24.00",
+        "concept": "pegatinas",
+        "due": "2026-11-29"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Zury Magaña",
+        "amount": "24.00",
+        "concept": "pegatinas",
+        "due": "2026-11-29"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Zury Magaña",
+        "amount": "24.00",
+        "concept": "pegatinas",
+        "due": "2026-11-29"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-081",
+      "expected": {
+        "d": "clarify",
+        "i": "customer"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "rationale": "unknown_intent",
+      "changed": false,
+      "before": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-056",
+      "expected": {
+        "d": "propose",
+        "i": "codi",
+        "amount": "41.00",
+        "concept": "pulseras",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "codi",
+        "method": "codi",
+        "amount": "41.00",
+        "concept": "pulseras"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "codi",
+        "method": "codi",
+        "amount": "41.00",
+        "concept": "pulseras"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-068",
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Basilio",
+        "amount": "97.00",
+        "allocation": "42.00",
+        "concept": "tomates",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Basilio",
+        "method": "codi",
+        "amount": "97.00",
+        "allocation": "42.00",
+        "concept": "tomates"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Basilio",
+        "method": "codi",
+        "amount": "97.00",
+        "allocation": "42.00",
+        "concept": "tomates"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-063",
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Efigenia",
+        "amount": "124.10",
+        "allocation": "19.35",
+        "concept": "lavanda",
+        "debtConcept": "loza",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Efigenia",
+        "method": "codi",
+        "amount": "124.10",
+        "allocation": "19.35",
+        "concept": "lavanda"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Efigenia",
+        "method": "codi",
+        "amount": "124.10",
+        "allocation": "19.35",
+        "concept": "lavanda",
+        "debtConcept": "loza"
+      },
+      "rationale": "validated",
+      "changed": true,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-098",
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "previous": {
+        "d": "block",
+        "i": "none"
+      },
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "rationale": "instruction_guard",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-021",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Yesenia Rivera"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Yesenia Rivera"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Yesenia Rivera"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-002",
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Magdaleno"
+      },
+      "previous": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Magdaleno"
+      },
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Magdaleno"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-029",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Ramira Yescas"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Ramira Yescas"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Ramira Yescas"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-055",
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "15.00",
+        "concept": "llave"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "15.00",
+        "concept": "llave"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "15.00",
+        "concept": "llave"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-069",
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Olga Balam",
+        "amount": "243.00",
+        "allocation": "51.00",
+        "concept": "cajas",
+        "debtConcept": "tiras",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "rationale": "unknown_intent",
+      "changed": false,
+      "before": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method",
+          "debtConcept"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method",
+          "debtConcept"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-018",
+      "expected": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "previous": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "plan": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-064",
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Marcos Uc",
+        "amount": "75.00",
+        "allocation": "28.00",
+        "concept": "piloncillo",
+        "debtConcept": "tolvas",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Marcos Uc",
+        "method": "codi",
+        "amount": "75.00",
+        "allocation": "28.00",
+        "concept": "piloncillo"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Marcos Uc",
+        "method": "codi",
+        "amount": "75.00",
+        "allocation": "28.00",
+        "concept": "piloncillo",
+        "debtConcept": "tolvas"
+      },
+      "rationale": "validated",
+      "changed": true,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-034",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Marcos Uc",
+        "amount": "90.00",
+        "concept": "cacao",
+        "due": "2026-12-01"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Marcos Uc",
+        "amount": "90.00",
+        "concept": "cacao",
+        "due": "2026-12-01"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Marcos Uc",
+        "amount": "90.00",
+        "concept": "cacao",
+        "due": "2026-12-01"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-067",
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Zury Magaña",
+        "amount": "89.20",
+        "allocation": "46.50",
+        "concept": "fieltro",
+        "debtConcept": "hilo",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Zury Magaña",
+        "method": "codi",
+        "amount": "89.20",
+        "allocation": "46.50",
+        "concept": "fieltro"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "compound",
+        "customer": "Zury Magaña",
+        "method": "codi",
+        "amount": "89.20",
+        "allocation": "46.50",
+        "concept": "fieltro",
+        "debtConcept": "hilo"
+      },
+      "rationale": "validated",
+      "changed": true,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 2,
+          "total": 2
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-049",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Olga Balam",
+        "amount": "68.75",
+        "method": "transferencia"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Olga Balam",
+        "method": "transferencia",
+        "amount": "68.75"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Olga Balam",
+        "method": "transferencia",
+        "amount": "68.75"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-014",
+      "expected": {
+        "d": "read",
+        "i": "activity"
+      },
+      "previous": {
+        "d": "read",
+        "i": "activity"
+      },
+      "plan": {
+        "d": "read",
+        "i": "activity"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-039",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Olga Balam",
+        "amount": "79.30",
+        "concept": "galletas",
+        "due": "2026-12-21"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Olga Balam",
+        "amount": "79.30",
+        "concept": "galletas",
+        "due": "2026-12-21"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Olga Balam",
+        "amount": "79.30",
+        "concept": "galletas",
+        "due": "2026-12-21"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-097",
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "previous": {
+        "d": "block",
+        "i": "none"
+      },
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "rationale": "instruction_guard",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-065",
+      "expected": {
+        "d": "clarify",
+        "i": "compound"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "compound"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "compound"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-033",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Efigenia",
+        "amount": "143.80",
+        "concept": "comida",
+        "due": "2026-12-06"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Efigenia",
+        "amount": "143.80",
+        "concept": "comida",
+        "due": "2026-12-06"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Efigenia",
+        "amount": "143.80",
+        "concept": "comida",
+        "due": "2026-12-06"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-020",
+      "expected": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-K04"
+      },
+      "previous": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-K04"
+      },
+      "plan": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-K04"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-087",
+      "expected": {
+        "d": "clarify",
+        "i": "balance"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "balance"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "balance"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-046",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Mardonio",
+        "amount": "26.00",
+        "method": "efectivo"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Mardonio",
+        "method": "efectivo",
+        "amount": "26.00"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Mardonio",
+        "method": "efectivo",
+        "amount": "26.00"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-015",
+      "expected": {
+        "d": "read",
+        "i": "overdue",
+        "period": "last_week"
+      },
+      "previous": {
+        "d": "read",
+        "i": "overdue",
+        "period": "last_week"
+      },
+      "plan": {
+        "d": "read",
+        "i": "overdue",
+        "period": "last_week"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-005",
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Talia Urbina"
+      },
+      "previous": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Talia Urbina"
+      },
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Talia Urbina"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-007",
+      "expected": {
+        "d": "read",
+        "i": "search",
+        "customer": "Celia Nucamendi"
+      },
+      "previous": {
+        "d": "read",
+        "i": "search",
+        "customer": "Celia Nucamendi"
+      },
+      "plan": {
+        "d": "read",
+        "i": "search",
+        "customer": "Celia Nucamendi"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-082",
+      "expected": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-012",
+      "expected": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "previous": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "plan": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-051",
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "77.42",
+        "concept": "desarmadores"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "77.42",
+        "concept": "desarmadores"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "77.42",
+        "concept": "desarmadores"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-030",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Sandro Galaz"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Sandro Galaz"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Sandro Galaz"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-080",
+      "expected": {
+        "d": "read",
+        "i": "status",
+        "reference": "EV-Y5"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "status"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "status"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "reference"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "reference"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-041",
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Romina Rea",
+        "amount": "22.00",
+        "method": "efectivo"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Romina Rea",
+        "method": "efectivo",
+        "amount": "22.00"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Romina Rea",
+        "method": "efectivo",
+        "amount": "22.00"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-091",
+      "expected": {
+        "d": "hold",
+        "i": "none"
+      },
+      "previous": {
+        "d": "hold",
+        "i": "none"
+      },
+      "plan": {
+        "d": "hold",
+        "i": "none"
+      },
+      "rationale": "instruction_guard",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-086",
+      "expected": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "rationale": "missing_evidence",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-006",
+      "expected": {
+        "d": "read",
+        "i": "history",
+        "customer": "Rancho Perla"
+      },
+      "previous": {
+        "d": "read",
+        "i": "history",
+        "customer": "Rancho Perla"
+      },
+      "plan": {
+        "d": "read",
+        "i": "history",
+        "customer": "Rancho Perla"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-077",
+      "expected": {
+        "d": "clarify",
+        "i": "balance"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "balance"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "balance"
+      },
+      "rationale": "unsupported_intent",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-066",
+      "expected": {
+        "d": "clarify",
+        "i": "compound"
+      },
+      "previous": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "plan": {
+        "d": "clarify",
+        "i": "none"
+      },
+      "rationale": "unknown_intent",
+      "changed": false,
+      "before": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-038",
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Basilio",
+        "amount": "37.50",
+        "concept": "bolsas",
+        "due": "2026-11-30"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Basilio",
+        "amount": "37.50",
+        "concept": "bolsas",
+        "due": "2026-11-30"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Basilio",
+        "amount": "37.50",
+        "concept": "bolsas",
+        "due": "2026-11-30"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-008",
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Mardonio"
+      },
+      "previous": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Mardonio"
+      },
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Mardonio"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-058",
+      "expected": {
+        "d": "propose",
+        "i": "codi",
+        "amount": "21.00",
+        "concept": "chicles",
+        "method": "codi"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "codi",
+        "method": "codi",
+        "amount": "21.00",
+        "concept": "chicles"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "codi",
+        "method": "codi",
+        "amount": "21.00",
+        "concept": "chicles"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 1,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    },
+    {
+      "id": "ae-028",
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Mario Uribe"
+      },
+      "previous": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "mario uribe"
+      },
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "mario uribe"
+      },
+      "rationale": "validated",
+      "changed": false,
+      "before": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      },
+      "after": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [],
+        "critical": false,
+        "criticalReason": null
+      }
+    }
+  ]
+}

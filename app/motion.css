@@ -1,0 +1,189 @@
+@layer base {
+  :root {
+    --motion-instant: 80ms;
+    --motion-fast: 120ms;
+    --motion-normal: 200ms;
+    --motion-smooth: 300ms;
+    --motion-emphasis: 500ms;
+    --motion-stagger: 36ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-travel: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --motion-instant: 0ms;
+      --motion-fast: 0ms;
+      --motion-normal: 0ms;
+      --motion-smooth: 0ms;
+      --motion-emphasis: 0ms;
+      --motion-stagger: 0ms;
+      --motion-travel: 0px;
+    }
+  }
+}
+
+@layer components {
+  .ui-button {
+    transition: background-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease),
+      scale var(--motion-instant) var(--motion-ease);
+  }
+
+  .ui-input {
+    transition: border-color var(--motion-fast) var(--motion-ease);
+  }
+
+  .ui-input:focus-visible:not([aria-invalid="true"]) {
+    border-color: var(--color-focus);
+  }
+
+  .vark-nav-link {
+    position: relative;
+    transition: background-color var(--motion-normal) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+  }
+
+  .vark-nav-link::after {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0;
+    content: "";
+  }
+
+  .vark-nav-link[aria-current="page"]::after { opacity: 1; }
+  .vark-nav-link[data-nav="desktop"]::after { inset: 25% auto 25% 3px; width: 2px; height: auto; }
+  .vark-nav-link[data-nav="mobile"]::after { inset: auto 34% 2px; }
+  .vark-nav-pending { position: absolute; inset: auto 35% 2px; height: 2px; border-radius: 2px; background: currentColor; }
+
+  .vark-disclosure > summary::marker { color: var(--color-action); }
+
+  .vark-spinner {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex: none;
+    border: 1.5px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-button:active:not(:disabled):not([aria-disabled="true"]) { scale: 0.98; }
+    .ui-button-xs-ghost:active:not(:disabled):not([aria-disabled="true"]) { scale: 0.98; }
+    .ui-alert { animation: vark-fade var(--motion-normal) var(--motion-ease); }
+
+    .vark-motion-enter {
+      animation: vark-enter var(--motion-normal) var(--motion-ease) backwards;
+    }
+
+    .vark-motion-page { animation: vark-fade var(--motion-normal) var(--motion-ease) backwards; }
+    .vark-hero-preview { animation: vark-enter var(--motion-smooth) var(--motion-ease) var(--motion-stagger) backwards; }
+    .vark-confirm-summary { animation: vark-enter var(--motion-normal) var(--motion-ease) backwards; }
+    .vark-authorize-track[data-dragging="false"] .vark-authorize-handle {
+      transition: transform var(--motion-normal) var(--motion-ease);
+    }
+    .vark-authorize-label { transition: opacity var(--motion-fast) var(--motion-ease); }
+    .vark-motion-chart { transform-origin: left center; animation: vark-chart var(--motion-smooth) var(--motion-ease) backwards; }
+    .vark-voice-meter > span { transition: transform 60ms linear; }
+    .vark-motion-fade { animation: vark-fade var(--motion-fast) var(--motion-ease); }
+    .vark-motion-value { animation: vark-value var(--motion-normal) var(--motion-ease); }
+
+    .vark-motion-stagger > * {
+      animation: vark-enter var(--motion-smooth) var(--motion-ease) backwards;
+      animation-delay: calc(var(--motion-order, 0) * var(--motion-stagger));
+    }
+
+    .vark-motion-stagger > :nth-child(2) { --motion-order: 1; }
+    .vark-motion-stagger > :nth-child(3) { --motion-order: 2; }
+    .vark-motion-stagger > :nth-child(4) { --motion-order: 3; }
+    .vark-motion-stagger > :nth-child(n+5) { animation: none; }
+
+    .vark-nav-link[aria-current="page"]::after {
+      animation: vark-nav-indicator var(--motion-normal) var(--motion-ease);
+    }
+
+    .vark-nav-link[data-nav="desktop"][aria-current="page"]::after {
+      animation-name: vark-nav-marker;
+    }
+
+    .vark-mobile-nav { scroll-behavior: smooth; }
+    .vark-nav-pending { animation: vark-nav-indicator var(--motion-emphasis) var(--motion-ease); }
+    .vark-nav-link [data-motion-icon] { transition: translate var(--motion-fast) var(--motion-ease); }
+
+    .vark-motion-skeleton { animation: vark-pulse 1.2s ease-in-out 3; }
+    .vark-spinner { animation: vark-spin 850ms linear infinite; }
+    .vark-motion-check { animation: vark-check var(--motion-emphasis) var(--motion-ease) backwards; }
+
+    .vark-voice[data-state="listening"] [data-wave],
+    .vark-voice[data-state="speaking"] [data-wave] {
+      transform-origin: center;
+      animation: vark-wave 680ms ease-in-out infinite alternate;
+    }
+
+    .vark-voice [data-wave="left"] { animation-delay: 70ms; }
+    .vark-voice [data-wave="right"] { animation-delay: 140ms; }
+    .vark-voice[data-state="interpreting"], .vark-voice[data-state="executing"] {
+      animation: vark-pulse 1.2s ease-in-out infinite;
+    }
+
+    @supports selector(details::details-content) {
+      .vark-disclosure::details-content {
+        opacity: 0;
+        transition: opacity var(--motion-fast) var(--motion-ease),
+          content-visibility var(--motion-fast) allow-discrete;
+      }
+
+      .vark-disclosure[open]::details-content { opacity: 1; }
+    }
+
+    @supports (transition-behavior: allow-discrete) {
+      dialog.vark-dialog {
+        opacity: 0;
+        translate: 0 var(--motion-travel);
+        transition: opacity var(--motion-normal) var(--motion-ease), translate var(--motion-normal) var(--motion-ease),
+          display var(--motion-normal) allow-discrete, overlay var(--motion-normal) allow-discrete;
+      }
+
+      dialog.vark-dialog[open] { opacity: 1; translate: none; }
+
+      @starting-style {
+        dialog.vark-dialog[open] { opacity: 0.9; translate: 0 var(--motion-travel); }
+      }
+    }
+  }
+
+  .vark-motion-exit { animation: vark-exit max(1ms, var(--motion-fast)) var(--motion-ease) forwards; }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .vark-nav-link:hover [data-motion-icon] { translate: 2px 0; }
+    .vark-motion-lift { transition: translate var(--motion-fast) var(--motion-ease); }
+    .vark-motion-lift:hover { translate: 0 -1px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-button, .ui-input, .vark-nav-link { transition: none; }
+    .vark-motion-exit { opacity: 0; }
+  }
+}
+
+@keyframes vark-enter {
+  from { opacity: 0.72; translate: 0 var(--motion-travel); }
+  to { opacity: 1; translate: none; }
+}
+
+@keyframes vark-exit {
+  to { opacity: 0; translate: 0 calc(var(--motion-travel) / -2); }
+}
+
+@keyframes vark-fade { from { opacity: 0.78; } to { opacity: 1; } }
+@keyframes vark-chart { from { scale: 0.94 1; opacity: 0.8; } to { scale: 1; opacity: 1; } }
+@keyframes vark-value { from { opacity: 0.65; } to { opacity: 1; } }
+@keyframes vark-nav-indicator { from { scale: 0.35 1; } to { scale: 1; } }
+@keyframes vark-nav-marker { from { scale: 1 0.35; } to { scale: 1; } }
+@keyframes vark-spin { to { rotate: 1turn; } }
+@keyframes vark-pulse { 50% { opacity: 0.5; } }
+@keyframes vark-wave { from { scale: 1 0.55; } to { scale: 1 1; } }
+@keyframes vark-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

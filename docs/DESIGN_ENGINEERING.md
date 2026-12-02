@@ -1,0 +1,55 @@
+# Skills de diseño y auditoría de VARK Intelligence
+
+30 de noviembre de 2026 · Codex
+
+## Instalación y uso
+
+Las tres skills están en `C:/Users/adria/.agents/skills`. Codex detectó una entrada habilitada por nombre desde `D:/Hackathon`, sin errores de carga para estas tres. Los recursos de los paquetes quedan fuera del repositorio. `AGENTS.md` define cómo se aplican en VARK y `PRODUCT.md` y `DESIGN.md` recogen el producto y el sistema visual existentes para Impeccable.
+
+| Skill | Cuándo usarla en VARK | Origen fijado y verificación |
+| --- | --- | --- |
+| `$impeccable audit` | Antes de intervenir una pantalla. Revisar accesibilidad, consistencia, reflujo y rendimiento. Confirmar en navegador los hallazgos que afecten al usuario. | Skill 4.12.1. El motor Windows 0.1.33 coincide con el SHA-256 del manifiesto oficial. `context` resolvió los dos documentos de VARK y la ruta. `detect --json` se ejecutó sobre cinco archivos del asistente. [Paquete oficial](https://github.com/pbakaus/impeccable/tree/5b00d74e3b1cf63755ddba87c59fc85b0b6eed43/.agents/skills/impeccable) |
+| `$design-taste-frontend` | Al definir jerarquía, composición y densidad. Dar protagonismo a la tarea y a los datos. Conservar la tipografía de sistema, petróleo, menta y superficies cálidas. | Taste 2.5.1. El catálogo `start.mjs types --page software` funcionó con Node. La adaptación retira el hook de Claude y aclara que las pantallas operativas usan los componentes y criterios del proyecto. [Paquete oficial](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill) |
+| `$emil-design-eng` | Al revisar pulsación, aparición, interrupción y feedback. Retener el foco, respetar el movimiento reducido y mantener legibles las cifras. | Skill de instrucciones. Pasó el validador y se aplicó al análisis de la onda y los avisos de estado. Sus dos referencias de coreografía apuntan al archivo oficial fijado. [Paquete oficial](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/emil-design-eng) |
+
+### Cómo se combinan
+
+1. **Impeccable** encuentra problemas verificables y ayuda a priorizarlos. Usa UI/UX Pro Max para revisar teclado, accesibilidad y tamaños. Web Design Guidelines complementa la revisión técnica. Registra cada hallazgo una vez.
+2. **Taste** orienta la composición después de entender la tarea. En el panel autenticado, conserva `WorkspaceShell`, `PageHeader`, `SectionCard` y los controles `ui-*`. Usa Humanizer para que alertas, estados e instrucciones se entiendan en español de México.
+3. **Emil** define qué transiciones aportan información. Aplica las duraciones y curvas de `app/motion.css` y usa transiciones de opacidad o transformación cuando corresponda. React View Transitions se reserva para un trabajo específico de navegación. En confirmaciones financieras, los importes y los botones deben quedar disponibles en cuanto aparezcan.
+
+Las tres pasaron `quick_validate.py`. Se usa revisión manual de Impeccable y no se añadieron hooks, plugins, dependencias de la app ni cambios de configuración de las skills previas. La auditoría de rutas privadas usa la sesión de prueba del navegador integrado. Los chequeos de Taste para sitios públicos tienen criterios de hero, fotografía y efectos que quedan fuera de la interfaz operativa.
+
+## Auditoría inicial de `/app/inteligencia`
+
+Revisé el estado inicial y el cambio a demo en el navegador integrado de Codex, con el negocio ficticio **VARK Voz QA** y el servidor de desarrollo en localhost. Medí el DOM a 320 × 720, 390 × 844, 1 024 × 768 y 1 280 × 720 px. Observé el diseño en escritorio y a 390 px, comprobé el orden de tabulación y contrasté el render con el código y los tokens. Cambié de modo con un borrador ficticio sin enviar instrucciones ni activar el micrófono.
+
+**Integridad del diseño.** El sistema ya es coherente con VARK. La navegación petróleo y la selección menta identifican el espacio activo. Las superficies claras, la tipografía del sistema y los radios compartidos mantienen una jerarquía predecible. El problema principal está en cuánto espacio se ocupa antes de la primera acción, especialmente al escribir en móvil.
+
+### Hallazgos y propuestas
+
+| Prioridad | Actual | Propuesta | Beneficio |
+| --- | --- | --- | --- |
+| Alta | A 390 × 844, **Enviar instrucción** empieza en y=881 y **Consultas rápidas** en y=979. A 320 × 720 empiezan en y=1005 y y=1103. Incluso a 1 280 × 720 el botón empieza en y=727. | Acercar el campo editable y el botón de envío a **Hablar**. Reducir el espacio del saludo, reunir los controles del turno e integrar dos o tres consultas como atajos junto al campo en móvil. Mantener los demás accesos disponibles. | Permite actuar en el primer pantallazo con voz o texto, con menos desplazamiento. |
+| Alta | Al activar **Probar demo de voz**, el borrador desaparece. El código también vacía el historial visible al cambiar de modo. | Mantener borrador e historial en estados separados para operación y demo. Restaurar los de cada modo al volver y mantener los datos ficticios dentro de la demo. | Evita que probar la demo haga perder trabajo. |
+| Media | El nombre del negocio aparece dos veces y el rótulo **Intérprete de prueba** compite con **Probar demo de voz** y con el título del asistente. También se repite el aviso de autorización. | Mostrar el negocio junto a la navegación o el selector. Reservar un distintivo de modo para la demo activa. Dejar una indicación breve sobre autorización junto al compositor y conservar el detalle dentro de VARK Confirm. | Reduce la carga de lectura y aclara en qué modo se está trabajando. |
+| Media | El código muestra **Pensando** y **Consultando el negocio…** en dos regiones de estado durante un turno. La onda ocupa una fila móvil aunque el micrófono esté inactivo. | Consolidar el anuncio de espera y reservar una zona compacta para el indicador. Mostrar amplitud solo durante la captura y usar una señal estática en reposo y con movimiento reducido. | Reduce la carga visual y evita presentar dos mensajes para la misma espera. Validar anuncios con lector de pantalla. |
+
+Referencias del código para la siguiente fase. [Panel de conversación](../components/intelligence/panel.tsx#L229) · [Control de voz](../components/voice/vark-voice.tsx#L192) · [Shell del negocio](../components/workspace-shell.tsx#L55)
+
+### Comprobaciones y límites
+
+- No hubo desbordamiento horizontal inicial en las cuatro ventanas. El botón de envío mide 48 px de alto. Se observó foco visible en la conversación, **Hablar**, la casilla de revisión y el campo editable.
+- Pasaron `npm run lint` y `node tests/ui/focus-contrast.mjs`. El contraste del foco fue 5.39:1 en claro y 10.41:1 en oscuro. La prueba cubrió también pares de texto, estado y borde del campo. Se comprobó que los 14 valores de color, radio y pila tipográfica de `DESIGN.md` coinciden con `app/globals.css`.
+- El detector estático de Impeccable devolvió cero avisos en los cinco archivos examinados. Los problemas de altura y pérdida de borrador se reprodujeron en el navegador.
+- La revisión de rendimiento fue de código. El panel usa tipografía del sistema. La onda actualiza hasta 24 barras durante la captura y el resto de transiciones usa mayormente opacidad y transformación. Falta medir el rendimiento del dictado en hardware de uso. También quedan pendientes un lector de pantalla, el teclado móvil real y los turnos de voz y confirmación en esta ronda.
+
+La siguiente revisión visual debe priorizar el compositor móvil y la recuperación del borrador al salir de la demo. Validar luego teclado y movimiento reducido, con el recorrido de VARK Confirm y un negocio ficticio. Esta ronda se limitó a la instalación, la configuración y la auditoría.
+
+## Prompt 022 · Implementación y verificación
+
+Impeccable cargó el contexto y revisó `app` y `components`. Design Taste orientó la jerarquía editorial del inicio y las superficies de trabajo. Emil definió la entrada del gráfico, las señales de espera y el movimiento de diálogos. UI/UX Pro Max aportó la comprobación de foco visible y sin obstrucciones. Humanizer y Web Design Guidelines guiaron rótulos, mensajes y controles en español de México. React Best Practices se aplicó a datos de sesión, estado y fronteras servidor/cliente. Computer Use comprobó el acceso al dictado y Chrome automatizado permitió repetir la matriz con Supabase Local. [Informe y capturas](PROMPT_022_PRUEBAS.md)
+
+## Corrección del inicio y de VARK Confirm
+
+La revisión de accesibilidad y reflujo se concentró en dos superficies. Impeccable y Design Taste guiaron la presentación del Resumen en la portada. Emil y UI/UX Pro Max se aplicaron al arrastre, su alternativa y el retorno al inicio. Humanizer, Web Design Guidelines y React Best Practices se aplicaron a textos, foco y estado transitorio. Computer Use comprobó el destino y el foco de **Ver cómo funciona**. [Auditoría y pruebas](HOME_Y_CONFIRM.md)

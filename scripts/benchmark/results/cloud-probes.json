@@ -1,0 +1,42 @@
+[
+  {
+    "model": "qwen3.8-27b",
+    "status": 200,
+    "route": "groq/qwen/qwen3.8-27b",
+    "returned": "qwen/qwen3.8-27b",
+    "fallback": null,
+    "ms": 1004.4816000000001,
+    "retryAfter": null,
+    "error": null,
+    "message": ""
+  },
+  {
+    "model": "gpt-oss-120b",
+    "status": 400,
+    "route": null,
+    "returned": null,
+    "fallback": "1",
+    "ms": 777.9658000000002,
+    "retryAfter": null,
+    "error": "provider_rejected_request",
+    "message": "All routed providers rejected the request as invalid. Attempt trail: groq/openai/gpt-oss-120b key1: provider_bad_request. Last error: Groq API error 400: Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more d"
+  },
+  {
+    "model": "glm-5.3-flash",
+    "status": 0,
+    "reason": "TimeoutError",
+    "ms": 45005.9242
+  },
+  {
+    "model": "gemini-3.8-flash",
+    "status": 0,
+    "reason": "TimeoutError",
+    "ms": 45012.707299999995
+  },
+  {
+    "model": "gemini-3.5-flash",
+    "status": 0,
+    "reason": "TimeoutError",
+    "ms": 45014.63990000001
+  }
+]

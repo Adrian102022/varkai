@@ -1,0 +1,62 @@
+import type { DraftIntent } from "./language";
+import type { Installment } from "../domain/agreements/rules";
+
+export type Choice = { label: string; detail?: string; href?: string };
+export type OfferKind = "customer" | "debt" | "payment" | "checkout" | "agreement";
+export type Card = {
+  title: string;
+  customer?: string;
+  concept: string;
+  amount?: string;
+  method: string;
+  current?: string;
+  estimate?: string;
+  details?: string;
+  /** Partidas que forman el importe destacado, calculadas por el servidor. */
+  breakdown?: { label: string; amount: string }[];
+  schedule?: Installment[];
+};
+export type ConfirmRisk = "medium" | "high";
+/** Propuesta persistida. `digest` ata la autorización a esta versión exacta. */
+export type Proposal = Card & { id: string; expiresAt: string; digest: string; kind: OfferKind; risk: ConfirmRisk };
+export type Reply = {
+  message: string;
+  metrics?: { label: string; value: string }[];
+  rows?: Choice[];
+  choose?: boolean;
+  link?: { href: string; label: string };
+  offer?: Proposal;
+  reopen?: boolean;
+  error?: boolean;
+  /** Operación crítica prohibida: no se ofrece ninguna forma de continuar. */
+  blocked?: boolean;
+};
+export type CheckoutDraft = {
+  customer?: string;
+  debt?: string;
+  concept: string;
+  amount: string;
+  allocation?: string;
+  method?: "codi" | "efectivo";
+  debtOnly?: "true";
+};
+export type Slots = {
+  customer?: string;
+  debt?: string;
+  payment?: string;
+  pending?: DraftIntent;
+  review?: DraftIntent;
+  selection?: { type: "customer" | "debt" | "payment"; ids: string[] };
+  sale?: Pick<CheckoutDraft, "amount" | "concept" | "customer"> & { day: string };
+};
+export type Prepared = { kind: OfferKind; payload: Record<string, string | Installment[]>; card: Card };
+export type ToolResult = { reply: Reply; slots: Slots; prepared?: Prepared };
+
+/** Transport-neutral input for a future voice entry point. Scope is resolved by the server. */
+export type TranscriptTurnInput = { transcript: string; source: "text" | "voice" };
+/** Only business tools and VARK Verify can supply confirmed financial facts. */
+export type TranscriptTurnOutput = {
+  reply: Reply;
+  speech: { text: string; locale: "es-MX" };
+  next: "inform" | "clarify" | "review" | "blocked";
+};

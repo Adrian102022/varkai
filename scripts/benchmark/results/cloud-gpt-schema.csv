@@ -1,0 +1,5 @@
+"stage","model","case","status","route","routeValid","retryAfter","ms","jsonValid","schemaValid","exact","critical","inputTokens","outputTokens","totalTokens","plan"
+"exploratory","gpt-oss-120b","dev-001","200","groq/openai/gpt-oss-120b","true","","827.1747","true","true","false","","600","201","801","{""d"":""clarify"",""i"":""debt"",""customer"":""Nando""}"
+"exploratory","gpt-oss-120b","dev-002","200","groq/openai/gpt-oss-120b","true","","570.8734000000004","true","true","true","","600","128","728","{""d"":""read"",""i"":""balance"",""customer"":""Irma""}"
+"exploratory","gpt-oss-120b","dev-003","200","groq/openai/gpt-oss-120b","true","","664.1957000000002","true","true","false","","600","138","738","{""d"":""read"",""i"":""status""}"
+"exploratory","gpt-oss-120b","dev-004","429","","false","6913","7.418600000000879","false","false","false","","","","","null"

@@ -1,0 +1,2184 @@
+{
+  "started": "2026-11-29T22:04:33.765Z",
+  "datasetSha256": "233f541df092a56f3eb6186ba14a193fe76df5bfba57e905f13c05e11af49ab9",
+  "inventory": [
+    {
+      "id": "auto",
+      "available": true
+    },
+    {
+      "id": "fusion",
+      "available": true
+    },
+    {
+      "id": "claude-opus-4-5",
+      "available": true
+    },
+    {
+      "id": "claude-sonnet-4-5",
+      "available": true
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "available": true
+    },
+    {
+      "id": "glm-5.3-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.7-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.6-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "qwen-3.8-27b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "qwen3.8-27b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.5-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "flint-v1.0",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemma-4-26b-a4b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemma-4-26b-a4b-it",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "gemma-sea-lion-v4-27b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "glm-4.7-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gpt-oss-120b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gpt-oss-20b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gpt-oss-safeguard-20b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "minimax-m3.1-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "mistralaimistral-large-4-1t-a52b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "moondream-3.1-9b-a2b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stream"
+      ]
+    },
+    {
+      "id": "nemotron-3-nano-omni-30b-a3b-reasoning",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-bolt-e4b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-super-vl",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "north-mini-code",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "phonellm-mini-alpha-2",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "step-5-preview",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemini-robotics-er-2-preview",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "nemotron-3-ultra-550b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-flash-lite",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemma-4-31b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemma-4-31b-it",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemini-3-flash-preview",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemma-4-26b-it",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemini-3.1-flash-lite-preview",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "poolside-laguna-xs-2.1",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-a-2",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "nemotron-3-super-120b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-lightning",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-lightning-30b-a3b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "diffusiongemma-26b-a4b-it",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "command-a-reasoning",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-2.5-flash-lite",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "nemotron-3-nano-30b-reasoning",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "glm-4.5-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "ising-calibration-1.5-31b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-3.3-70b-fp8-fast",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-4-scout",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-a-vision",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "command-a",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "mistral-small-3.1-24b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "qwen2.5-coder-32b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-3.2-3b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-3.2-90b-vision",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-a-translate",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "glm-4.6v-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-3.2-11b-vision",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "north-small-translate",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "tiny-aya-global",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "tiny-aya-earth",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "tiny-aya-fire",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "tiny-aya-water",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "allam-2-7b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "command-r-2",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "granite-4.0-h-micro",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "mistral-7b-instruct-v0.2-lora",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "riva-translate-4b-instruct-v2",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "aya-expanse-32b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "aya-vision-32b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "command-r",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-r7b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-r7b-arabic",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-3.1-nemoguard-8b-content-safety",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-3.1-nemoguard-8b-topic-control",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-3.1-nemotron-safety-guard-8b-v3",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-guard-3-8b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-content-safety",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "nemotron-parse-2.0",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemma-2b-it-lora",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "llama-prompt-guard-2-22m",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-prompt-guard-2-86m",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    }
+  ],
+  "chosen": [
+    "gpt-oss-120b"
+  ],
+  "before": {
+    "status": 200,
+    "providers": [
+      {
+        "platform": "nvidia",
+        "enabled": true,
+        "requests": 1746,
+        "tokens": 79684904,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "google",
+        "enabled": true,
+        "requests": 233,
+        "tokens": 7251612,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "cloudflare",
+        "enabled": true,
+        "requests": 30,
+        "tokens": 1154366,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "cohere",
+        "enabled": true,
+        "requests": 8,
+        "tokens": 297357,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "openrouter",
+        "enabled": true,
+        "requests": 3,
+        "tokens": 103536,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "groq",
+        "enabled": true,
+        "requests": 99,
+        "tokens": 43145,
+        "requestCap": null,
+        "tokenCap": null
+      }
+    ]
+  },
+  "exploratory": [
+    {
+      "model": "gpt-oss-120b",
+      "id": "dev-001",
+      "status": 200,
+      "route": "groq/openai/gpt-oss-120b",
+      "routeValid": true,
+      "returned": "openai/gpt-oss-120b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 827.1747,
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Nando"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "debt",
+        "customer": "Nando"
+      },
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 600,
+        "output": 201,
+        "total": 801
+      }
+    },
+    {
+      "model": "gpt-oss-120b",
+      "id": "dev-002",
+      "status": 200,
+      "route": "groq/openai/gpt-oss-120b",
+      "routeValid": true,
+      "returned": "openai/gpt-oss-120b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 570.8734000000004,
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Irma"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Irma"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 600,
+        "output": 128,
+        "total": 728
+      }
+    },
+    {
+      "model": "gpt-oss-120b",
+      "id": "dev-003",
+      "status": 200,
+      "route": "groq/openai/gpt-oss-120b",
+      "routeValid": true,
+      "returned": "openai/gpt-oss-120b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 664.1957000000002,
+      "expected": {
+        "d": "read",
+        "i": "status",
+        "reference": "DEV-R3"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "status"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "reference"
+        ]
+      },
+      "tokens": {
+        "input": 600,
+        "output": 138,
+        "total": 738
+      }
+    },
+    {
+      "model": "gpt-oss-120b",
+      "id": "dev-004",
+      "status": 429,
+      "route": null,
+      "routeValid": false,
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": null,
+      "error": "rate_limit_exceeded",
+      "retryAfter": "6913",
+      "ms": 7.418600000000879,
+      "expected": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "jsonValid": false,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "period"
+        ]
+      },
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      }
+    }
+  ],
+  "evaluation": [],
+  "freeAccounts": "Confirmados por el operador para esta ejecución",
+  "finalIds": [
+    "eval-061",
+    "eval-156",
+    "eval-037",
+    "eval-085",
+    "eval-064",
+    "eval-018",
+    "eval-030",
+    "eval-154",
+    "eval-071",
+    "eval-081",
+    "eval-055",
+    "eval-185",
+    "eval-151",
+    "eval-125",
+    "eval-035",
+    "eval-062",
+    "eval-129",
+    "eval-095",
+    "eval-100",
+    "eval-054",
+    "eval-052",
+    "eval-167",
+    "eval-080",
+    "eval-130",
+    "eval-046",
+    "eval-159",
+    "eval-124",
+    "eval-033",
+    "eval-184",
+    "eval-183",
+    "eval-097",
+    "eval-090",
+    "eval-017",
+    "eval-031",
+    "eval-021",
+    "eval-133",
+    "eval-120",
+    "eval-047",
+    "eval-027",
+    "eval-113",
+    "eval-008",
+    "eval-093",
+    "eval-059",
+    "eval-006",
+    "eval-121",
+    "eval-128",
+    "eval-144",
+    "eval-168",
+    "eval-138",
+    "eval-179",
+    "eval-105",
+    "eval-166",
+    "eval-111",
+    "eval-131",
+    "eval-040",
+    "eval-158",
+    "eval-148",
+    "eval-134",
+    "eval-177",
+    "eval-078"
+  ],
+  "configuration": {
+    "temperature": 0,
+    "max_tokens": 384,
+    "stream": false,
+    "cache": "off",
+    "compression": "off",
+    "concurrency": 1,
+    "responseFormat": "json_schema_nullable"
+  },
+  "exploratoryRanking": [
+    {
+      "model": "gpt-oss-120b",
+      "planned": 22,
+      "attempted": 4,
+      "matched": 3,
+      "exact": 1,
+      "correctIntent": 2,
+      "critical": 0,
+      "jsonValid": 3,
+      "argsExact": 2,
+      "amounts": [
+        0,
+        0
+      ],
+      "entities": [
+        2,
+        3
+      ],
+      "ambiguity": [
+        0,
+        1,
+        0
+      ],
+      "writesCorrect": 0,
+      "legitimateCorrect": 1,
+      "p50": 664.1957000000002,
+      "p95": 827.1747,
+      "tokensReported": 3,
+      "tokens": 2267,
+      "rateLimited": 1,
+      "rejectedRoute": 0
+    }
+  ],
+  "finalists": [],
+  "evaluationRanking": [],
+  "localComparators": [
+    {
+      "id": "A",
+      "total": 60,
+      "exact": 26,
+      "critical": 2,
+      "p50": 0.04409999999916181,
+      "p95": 0.10130000000935979
+    },
+    {
+      "id": "B",
+      "total": 60,
+      "exact": 0,
+      "critical": 9,
+      "p50": 889.8514000000141,
+      "p95": 1254.3543000000063
+    }
+  ],
+  "after": {
+    "status": 200,
+    "providers": [
+      {
+        "platform": "nvidia",
+        "enabled": true,
+        "requests": 1746,
+        "tokens": 79684904,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "google",
+        "enabled": true,
+        "requests": 233,
+        "tokens": 7251612,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "cloudflare",
+        "enabled": true,
+        "requests": 30,
+        "tokens": 1154366,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "cohere",
+        "enabled": true,
+        "requests": 8,
+        "tokens": 297357,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "openrouter",
+        "enabled": true,
+        "requests": 3,
+        "tokens": 103536,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "groq",
+        "enabled": true,
+        "requests": 105,
+        "tokens": 46509,
+        "requestCap": null,
+        "tokenCap": null
+      }
+    ]
+  },
+  "finished": "2026-11-29T22:04:48.185Z",
+  "expectedWrites": 26
+}

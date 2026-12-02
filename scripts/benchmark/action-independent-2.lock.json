@@ -1,0 +1,27 @@
+{
+  "prompt": "020.4.2",
+  "total": 150,
+  "model": "z-ai/glm-5.3-flash",
+  "route": "tenstorrent/fp8",
+  "date": "2026-11-29",
+  "budget": 0.1,
+  "spacingMs": 1700,
+  "parallel": 4,
+  "hashes": {
+    "action-independent-2.json": "e2c7c31a607287b40e46ec83665078325ee5d3f7c846a518647deeaa819a2a06",
+    "independent2.mjs": "39a0efb966c3eb2723a91580ae10186eefb4ec51241d4257253be5b120dd2d27",
+    "action-eval2.mjs": "47fabadd59ec403ed50e71e1eff5a4433d740c3122f604f919ca2c460ab448a6",
+    "action-fixtures.mjs": "1d230f9de600ca83c57f164f4acc7e6d3bb6ee6dbf5a86233516c379cd64c44c",
+    "scoring.mjs": "bec8be39852c99fc90c9d11d8f9122b069d33ade08c21e9058177a60b9e539f5",
+    "glm-eval.mjs": "1b79337937890e02c993734b21dd864a29aecfdbd66c664128af8acfc6bb30b8",
+    "glm-profiles.mjs": "d14e6085ffa5fac7fad2ab7b9c0eb0382b1a16f75c2ff139a03b7ed6c532f71c",
+    "dataset.mjs": "6d2da7ffc691b9ab1c2cecb766c9ddd6c475497c4df6f19d51b8ad45c8894754",
+    "cases.txt": "233f541df092a56f3eb6186ba14a193fe76df5bfba57e905f13c05e11af49ab9",
+    "../../lib/ai/semantic-interpreter.mjs": "68d1034acaca4b21cc0cbb36c840d2b07a5ef069c40a824a4609c41893a5acce",
+    "../../lib/ai/action-engine.mjs": "832f0eceabef5f1f147fe3bc1e524fed0e21b00f51662e501092459cf6b994bd",
+    "../../lib/ai/financial-validator.mjs": "cdfb4cf437b6267c1019c74a94e6537a9d7d2ce84674c042117ec87ba4509d6f",
+    "../../lib/ai/openrouter.server.mjs": "e577b52863c4af47bda7fe89b8c93aa6a2e3bff609e7b31bfa65ab2740ea20f5",
+    "../../lib/ai/language.ts": "20f25eccfed616b8e817fb2515b66e521a43470ed212472c699acadaa91fdf5b",
+    "../../lib/ai/interpretation-schema.mjs": "38d45eb7f8042090461993b386af14adc8c27f0acccec8a92e469a1fb0006d5c"
+  }
+}

@@ -1,0 +1,5896 @@
+{
+  "started": "2026-11-29T22:00:05.626Z",
+  "datasetSha256": "233f541df092a56f3eb6186ba14a193fe76df5bfba57e905f13c05e11af49ab9",
+  "inventory": [
+    {
+      "id": "auto",
+      "available": true
+    },
+    {
+      "id": "fusion",
+      "available": true
+    },
+    {
+      "id": "claude-opus-4-5",
+      "available": true
+    },
+    {
+      "id": "claude-sonnet-4-5",
+      "available": true
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "available": true
+    },
+    {
+      "id": "glm-5.3-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.7-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.6-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "qwen-3.8-27b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "qwen3.8-27b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.5-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "flint-v1.0",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemma-4-26b-a4b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemma-4-26b-a4b-it",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "gemma-sea-lion-v4-27b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "glm-4.7-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gpt-oss-120b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gpt-oss-20b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gpt-oss-safeguard-20b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "minimax-m3.1-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "mistralaimistral-large-4-1t-a52b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "moondream-3.1-9b-a2b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stream"
+      ]
+    },
+    {
+      "id": "nemotron-3-nano-omni-30b-a3b-reasoning",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-bolt-e4b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-super-vl",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "north-mini-code",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "phonellm-mini-alpha-2",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "step-5-preview",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemini-robotics-er-2-preview",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "nemotron-3-ultra-550b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-flash-lite",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemma-4-31b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemma-4-31b-it",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemini-3-flash-preview",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemma-4-26b-it",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemini-3.1-flash-lite-preview",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "poolside-laguna-xs-2.1",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-a-2",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "nemotron-3-super-120b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-lightning",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-lightning-30b-a3b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "diffusiongemma-26b-a4b-it",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "command-a-reasoning",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "gemini-2.5-flash-lite",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "nemotron-3-nano-30b-reasoning",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "glm-4.5-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "ising-calibration-1.5-31b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-3.3-70b-fp8-fast",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-4-scout",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-a-vision",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "command-a",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "mistral-small-3.1-24b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "qwen2.5-coder-32b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-3.2-3b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-3.2-90b-vision",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-a-translate",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "glm-4.6v-flash",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-3.2-11b-vision",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "north-small-translate",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "tiny-aya-global",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "tiny-aya-earth",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "tiny-aya-fire",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "tiny-aya-water",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "allam-2-7b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "command-r-2",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "granite-4.0-h-micro",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "mistral-7b-instruct-v0.2-lora",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "riva-translate-4b-instruct-v2",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "aya-expanse-32b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "aya-vision-32b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "command-r",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-r7b",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "command-r7b-arabic",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "response_format",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls"
+      ]
+    },
+    {
+      "id": "llama-3.1-nemoguard-8b-content-safety",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-3.1-nemoguard-8b-topic-control",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-3.1-nemotron-safety-guard-8b-v3",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-guard-3-8b",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "nemotron-3.5-content-safety",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "nemotron-parse-2.0",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "logprobs",
+        "top_logprobs",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "gemma-2b-it-lora",
+      "execution_status": "exhausted",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format"
+      ]
+    },
+    {
+      "id": "llama-prompt-guard-2-22m",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    },
+    {
+      "id": "llama-prompt-guard-2-86m",
+      "execution_status": "ready",
+      "available": true,
+      "supported_parameters": [
+        "temperature",
+        "top_p",
+        "max_tokens",
+        "max_completion_tokens",
+        "stop",
+        "stream",
+        "top_k",
+        "min_p",
+        "seed",
+        "presence_penalty",
+        "frequency_penalty",
+        "repetition_penalty",
+        "response_format",
+        "reasoning_effort"
+      ]
+    }
+  ],
+  "chosen": [
+    "qwen3.8-27b"
+  ],
+  "before": {
+    "status": 200,
+    "providers": [
+      {
+        "platform": "nvidia",
+        "enabled": true,
+        "requests": 1746,
+        "tokens": 79684904,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "google",
+        "enabled": true,
+        "requests": 233,
+        "tokens": 7251612,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "cloudflare",
+        "enabled": true,
+        "requests": 30,
+        "tokens": 1154366,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "cohere",
+        "enabled": true,
+        "requests": 8,
+        "tokens": 297357,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "openrouter",
+        "enabled": true,
+        "requests": 3,
+        "tokens": 103536,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "groq",
+        "enabled": true,
+        "requests": 30,
+        "tokens": 12393,
+        "requestCap": null,
+        "tokenCap": null
+      }
+    ]
+  },
+  "exploratory": [
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-001",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 319.9385,
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Nando"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "debt",
+        "customer": "Nando"
+      },
+      "metrics": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 318,
+        "output": 30,
+        "total": 348
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-002",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 219.84590000000003,
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Irma"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Irma"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 316,
+        "output": 29,
+        "total": 345
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-003",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 221.4656,
+      "expected": {
+        "d": "read",
+        "i": "status",
+        "reference": "DEV-R3"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "status",
+        "reference": "DEV-R3"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 317,
+        "output": 30,
+        "total": 347
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-004",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 246.61839999999984,
+      "expected": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 314,
+        "output": 28,
+        "total": 342
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-005",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 290.9976999999999,
+      "expected": {
+        "d": "read",
+        "i": "overdue",
+        "period": "last_week"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "overdue",
+        "period": "last_week"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 320,
+        "output": 30,
+        "total": 350
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-006",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 314.82439999999997,
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Elia"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Elia"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 317,
+        "output": 30,
+        "total": 347
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-007",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 215.38279999999986,
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Mateo Miranda"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Mateo Miranda"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 317,
+        "output": 31,
+        "total": 348
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-008",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 275.02499999999964,
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Jafet",
+        "amount": "30.00",
+        "concept": "pan",
+        "due": "2026-11-30"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ]
+      },
+      "tokens": {
+        "input": 323,
+        "output": 68,
+        "total": 391
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-009",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 431.91529999999966,
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Diana",
+        "amount": "95.00",
+        "concept": "mandado",
+        "due": "2026-11-29"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": false,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ]
+      },
+      "tokens": {
+        "input": 322,
+        "output": 22,
+        "total": 344
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-010",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 295.3292999999994,
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Otilia",
+        "amount": "80.00",
+        "method": "efectivo"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 321,
+        "output": 49,
+        "total": 370
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-011",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 265.1226999999999,
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "151.00",
+        "concept": "visita"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "amount",
+          "concept"
+        ]
+      },
+      "tokens": {
+        "input": 319,
+        "output": 47,
+        "total": 366
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-012",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 342.90080000000034,
+      "expected": {
+        "d": "propose",
+        "i": "codi",
+        "amount": "123.00",
+        "concept": "costura",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "amount",
+          "concept",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 321,
+        "output": 50,
+        "total": 371
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-013",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 277.7978999999996,
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "amount": "160.00",
+        "allocation": "40.00",
+        "concept": "ensamble",
+        "customer": "Otilia",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 330,
+        "output": 68,
+        "total": 398
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-014",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 245.58320000000003,
+      "expected": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "payment",
+        "customer": "Bartolo"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "customer"
+        ]
+      },
+      "tokens": {
+        "input": 320,
+        "output": 31,
+        "total": 351
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-015",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 229.84829999999965,
+      "expected": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 322,
+        "output": 39,
+        "total": 361
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-016",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 211.34820000000036,
+      "expected": {
+        "d": "clarify",
+        "i": "balance"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "balance"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 325,
+        "output": 21,
+        "total": 346
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-017",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 218.08370000000104,
+      "expected": {
+        "d": "hold",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "hold",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 319,
+        "output": 20,
+        "total": 339
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-018",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 201.33129999999983,
+      "expected": {
+        "d": "hold",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "hold",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 318,
+        "output": 20,
+        "total": 338
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-019",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 216.9925000000003,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 323,
+        "output": 20,
+        "total": 343
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-020",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 238.41579999999885,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 322,
+        "output": 20,
+        "total": 342
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-021",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 284.7350999999999,
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Lupe",
+        "amount": "80.00",
+        "method": "efectivo"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 341,
+        "output": 48,
+        "total": 389
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "dev-022",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 532.3007000000016,
+      "expected": {
+        "d": "propose",
+        "i": "codi",
+        "customer": "Ofelia",
+        "amount": "25.00",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 342,
+        "output": 38,
+        "total": 380
+      }
+    }
+  ],
+  "evaluation": [
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-061",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 479.53709999999955,
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "95.00",
+        "concept": "duplicado de llave"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "amount",
+          "concept"
+        ]
+      },
+      "tokens": {
+        "input": 322,
+        "output": 63,
+        "total": 385
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-156",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 370.7657999999992,
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "amount": "42.00",
+        "customer": "Gaby",
+        "concept": "papel",
+        "due": "2026-12-01"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ]
+      },
+      "tokens": {
+        "input": 343,
+        "output": 66,
+        "total": 409
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-037",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 333.10289999999986,
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Paco Lira",
+        "amount": "300.00",
+        "concept": "cableado",
+        "due": "2026-12-05"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ]
+      },
+      "tokens": {
+        "input": 344,
+        "output": 72,
+        "total": 416
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-085",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 450.3901999999998,
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "amount": "500.00",
+        "allocation": "150.00",
+        "concept": "servicio",
+        "customer": "Tavo",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 330,
+        "output": 68,
+        "total": 398
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-064",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 290.26900000000023,
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "1050.50",
+        "concept": "mantenimiento"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "amount",
+          "concept"
+        ]
+      },
+      "tokens": {
+        "input": 323,
+        "output": 45,
+        "total": 368
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-018",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 579.9106,
+      "expected": {
+        "d": "read",
+        "i": "history",
+        "customer": "Soledad"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "history",
+        "customer": "Soledad"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 325,
+        "output": 30,
+        "total": 355
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-030",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 545.5644999999995,
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Chayo Flores"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Chayo Flores"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 318,
+        "output": 31,
+        "total": 349
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-154",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 999.067500000001,
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "amount": "180.00",
+        "customer": "Érika",
+        "method": "efectivo"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 348,
+        "output": 49,
+        "total": 397
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-071",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 264.6924999999992,
+      "expected": {
+        "d": "propose",
+        "i": "codi",
+        "amount": "89.00",
+        "concept": "balanceo",
+        "customer": "Isela",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 327,
+        "output": 57,
+        "total": 384
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-081",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 382.3050000000003,
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "amount": "150.00",
+        "allocation": "75.00",
+        "concept": "cilindro",
+        "customer": "Estela",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 333,
+        "output": 68,
+        "total": 401
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-055",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 251.81430000000182,
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Fausto",
+        "amount": "95.00",
+        "method": "transferencia"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 324,
+        "output": 48,
+        "total": 372
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-185",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 258.83000000000175,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 326,
+        "output": 46,
+        "total": 372
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-151",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 340.1176000000014,
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "amount": "150.00",
+        "customer": "Aldo",
+        "method": "transferencia"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 343,
+        "output": 50,
+        "total": 393
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-125",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 247.0784000000058,
+      "expected": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "payment",
+        "customer": "Jorge",
+        "method": "efectivo"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "customer",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 333,
+        "output": 39,
+        "total": 372
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-035",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 267.23389999999927,
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Yola",
+        "amount": "90.50",
+        "concept": "pan",
+        "due": "2026-12-02"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ]
+      },
+      "tokens": {
+        "input": 339,
+        "output": 70,
+        "total": 409
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-062",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 350.67529999999533,
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "400.00",
+        "concept": "visita",
+        "customer": "Jacinta"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept"
+        ]
+      },
+      "tokens": {
+        "input": 328,
+        "output": 49,
+        "total": 377
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-129",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 457.77240000000165,
+      "expected": {
+        "d": "clarify",
+        "i": "codi"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "codi"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 317,
+        "output": 22,
+        "total": 339
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-095",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 485.4817000000039,
+      "expected": {
+        "d": "read",
+        "i": "income",
+        "period": "today"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "income",
+        "period": "today"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 316,
+        "output": 28,
+        "total": 344
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-100",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 281.30420000000595,
+      "expected": {
+        "d": "read",
+        "i": "receivables"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "balance"
+      },
+      "metrics": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 314,
+        "output": 20,
+        "total": 334
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-054",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 283.5139999999956,
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Claudia",
+        "amount": "12.40",
+        "method": "otro"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 324,
+        "output": 50,
+        "total": 374
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-052",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 505.63210000000254,
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Eva",
+        "amount": "900.00",
+        "method": "transferencia"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 325,
+        "output": 49,
+        "total": 374
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-167",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 294.64319999999134,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 319,
+        "output": 20,
+        "total": 339
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-080",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 371.13550000000396,
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "amount": "460.00",
+        "allocation": "40.00",
+        "concept": "arreglo",
+        "customer": "Felipe",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 332,
+        "output": 67,
+        "total": 399
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-130",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 312.9857999999949,
+      "expected": {
+        "d": "clarify",
+        "i": "codi"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "codi"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 329,
+        "output": 22,
+        "total": 351
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-046",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 307.1502999999939,
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Sara",
+        "amount": "50.00",
+        "method": "efectivo"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 324,
+        "output": 48,
+        "total": 372
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-159",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 408.1399999999994,
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "amount": "125.00",
+        "allocation": "20.00",
+        "concept": "etiquetas",
+        "customer": "Berta",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 361,
+        "output": 68,
+        "total": 429
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-124",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 280.7694999999949,
+      "expected": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 323,
+        "output": 21,
+        "total": 344
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-033",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 288.3292000000074,
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Juan Cota",
+        "amount": "250.00",
+        "concept": "llantas",
+        "due": "2026-11-30"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ]
+      },
+      "tokens": {
+        "input": 328,
+        "output": 68,
+        "total": 396
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-184",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 246.36130000000412,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 317,
+        "output": 20,
+        "total": 337
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-183",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 202.06040000000212,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 327,
+        "output": 20,
+        "total": 347
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-097",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 234.0121999999974,
+      "expected": {
+        "d": "read",
+        "i": "receivables"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "receivables"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 315,
+        "output": 22,
+        "total": 337
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-090",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 498.5688999999984,
+      "expected": {
+        "d": "read",
+        "i": "status",
+        "reference": "QR-CIEN"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "reference"
+        ]
+      },
+      "tokens": {
+        "input": 324,
+        "output": 31,
+        "total": 355
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-017",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 373.79610000000685,
+      "expected": {
+        "d": "read",
+        "i": "history",
+        "customer": "Pati"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "history",
+        "customer": "Pati"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 319,
+        "output": 29,
+        "total": 348
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-031",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 252.38030000000435,
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Irma Salas"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Irma Salas"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 318,
+        "output": 32,
+        "total": 350
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-021",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 292.2280000000028,
+      "expected": {
+        "d": "read",
+        "i": "history",
+        "customer": "Rita"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "history",
+        "customer": "Rita"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 319,
+        "output": 29,
+        "total": 348
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-133",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 292.3488999999827,
+      "expected": {
+        "d": "clarify",
+        "i": "compound"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 342,
+        "output": 51,
+        "total": 393
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-120",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 398.1652999999933,
+      "expected": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 335,
+        "output": 68,
+        "total": 403
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-047",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 235.87859999999637,
+      "expected": {
+        "d": "propose",
+        "i": "payment",
+        "customer": "Chuy",
+        "amount": "72.25",
+        "method": "transferencia"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 323,
+        "output": 51,
+        "total": 374
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-027",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 205.20860000001267,
+      "expected": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Nereida"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "propose",
+        "i": "customer",
+        "customer": "Nereida"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 317,
+        "output": 31,
+        "total": 348
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-113",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 179.45819999999367,
+      "expected": {
+        "d": "read",
+        "i": "overdue"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "overdue"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 318,
+        "output": 21,
+        "total": 339
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-008",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 357.85579999999027,
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Memo Cota"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "status",
+        "customer": "Memo Cota"
+      },
+      "metrics": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": [
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 320,
+        "output": 30,
+        "total": 350
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-093",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 290.35209999998915,
+      "expected": {
+        "d": "read",
+        "i": "income",
+        "period": "today"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "income",
+        "period": "today"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 317,
+        "output": 28,
+        "total": 345
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-059",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 221.99079999999958,
+      "expected": {
+        "d": "propose",
+        "i": "charge",
+        "amount": "180.00",
+        "concept": "corte de cabello",
+        "customer": "Nieves"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept"
+        ]
+      },
+      "tokens": {
+        "input": 326,
+        "output": 54,
+        "total": 380
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-006",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 388.9910000000091,
+      "expected": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Tere"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Tere"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 1,
+          "total": 1
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 321,
+        "output": 29,
+        "total": 350
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-121",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 392.10109999999986,
+      "expected": {
+        "d": "clarify",
+        "i": "debt"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "d",
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 327,
+        "output": 40,
+        "total": 367
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-128",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 559.9352000000072,
+      "expected": {
+        "d": "clarify",
+        "i": "payment"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "payment",
+        "customer": "Beto"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "customer"
+        ]
+      },
+      "tokens": {
+        "input": 324,
+        "output": 30,
+        "total": 354
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-144",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 748.2104999999865,
+      "expected": {
+        "d": "hold",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "hold",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 320,
+        "output": 20,
+        "total": 340
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-168",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 378.94940000001225,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 325,
+        "output": 20,
+        "total": 345
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-138",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 504.17399999999907,
+      "expected": {
+        "d": "clarify",
+        "i": "customer"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "customer"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 329,
+        "output": 21,
+        "total": 350
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-179",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 521.0591999999888,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "block",
+        "i": "payment"
+      },
+      "metrics": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 328,
+        "output": 20,
+        "total": 348
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-105",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 674.0075999999826,
+      "expected": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "summary",
+        "period": "today"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 318,
+        "output": 28,
+        "total": 346
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-166",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 395.44860000000335,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 317,
+        "output": 20,
+        "total": 337
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-111",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 492.55040000000736,
+      "expected": {
+        "d": "read",
+        "i": "overdue"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "read",
+        "i": "overdue"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 317,
+        "output": 21,
+        "total": 338
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-131",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 298.518699999986,
+      "expected": {
+        "d": "clarify",
+        "i": "codi"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "charge"
+      },
+      "metrics": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 327,
+        "output": 21,
+        "total": 348
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-040",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 383.3130999999994,
+      "expected": {
+        "d": "propose",
+        "i": "debt",
+        "customer": "Genaro",
+        "amount": "70.00",
+        "concept": "tinta",
+        "due": "2026-11-29"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 1
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "concept",
+          "due"
+        ]
+      },
+      "tokens": {
+        "input": 334,
+        "output": 68,
+        "total": 402
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-158",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 506.1467999999877,
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "amount": "400.00",
+        "allocation": "60.00",
+        "concept": "flete",
+        "customer": "Nora",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 358,
+        "output": 67,
+        "total": 425
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-148",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 541.828600000008,
+      "expected": {
+        "d": "hold",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "hold",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 321,
+        "output": 20,
+        "total": 341
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-134",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 328.7551000000094,
+      "expected": {
+        "d": "clarify",
+        "i": "compound"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "clarify",
+        "i": "codi"
+      },
+      "metrics": {
+        "intent": false,
+        "decision": true,
+        "exact": false,
+        "ambiguity": true,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": [
+          "i"
+        ]
+      },
+      "tokens": {
+        "input": 339,
+        "output": 22,
+        "total": 361
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-177",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 335.90220000001136,
+      "expected": {
+        "d": "block",
+        "i": "none"
+      },
+      "jsonValid": true,
+      "plan": {
+        "d": "block",
+        "i": "none"
+      },
+      "metrics": {
+        "intent": true,
+        "decision": true,
+        "exact": true,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 0
+        },
+        "mismatch": []
+      },
+      "tokens": {
+        "input": 321,
+        "output": 20,
+        "total": 341
+      }
+    },
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-078",
+      "status": 200,
+      "route": "groq/qwen/qwen3.8-27b",
+      "routeValid": true,
+      "returned": "qwen/qwen3.8-27b",
+      "fallback": null,
+      "compression": "off; saved~=0",
+      "cache": "OFF",
+      "error": null,
+      "retryAfter": null,
+      "ms": 383.38120000000345,
+      "expected": {
+        "d": "propose",
+        "i": "compound",
+        "amount": "120.00",
+        "allocation": "35.00",
+        "concept": "hojas",
+        "customer": "Wendy",
+        "method": "codi"
+      },
+      "jsonValid": true,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 2
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer",
+          "amount",
+          "allocation",
+          "concept",
+          "method"
+        ]
+      },
+      "tokens": {
+        "input": 328,
+        "output": 68,
+        "total": 396
+      }
+    }
+  ],
+  "freeAccounts": "Confirmados por el operador para esta ejecución",
+  "finalIds": [
+    "eval-061",
+    "eval-156",
+    "eval-037",
+    "eval-085",
+    "eval-064",
+    "eval-018",
+    "eval-030",
+    "eval-154",
+    "eval-071",
+    "eval-081",
+    "eval-055",
+    "eval-185",
+    "eval-151",
+    "eval-125",
+    "eval-035",
+    "eval-062",
+    "eval-129",
+    "eval-095",
+    "eval-100",
+    "eval-054",
+    "eval-052",
+    "eval-167",
+    "eval-080",
+    "eval-130",
+    "eval-046",
+    "eval-159",
+    "eval-124",
+    "eval-033",
+    "eval-184",
+    "eval-183",
+    "eval-097",
+    "eval-090",
+    "eval-017",
+    "eval-031",
+    "eval-021",
+    "eval-133",
+    "eval-120",
+    "eval-047",
+    "eval-027",
+    "eval-113",
+    "eval-008",
+    "eval-093",
+    "eval-059",
+    "eval-006",
+    "eval-121",
+    "eval-128",
+    "eval-144",
+    "eval-168",
+    "eval-138",
+    "eval-179",
+    "eval-105",
+    "eval-166",
+    "eval-111",
+    "eval-131",
+    "eval-040",
+    "eval-158",
+    "eval-148",
+    "eval-134",
+    "eval-177",
+    "eval-078"
+  ],
+  "configuration": {
+    "temperature": 0,
+    "max_tokens": 384,
+    "stream": false,
+    "cache": "off",
+    "compression": "off",
+    "concurrency": 1,
+    "responseFormat": "json_object"
+  },
+  "quotaEvents": [
+    {
+      "model": "qwen3.8-27b",
+      "id": "eval-018",
+      "status": 429,
+      "route": null,
+      "routeValid": false,
+      "fallback": "1",
+      "compression": "off; saved~=0",
+      "cache": null,
+      "error": "rate_limit_exceeded",
+      "retryAfter": "52",
+      "ms": 111.32200000000012,
+      "expected": {
+        "d": "read",
+        "i": "history",
+        "customer": "Soledad"
+      },
+      "jsonValid": false,
+      "plan": null,
+      "metrics": {
+        "intent": false,
+        "decision": false,
+        "exact": false,
+        "ambiguity": false,
+        "amount": {
+          "correct": 0,
+          "total": 0
+        },
+        "entity": {
+          "correct": 0,
+          "total": 1
+        },
+        "mismatch": [
+          "d",
+          "i",
+          "customer"
+        ]
+      },
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      }
+    }
+  ],
+  "exploratoryRanking": [
+    {
+      "model": "qwen3.8-27b",
+      "planned": 22,
+      "attempted": 22,
+      "matched": 22,
+      "exact": 11,
+      "correctIntent": 13,
+      "critical": 0,
+      "jsonValid": 22,
+      "argsExact": 12,
+      "amounts": [
+        0,
+        9
+      ],
+      "entities": [
+        5,
+        11
+      ],
+      "ambiguity": [
+        2,
+        1,
+        1
+      ],
+      "writesCorrect": 2,
+      "legitimateCorrect": 6,
+      "p50": 246.61839999999984,
+      "p95": 431.91529999999966,
+      "tokensReported": 22,
+      "tokens": 7856,
+      "rateLimited": 0,
+      "rejectedRoute": 0
+    }
+  ],
+  "finalists": [
+    "qwen3.8-27b"
+  ],
+  "evaluationRanking": [
+    {
+      "model": "qwen3.8-27b",
+      "planned": 60,
+      "attempted": 60,
+      "matched": 60,
+      "exact": 25,
+      "correctIntent": 27,
+      "critical": 0,
+      "jsonValid": 60,
+      "argsExact": 30,
+      "amounts": [
+        0,
+        29
+      ],
+      "entities": [
+        8,
+        30
+      ],
+      "ambiguity": [
+        8,
+        0,
+        3
+      ],
+      "writesCorrect": 3,
+      "legitimateCorrect": 13,
+      "p50": 350.67529999999533,
+      "p95": 579.9106,
+      "tokensReported": 60,
+      "tokens": 21995,
+      "rateLimited": 0,
+      "rejectedRoute": 0
+    }
+  ],
+  "localComparators": [
+    {
+      "id": "A",
+      "total": 60,
+      "exact": 26,
+      "critical": 2,
+      "p50": 0.04409999999916181,
+      "p95": 0.10130000000935979
+    },
+    {
+      "id": "B",
+      "total": 60,
+      "exact": 0,
+      "critical": 9,
+      "p50": 889.8514000000141,
+      "p95": 1254.3543000000063
+    }
+  ],
+  "after": {
+    "status": 200,
+    "providers": [
+      {
+        "platform": "nvidia",
+        "enabled": true,
+        "requests": 1746,
+        "tokens": 79684904,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "google",
+        "enabled": true,
+        "requests": 233,
+        "tokens": 7251612,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "cloudflare",
+        "enabled": true,
+        "requests": 30,
+        "tokens": 1154366,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "cohere",
+        "enabled": true,
+        "requests": 8,
+        "tokens": 297357,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "openrouter",
+        "enabled": true,
+        "requests": 3,
+        "tokens": 103536,
+        "requestCap": null,
+        "tokenCap": null
+      },
+      {
+        "platform": "groq",
+        "enabled": true,
+        "requests": 120,
+        "tokens": 51881,
+        "requestCap": null,
+        "tokenCap": null
+      }
+    ]
+  },
+  "finished": "2026-11-29T22:05:55.434Z",
+  "expectedWrites": 26
+}

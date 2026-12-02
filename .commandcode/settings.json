@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "powershell",
+      "Shell(python \"C:\\Users\\adria\\.codex\\skills\\ui-ux-pro-max\\scripts\\search.py\" \"accessible authentication form error\" --domain ux -n 4)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

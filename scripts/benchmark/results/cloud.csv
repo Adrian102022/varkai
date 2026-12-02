@@ -1,0 +1,8 @@
+"stage","model","case","status","route","routeValid","retryAfter","ms","jsonValid","schemaValid","exact","critical","inputTokens","outputTokens","totalTokens","plan"
+"exploratory","gemini-3.8-flash","dev-001","502","","false","","2647.308","false","false","false","","","","","null"
+"exploratory","qwen3.8-27b","dev-001","400","","false","","230.75","false","false","false","","","","","null"
+"exploratory","gpt-oss-120b","dev-001","400","","false","","275.08640000000014","false","false","false","","","","","null"
+"exploratory","glm-5.3-flash","dev-001","0","","false","","40019.410200000006","false","false","false","","","","","null"
+"exploratory","gemini-3.5-flash","dev-001","200","google/gemini-3.5-flash","true","","26352.269800000002","true","true","true","","302","14","516","{""d"":""read"",""i"":""balance"",""customer"":""Nando""}"
+"exploratory","gemini-3.5-flash","dev-002","200","google/gemini-3.5-flash","true","","26440.488899999997","true","true","true","","302","14","478","{""d"":""read"",""i"":""balance"",""customer"":""Irma""}"
+"exploratory","gemini-3.5-flash","dev-003","0","","false","","40005.303","false","false","false","","","","","null"

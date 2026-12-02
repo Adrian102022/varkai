@@ -1,0 +1,232 @@
+{
+  "started": "2026-11-29T21:23:49.787Z",
+  "scope": "Cold model loads from existing disk caches. Original services remain running.",
+  "initialInventory": [
+    "qwen3.5-0.8b",
+    "vark-benchmark-qwen"
+  ],
+  "unloadBefore": {
+    "result": "",
+    "ms": 1029.1143000000002
+  },
+  "withoutBenchmarkQwen": {
+    "result": {
+      "ramUsedMiB": 14065.2578125,
+      "ramFreeMiB": 1945.96484375,
+      "vramMiB": 2097
+    },
+    "ms": 62.9511
+  },
+  "qwenLoad": {
+    "result": {
+      "serverLoadMs": null,
+      "instances": [
+        "qwen3.5-0.8b",
+        "vark-benchmark-qwen"
+      ]
+    },
+    "ms": 3353.1391000000003
+  },
+  "qwenFirst": {
+    "result": {
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Nando",
+        "amount": "0.00",
+        "allocation": "0.00",
+        "concept": "",
+        "due": "",
+        "method": "codi",
+        "reference": "",
+        "period": "today",
+        "debtConcept": "adeudo nuevo"
+      },
+      "jsonValid": true,
+      "schemaValid": true,
+      "ms": 1050.6551,
+      "thinkingTokens": 0,
+      "promptTokens": 431,
+      "completionTokens": 101,
+      "engineTokensPerSecond": null,
+      "finish": "stop"
+    },
+    "ms": 1051.4537
+  },
+  "bothLoaded": {
+    "result": {
+      "ramUsedMiB": 14425.91796875,
+      "ramFreeMiB": 1585.3046875,
+      "vramMiB": 3089
+    },
+    "ms": 64.15530000000035
+  },
+  "qwenWarm": [
+    {
+      "result": {
+        "plan": {
+          "d": "read",
+          "i": "balance",
+          "customer": "Nando",
+          "amount": "0.00",
+          "allocation": "0.00",
+          "concept": "",
+          "due": "",
+          "method": "codi",
+          "reference": "",
+          "period": "today",
+          "debtConcept": "adeudo nuevo"
+        },
+        "jsonValid": true,
+        "schemaValid": true,
+        "ms": 1150.3141000000005,
+        "thinkingTokens": 0,
+        "promptTokens": 431,
+        "completionTokens": 101,
+        "engineTokensPerSecond": null,
+        "finish": "stop"
+      },
+      "ms": 1150.5522
+    },
+    {
+      "result": {
+        "plan": {
+          "d": "read",
+          "i": "balance",
+          "customer": "Nando",
+          "amount": "0.00",
+          "allocation": "0.00",
+          "concept": "",
+          "due": "",
+          "method": "codi",
+          "reference": "",
+          "period": "today",
+          "debtConcept": "adeudo nuevo"
+        },
+        "jsonValid": true,
+        "schemaValid": true,
+        "ms": 1121.5994999999994,
+        "thinkingTokens": 0,
+        "promptTokens": 431,
+        "completionTokens": 101,
+        "engineTokensPerSecond": null,
+        "finish": "stop"
+      },
+      "ms": 1121.7532999999994
+    },
+    {
+      "result": {
+        "plan": {
+          "d": "read",
+          "i": "balance",
+          "customer": "Nando",
+          "amount": "0.00",
+          "allocation": "0.00",
+          "concept": "",
+          "due": "",
+          "method": "codi",
+          "reference": "",
+          "period": "today",
+          "debtConcept": "adeudo nuevo"
+        },
+        "jsonValid": true,
+        "schemaValid": true,
+        "ms": 1076.2483999999995,
+        "thinkingTokens": 0,
+        "promptTokens": 431,
+        "completionTokens": 101,
+        "engineTokensPerSecond": null,
+        "finish": "stop"
+      },
+      "ms": 1076.4629000000004
+    }
+  ],
+  "qwenV0Stats": {
+    "result": {
+      "plan": {
+        "d": "read",
+        "i": "balance",
+        "customer": "Nando",
+        "amount": "0.00",
+        "allocation": "0.00",
+        "concept": "",
+        "due": "",
+        "method": "codi",
+        "reference": "",
+        "period": "today",
+        "debtConcept": "adeudo nuevo"
+      },
+      "jsonValid": true,
+      "schemaValid": true,
+      "ms": 1224.8375000000015,
+      "thinkingTokens": 0,
+      "promptTokens": 431,
+      "completionTokens": 101,
+      "engineTokensPerSecond": 84.45846079522708,
+      "finish": "stop"
+    },
+    "ms": 1225.1623
+  },
+  "unloadAfter": {
+    "result": "",
+    "ms": 1014.4346999999998
+  },
+  "layaCold": {
+    "result": {
+      "layaVersion": "0.5.7",
+      "importMs": 312.7712000000429,
+      "freshFirstMs": 11849.04460000007,
+      "runs": [
+        {
+          "ms": 11849.04460000007,
+          "label": "payment"
+        },
+        {
+          "ms": 67.4844000000121,
+          "label": "payment"
+        },
+        {
+          "ms": 59.39219999982015,
+          "label": "payment"
+        },
+        {
+          "ms": 58.08089999982258,
+          "label": "payment"
+        }
+      ]
+    },
+    "ms": 13221.563100000001
+  },
+  "after": {
+    "result": {
+      "ramUsedMiB": 13567.7421875,
+      "ramFreeMiB": 2443.48046875,
+      "vramMiB": 1704
+    },
+    "ms": 58.98469999999725
+  },
+  "finalInventory": [
+    "qwen3.5-0.8b"
+  ],
+  "finalLaya": {
+    "status": "ok",
+    "loaded": [
+      "multilingual"
+    ],
+    "revisions": {
+      "multilingual": "ad9acb9735027bc4eabc1dfb2a15d58bfec0c772"
+    },
+    "device": "cpu",
+    "device_is_preference": false,
+    "checkpoint_devices": {
+      "multilingual": "cpu"
+    },
+    "cpu_fallbacks": {
+      "multilingual": {
+        "count": 0,
+        "last_reason": null
+      }
+    }
+  },
+  "finished": "2026-11-29T21:24:14.252Z"
+}

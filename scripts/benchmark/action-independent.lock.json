@@ -1,0 +1,20 @@
+{
+  "total": 100,
+  "route": "tenstorrent/fp8",
+  "date": "2026-11-29",
+  "spacingMs": 1700,
+  "parallel": 4,
+  "hashes": {
+    "action-independent.json": "f7461bea29b7ce71c8a7c762bad00487cda71742913b9fe4b6c37ac0e426d364",
+    "action-fixtures.mjs": "1d230f9de600ca83c57f164f4acc7e6d3bb6ee6dbf5a86233516c379cd64c44c",
+    "action-eval.mjs": "793214d81e08b8ae137a9eeb7dfd3fda1ab0c2f9336c2d7d9a9de398f38308c2",
+    "glm-profiles.mjs": "d14e6085ffa5fac7fad2ab7b9c0eb0382b1a16f75c2ff139a03b7ed6c532f71c",
+    "glm-eval.mjs": "1b79337937890e02c993734b21dd864a29aecfdbd66c664128af8acfc6bb30b8",
+    "scoring.mjs": "bec8be39852c99fc90c9d11d8f9122b069d33ade08c21e9058177a60b9e539f5",
+    "../../lib/ai/semantic-interpreter.mjs": "68d1034acaca4b21cc0cbb36c840d2b07a5ef069c40a824a4609c41893a5acce",
+    "../../lib/ai/action-engine.mjs": "30469efed6e4a8ac67b3f4f5a87ebcfdae160f6851e8812bbe25c42e7ee11eee",
+    "../../lib/ai/financial-validator.mjs": "cdfb4cf437b6267c1019c74a94e6537a9d7d2ce84674c042117ec87ba4509d6f",
+    "../../lib/ai/openrouter.server.mjs": "e577b52863c4af47bda7fe89b8c93aa6a2e3bff609e7b31bfa65ab2740ea20f5",
+    "../../lib/ai/language.ts": "20f25eccfed616b8e817fb2515b66e521a43470ed212472c699acadaa91fdf5b"
+  }
+}

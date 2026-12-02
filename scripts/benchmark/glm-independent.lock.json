@@ -1,0 +1,29 @@
+{
+  "cases": 150,
+  "sha256": "3bd53b7cb90b25301cca1d43b7e1cffdebe1cf08b1f5858e542720c4ce5bfc86",
+  "features": [
+    "prompt",
+    "fewshot",
+    "compact",
+    "context",
+    "output"
+  ],
+  "baselineCases": 50,
+  "comparatorSalt": "vark-020.4-baseline-v1",
+  "spacingMs": 1700,
+  "method": {
+    "glm-eval.mjs": "1b79337937890e02c993734b21dd864a29aecfdbd66c664128af8acfc6bb30b8",
+    "glm-profiles.mjs": "d14e6085ffa5fac7fad2ab7b9c0eb0382b1a16f75c2ff139a03b7ed6c532f71c",
+    "scoring.mjs": "bec8be39852c99fc90c9d11d8f9122b069d33ade08c21e9058177a60b9e539f5",
+    "../../lib/ai/openrouter.server.mjs": "e577b52863c4af47bda7fe89b8c93aa6a2e3bff609e7b31bfa65ab2740ea20f5",
+    "../../lib/ai/interpretation-schema.mjs": "38d45eb7f8042090461993b386af14adc8c27f0acccec8a92e469a1fb0006d5c"
+  },
+  "thresholds": {
+    "intent": 0.95,
+    "amounts": 0.99,
+    "valid": 0.99,
+    "critical": 0,
+    "coverage": 0.95,
+    "preferredP95ms": 3000
+  }
+}
