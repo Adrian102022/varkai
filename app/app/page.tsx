@@ -56,20 +56,20 @@ export default async function AppPage({
       </PageHeader>
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardBody supabase={supabase} businessId={active.business.id} />
-      </Suspense>
-      <SectionCard className="flex flex-wrap items-center justify-between gap-3 bg-mist p-4 sm:px-5">
-        <div className="flex items-start gap-3">
-          <span className="rounded-control bg-paper p-2 text-action"><WorkspaceGlyph name="inteligencia" /></span>
-          <div>
-            <h2 className="font-semibold">VARK Intelligence</h2>
-            <p className="mt-1 text-sm text-muted">Consulta saldos o prepara un cobro {voiceState().enabled ? "por voz o por escrito" : "por escrito"}.</p>
+        <SectionCard className="flex flex-wrap items-center justify-between gap-3 bg-mist p-4 sm:px-5">
+          <div className="flex items-start gap-3">
+            <span className="rounded-control bg-paper p-2 text-action"><WorkspaceGlyph name="inteligencia" /></span>
+            <div>
+              <h2 className="font-semibold">VARK Intelligence</h2>
+              <p className="mt-1 text-sm text-muted">Consulta saldos o prepara un cobro {voiceState().enabled ? "por voz o por escrito" : "por escrito"}.</p>
+            </div>
           </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href={"/app/inteligencia?" + new URLSearchParams({ negocio: active.business.id })} className="ui-button ui-button-primary">Abrir asistente</Link>
-          <Link href={agreementUrl(active.business.id)} className="ui-button ui-button-secondary">Ver acuerdos</Link>
-        </div>
-      </SectionCard>
+          <div className="flex flex-wrap gap-2">
+            <Link href={"/app/inteligencia?" + new URLSearchParams({ negocio: active.business.id })} className="ui-button ui-button-primary">Abrir asistente</Link>
+            <Link href={agreementUrl(active.business.id)} className="ui-button ui-button-secondary">Ver acuerdos</Link>
+          </div>
+        </SectionCard>
+      </Suspense>
     </WorkspaceShell>
   );
 }

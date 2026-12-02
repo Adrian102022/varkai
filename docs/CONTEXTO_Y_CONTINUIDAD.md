@@ -1030,3 +1030,8 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
 - Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
 - La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.
+
+## 2026-12-02 · Codex · Rendimiento y pruebas locales
+
+- Se corrigió el salto de contenido de Resumen y se pasó el conteo de clientes con saldo a PostgreSQL bajo RLS. Se añadió una prueba de carga local y se habilitó un puerto configurable para los recorridos con JWT.
+- Pasaron 101 pruebas de Node con integraciones, SQL, contraste, ESLint y Turbopack. La prueba de carga registró 120 respuestas HTTP 200. El CLS de Resumen pasó de 0.148 a 0 en Chromium móvil emulado. Falta medir en dispositivos físicos y recoger métricas de campo. [Resultados](RENDIMIENTO_LOCAL.md)
