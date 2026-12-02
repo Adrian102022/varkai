@@ -1030,3 +1030,8 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
 - Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
 - La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.
+
+## 2026-12-02 · Codex · Portada y Resumen para revisión
+
+- Se recuperó la interfaz de Portada y Resumen del respaldo del rediseño en una rama nueva. Se mantuvo el enlace al saldo, se adelantaron las acciones en móvil y se simplificó la navegación. El ajuste de carga respeta el movimiento reducido.
+- Pasaron ESLint, build de Turbopack, TypeScript y la revisión de Chromium a cinco anchos. Se comprobó el enlace de salto y Axe a 390 y 1440 px. Falta una revisión con lector de pantalla y en teléfonos físicos. [Auditoría y capturas](DESIGN_ENGINEERING.md#2026-12-02--portada-y-resumen)

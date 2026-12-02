@@ -60,7 +60,7 @@ components:
 
 ## Overview
 
-El inicio presenta el recorrido de cobranza y una vista de Resumen con datos de ejemplo. En el panel, cada pantalla se compone alrededor de una tarea del comercio. El petróleo identifica el negocio, el saldo o el importe en revisión. Las listas usan papel cálido, divisiones finas y una alineación estable de cifras. [Tokens en CSS](app/globals.css) · [Sistema visual](docs/DESIGN_SYSTEM.md)
+La portada combina una escena de mostrador con una vista de cobranza de ejemplo. En el panel, cada pantalla se compone alrededor de una tarea del comercio. El petróleo distingue el saldo pendiente y el importe en revisión. Las listas y la navegación lateral usan papel cálido, divisiones finas y una alineación estable de cifras. [Tokens en CSS](app/globals.css) · [Sistema visual](docs/DESIGN_SYSTEM.md)
 
 ## Colors
 
@@ -72,7 +72,7 @@ Georgia se usa en el titular público y en el panel de contexto de acceso. La pi
 
 ## Layout
 
-El nombre del negocio va en la cabecera del espacio de trabajo. La navegación tiene dos filas por debajo de 24 rem, una fila con iconos en tamaños intermedios y una barra lateral desde 64 rem. La gráfica de Resumen incluye un recuento legible para cada estado. Los listados usan renglones que se apilan según su ancho. En Intelligence, el editor precede a los atajos y a la conversación en el orden de lectura.
+El nombre del negocio va en la cabecera del espacio de trabajo. La navegación tiene dos filas por debajo de 24 rem, una fila con iconos en tamaños intermedios y una barra lateral desde 64 rem. En móvil, las acciones de Resumen siguen al saldo y preceden a la gráfica. La gráfica queda junto al saldo desde 48 rem y muestra un recuento para cada estado. Los listados se apilan según su ancho. En Intelligence, el editor precede a los atajos y a la conversación.
 
 ## Elevation & Depth
 

@@ -67,8 +67,33 @@
 
   .ui-elevated { box-shadow: var(--shadow-panel); }
 
-  .ui-home-preview {
-    box-shadow: 0 14px 34px rgb(20 50 56 / 0.18);
+  .vark-home-ledger {
+    margin: -3rem 0.75rem 0;
+    box-shadow: 0 12px 32px rgb(20 50 56 / 0.24);
+  }
+
+  @media (min-width: 40rem) {
+    .vark-home-ledger {
+      margin: -5rem 1.25rem 0;
+    }
+  }
+
+  .vark-dashboard-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "balance" "actions" "chart";
+  }
+
+  .vark-dashboard-balance { grid-area: balance; }
+  .vark-dashboard-actions { grid-area: actions; }
+  .vark-dashboard-chart { grid-area: chart; }
+
+  @media (min-width: 48rem) {
+    .vark-dashboard-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-areas: "balance chart" "actions actions";
+    }
   }
 
   .vark-confirm-footer :focus-visible {
