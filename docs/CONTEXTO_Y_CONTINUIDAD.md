@@ -1030,3 +1030,8 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
 - Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
 - La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.
+
+## 2026-12-02 · Codex · Evaluación de Intelligence
+
+- Se corrigieron tres casos de cobro compuesto y adeudos nombrados, con sugerencias de fichas de clientes que requieren una selección. Pasaron el build, ESLint, ocho regresiones y nueve comprobaciones del corpus.
+- La repetición local obtuvo 149/150 planes exactos y cero críticos con intérprete ideal. La ruta de GLM no estuvo disponible. Sigue pendiente el benchmark en vivo y se conserva el manifiesto histórico para recuperar los archivos exactos. [Resultados y alcance](VARK_ACTION_ENGINE.md#2026-12-02--reevaluación-del-motor-vigente)
