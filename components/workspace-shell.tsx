@@ -26,8 +26,8 @@ function WorkspaceNav({ businessId, activePage, mobile = false }: {
         {destinations.map(({ key, label, path }) => {
           const selected = key === activePage;
           const style = mobile
-            ? "flex-col justify-center gap-0.5 rounded-control px-0.5 text-center leading-tight " + (selected ? "bg-mist font-bold text-action" : "font-medium text-muted hover:bg-subtle hover:text-ink")
-            : "gap-3 rounded-control px-3 " + (selected ? "bg-mint font-semibold text-ink" : "text-on-dark hover:bg-nav hover:text-paper");
+            ? "flex-col justify-center gap-0.5 rounded-control px-0.5 text-center leading-tight " + (selected ? "bg-mist font-semibold text-action" : "font-medium text-muted hover:bg-subtle hover:text-ink")
+            : "gap-3 rounded-control px-3 " + (selected ? "bg-mist font-semibold text-action" : "text-muted hover:bg-subtle hover:text-ink");
           return (
             <li key={key} className="min-w-0">
               <Link href={path + "?" + query} aria-current={selected ? "page" : undefined}
@@ -57,13 +57,13 @@ export function WorkspaceShell({ activePage, businessId, businessName, children 
       <a href="#workspace-content" className="ui-skip-link">
         Saltar al contenido
       </a>
-      <aside className="sticky top-0 hidden h-dvh flex-col self-start overflow-y-auto bg-ink px-4 py-5 text-paper lg:flex xl:px-5">
+      <aside className="sticky top-0 hidden h-dvh flex-col self-start overflow-y-auto border-e border-line bg-paper px-4 py-5 lg:flex xl:px-5">
         <Link href={dashboard} className="flex min-h-12 w-fit items-center rounded-control" aria-label="VARK AI, resumen">
-          <Brand inverse />
+          <Brand />
         </Link>
         <WorkspaceNav activePage={activePage} businessId={businessId} />
-        <form action={signOutAction} className="mt-auto border-t border-on-dark/20 pt-3">
-          <button type="submit" className="ui-button w-full justify-start text-on-dark hover:bg-nav hover:text-paper">Cerrar sesión</button>
+        <form action={signOutAction} className="mt-auto border-t border-line pt-3">
+          <button type="submit" className="ui-button ui-button-ghost w-full justify-start">Cerrar sesión</button>
         </form>
       </aside>
       <div className="min-w-0">

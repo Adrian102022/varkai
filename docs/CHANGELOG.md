@@ -524,3 +524,12 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Incorporó la evaluación sintética vigente y las mejoras de interpretación de adeudos y cobros compuestos CoDi. Si el apellido dictado no coincide, Intelligence ofrece fichas del mismo negocio para que la persona elija.
 - Conservó las herramientas del PR #3 y VARK Confirm. Pasaron 89 pruebas de Node, cuatro suites SQL, TypeScript, ESLint y el build con Webpack. La evaluación obtuvo 149 de 150 planes exactos y cero críticos.
+
+## 2026-12-02 · Codex · Portada y Resumen para revisión
+
+- Recuperó el rediseño de portada, Resumen y navegación desde el respaldo local. Pasaron el build, ESLint, cinco anchos y Axe en Chromium.
+
+## 2026-12-03 · Codex · PR #4 integrado en el proyecto principal
+
+- Integró la portada, el nuevo Resumen y la navegación del PR #4. Conservó el selector de negocio, el acceso a configuración, los abonos y reversiones, Acuerdos y VARK Intelligence.
+- Pasaron 91 pruebas de Node, contraste, TypeScript, ESLint y la compilación con Webpack. Se revisaron la portada y el Resumen en Chromium a cinco anchos y se comprobó el cambio de negocio con datos ficticios.

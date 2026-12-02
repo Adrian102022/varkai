@@ -61,3 +61,13 @@ Se aplicaron Impeccable, Design Taste Frontend, UX Designer y Humanizer a la int
 ## 2026-12-03 · Integración local de operación del negocio
 
 UI/UX Pro Max y Humanizer guiaron la revisión de etiquetas, jerarquía, foco y mensajes. React Best Practices orientó la revisión de componentes y acciones de servidor. Vercel Verification y Computer Use comprobaron en el navegador la configuración, la invitación, el borrador y la alternativa accesible de VARK Confirm con datos ficticios. Se verificó el ajuste de saldo y la conservación de ambos movimientos en el historial.
+
+## 2026-12-02 · Portada y Resumen
+
+Se recuperaron del respaldo local los cambios de Portada, Resumen y navegación. El trabajo original usó MotionSites, Unslop, Impeccable y Humanizer. Esta revisión verificó carga de la imagen, reflujo a 320, 390, 768, 1024 y 1440 px, navegación con teclado y la alternativa con movimiento reducido en Chromium. Axe quedó sin infracciones a 390 y 1440 px en ambas pantallas. La revisión usó cuentas ficticias. Las capturas del respaldo están en `docs/capturas/redesign-ui/`.
+
+## 2026-12-03 · Integración local de Portada y Resumen
+
+Impeccable y UI/UX Pro Max guiaron la revisión de contraste, foco y reflujo. Design Taste Frontend mantuvo la foto y el ejemplo en la portada y priorizó el saldo y las acciones en el Resumen. React Best Practices orientó la revisión de los componentes de servidor, la imagen adaptable y la carga en paralelo de indicadores. Humanizer revisó los mensajes y las etiquetas en español de México.
+
+El detector Impeccable revisó la portada, el Resumen, la navegación y el indicador de carga sin hallazgos estáticos. En Chromium, con dos negocios ficticios, se compararon las vistas a 390 y 1440 px y se midió el desbordamiento a 320, 390, 768, 1024 y 1440 px. Las acciones quedaron antes de la gráfica en móvil. Se comprobó el orden de navegación, el foco de los enlaces internos y que las rutas de Configuración, Intelligence, Acuerdos y Cobros conservaran el negocio elegido.

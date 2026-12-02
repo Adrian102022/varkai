@@ -1083,3 +1083,16 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - Se recuperó el adaptador histórico de OpenRouter desde `90e4d38a` y se verificó contra su huella original. La prueba de integridad usa ese archivo de referencia. El adaptador local y el manifiesto quedaron intactos.
 - Pasaron 89 pruebas de Node, cuatro suites SQL de contexto, VARK Confirm, operación y aislamiento multiempresa, TypeScript, ESLint y Webpack. Con dos negocios ficticios y JWT de Supabase Local se comprobó que una sugerencia no revela fichas ajenas, la selección conserva importe y vencimiento y la instrucción «Confirmo» no escribe un adeudo.
 - Se usaron Supabase, Humanizer y UI/UX Pro Max. Los cambios se limitaron al intérprete, las herramientas, las pruebas de evaluación y su documentación. No se emitieron QR ni se contactó a Pey.
+
+## 2026-12-02 · Codex · Portada y Resumen para revisión
+
+- Se recuperó la interfaz de Portada y Resumen del respaldo del rediseño en una rama nueva. Se mantuvo el enlace al saldo, se adelantaron las acciones en móvil y se simplificó la navegación. El ajuste de carga respeta el movimiento reducido.
+- Pasaron ESLint, build de Turbopack, TypeScript y la revisión de Chromium a cinco anchos. Se comprobó el enlace de salto y Axe a 390 y 1440 px. Falta una revisión con lector de pantalla y en teléfonos físicos. [Auditoría y capturas](DESIGN_ENGINEERING.md#2026-12-02--portada-y-resumen)
+
+## 2026-12-03 · Codex · PR #4 integrado en el proyecto principal
+
+- Se integró el commit `60a42ead` de Se7en19 en `codex/pr-4-local`, directamente en `D:\Hackathon` sobre los PR #3 y #5. El alcance incluye la portada, el Resumen, su indicador de carga, las superficies de navegación y las referencias visuales del PR.
+- En el encabezado del Resumen se combinaron el diseño del PR y el acceso a Configurar negocio del PR #3. Se conservaron el selector de negocio, la actividad de abonos y reversiones, los accesos a Acuerdos y VARK Intelligence y las rutas autorizadas del servidor.
+- Chromium verificó reflujo sin desbordamiento a 320, 390, 768, 1024 y 1440 px. Se inspeccionaron ambas pantallas a 390 y 1440 px. El foco llegó al contenido y a «Ver cómo funciona» desde el teclado. La sesión ficticia comprobó el cambio de negocio, el equipo, la consulta del corte en Intelligence, Acuerdos, Cobros y la redirección sin sesión.
+- Pasaron 91 pruebas de Node, incluidas las de JWT de Supabase Local, y el contraste de foco y texto. ESLint, TypeScript y Webpack pasaron. Impeccable no reportó hallazgos en el escaneo estático de cuatro archivos de interfaz. Queda pendiente la revisión en teléfonos físicos y con lector de pantalla.
+- No se modificaron `.env.local`, VARK Pay, VARK Verify ni Supabase remoto. La navegación de prueba solo usó negocios ficticios. [Método y cobertura](DESIGN_ENGINEERING.md#2026-12-03--integración-local-de-portada-y-resumen)
