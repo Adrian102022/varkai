@@ -1030,3 +1030,8 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
 - Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
 - La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.
+
+## 2026-12-02 · Codex · Pruebas y estabilidad de VARK Voice
+
+- Se anticipó la carga del procesador de audio, se corrigió la finalización sin texto y se añadió un límite a la conexión. El script PCM se sirve como recurso público sin redirección de Auth.
+- Pasaron 21 pruebas, build y ESLint. Se verificó la captura y el cierre del micrófono real en Chromium y Firefox, y la interrupción de una respuesta sintética en Chromium. [Método y mediciones](VARK_VOICE.md#2026-12-02--captura-y-cierre-de-turnos)

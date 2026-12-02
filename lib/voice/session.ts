@@ -33,7 +33,8 @@ export function reduceVoice(state: VoiceSession, event: VoiceEvent): { state: Vo
     case "eager":
       return capturing.has(state.phase) ? { state: { ...state, phase: "transcribing" } } : { state };
     case "final":
-      if (!capturing.has(state.phase) || !event.text.trim()) return { state };
+      if (!capturing.has(state.phase)) return { state };
+      if (!event.text.trim()) return reduceVoice(state, { type: "silence" });
       return { state: { phase: "interpreting", partial: "", final: event.text.trim() }, submit: event.text.trim(), closeMic: true };
     case "cancel":
       return { state: initialVoice, closeMic: capturing.has(state.phase) };
