@@ -1030,3 +1030,9 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
 - Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
 - La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.
+
+## 2026-12-02 · Codex · Seguridad, privacidad y reglamento
+
+- Se revisaron Auth, RLS, Intelligence, Voice y la recepción de evidencia. Se restringió el retorno de Auth al origen de la aplicación. El script de Auth Local admite el puerto de Mailpit del entorno de pruebas.
+- Pasaron dos pruebas de rutas de retorno, el flujo completo de Auth con JWT y Mailpit, las comprobaciones de aislamiento de la instancia de prueba, ESLint y Turbopack.
+- Se dejaron borradores de aviso, términos y retención, y se contrastaron los requisitos con las reglas oficiales del hackatón. Falta completar responsable, domicilio y canal de atención y verificar la entrega en el Portal. [Revisión](REVISION_SEGURIDAD_Y_HACKATON.md)

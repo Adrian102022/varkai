@@ -36,7 +36,10 @@ function expectPermissionDenied(result, label) {
 }
 
 async function confirmInMailpit(client, email) {
-  const mailpit = "http://127.0.0.1:54324";
+  const mailpitUrl = new URL(process.env.VARK_TEST_MAILPIT_URL ?? "http://127.0.0.1:54324");
+  assert.ok(mailpitUrl.protocol === "http:" && mailpitUrl.hostname === "127.0.0.1" &&
+    mailpitUrl.href === mailpitUrl.origin + "/", "Mailpit debe apuntar a una URL base HTTP local");
+  const mailpit = mailpitUrl.origin;
   const search = new URL("/api/v1/search", mailpit);
   search.searchParams.set("query", `to:${email}`);
   const options = { redirect: "error", signal: AbortSignal.timeout(12_000) };
