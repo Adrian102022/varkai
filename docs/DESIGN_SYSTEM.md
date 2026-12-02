@@ -1,6 +1,6 @@
 # Sistema visual de VARK AI
 
-El espacio de trabajo permite consultar cuánto queda por cobrar, encontrar una ficha y registrar un movimiento. El petróleo identifica la navegación y destaca importes en Resumen y en la revisión. Las listas se leen sobre papel y sus datos se reorganizan en filas apiladas para móvil.
+El espacio de trabajo permite consultar cuánto queda por cobrar, encontrar una ficha y registrar un movimiento. El petróleo destaca el saldo pendiente en Resumen y los importes en la revisión. La navegación lateral usa papel y señala la sección activa en verde. Las listas reorganizan sus datos en filas apiladas para móvil.
 
 ## Colores y superficies
 
@@ -30,9 +30,9 @@ Los estados usan un fondo tenue con texto legible. Verde indica pagado o éxito,
 
 ## Patrones de pantalla
 
-- `WorkspaceShell` reúne Resumen, Clientes, Adeudos, Acuerdos, Asistente y Cobros bajo el negocio activo. `PageHeader` agrupa título, contexto y acciones. `DebtDistribution` representa los recuentos vigentes, vencidos y pagados junto al saldo total.
+- `WorkspaceShell` reúne Resumen, Clientes, Adeudos, Acuerdos, Asistente y Cobros bajo el negocio activo. `PageHeader` agrupa título, contexto y acciones. En móvil, las acciones rápidas aparecen entre el saldo y `DebtDistribution`. En pantallas más anchas, la gráfica y el saldo comparten fila.
 - Las listas mantienen visibles la entidad, la cifra, la fecha y el estado cuando corresponde. Los importes se alinean a la derecha en escritorio. Los formularios, filtros y estados vacíos usan los mismos controles y superficies. El mensaje de un estado vacío indica qué hacer cuando hay una acción disponible.
-- El acceso y la configuración inicial comparten marca, campos y alertas. La portada presenta un Resumen ficticio y explica el recorrido de cobranza. El dictado vive en VARK Intelligence.
+- El acceso y la configuración inicial comparten marca, campos y alertas. La portada muestra una escena de mostrador y una libreta con datos ficticios. El texto y las acciones se leen sobre petróleo. El dictado vive en VARK Intelligence.
 - VARK Confirm organiza la revisión en un resumen principal, una ficha de datos y un pie con acciones. Autorizar requiere completar el gesto o elegir y activar el botón alternativo. [Portada y Confirm](HOME_Y_CONFIRM.md)
 
 ## Movimiento

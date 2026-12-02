@@ -53,3 +53,7 @@ Impeccable cargó el contexto y revisó `app` y `components`. Design Taste orien
 ## Corrección del inicio y de VARK Confirm
 
 La revisión de accesibilidad y reflujo se concentró en dos superficies. Impeccable y Design Taste guiaron la presentación del Resumen en la portada. Emil y UI/UX Pro Max se aplicaron al arrastre, su alternativa y el retorno al inicio. Humanizer, Web Design Guidelines y React Best Practices se aplicaron a textos, foco y estado transitorio. Computer Use comprobó el destino y el foco de **Ver cómo funciona**. [Auditoría y pruebas](HOME_Y_CONFIRM.md)
+
+## 2026-12-02 · Portada y Resumen
+
+Se recuperaron del respaldo local los cambios de Portada, Resumen y navegación. El trabajo original usó MotionSites, Unslop, Impeccable y Humanizer. Esta revisión verificó carga de la imagen, reflujo a 320, 390, 768, 1024 y 1440 px, navegación con teclado y la alternativa con movimiento reducido en Chromium. Axe quedó sin infracciones a 390 y 1440 px en ambas pantallas. La revisión usó cuentas ficticias. Las capturas del respaldo están en `docs/capturas/redesign-ui/`.
