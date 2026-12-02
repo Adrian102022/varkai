@@ -11,7 +11,7 @@ import { reserve, settle, speak, voiceState, type Spoken } from "./server";
 import { speechFor } from "./speech";
 import { demoReply, voiceDemoEnabled } from "./demo";
 
-export type VoiceAvailability = { enabled: boolean; speaks: boolean; demo?: boolean };
+export type VoiceAvailability = { enabled: boolean; speaks: boolean; autoplay?: boolean; demo?: boolean };
 export type ListenTicket = { url: string; reservation: string; maxSeconds: number; sampleRate: number } | { error: string };
 export type VoiceReply = { reply: Reply; speech: string; spoken?: Spoken; spokenError?: string };
 

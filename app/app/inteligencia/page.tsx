@@ -23,8 +23,11 @@ export default async function IntelligencePage({ searchParams }: { searchParams:
   }
   const { id, name } = active.business;
   const config = voiceState();
-  const voice = config.enabled ? { enabled: true, speaks: Boolean(config.config.voice), demo: await voiceDemoEnabled() }
-    : { enabled: false, speaks: false };
+  const [demo, preference] = config.enabled ? await Promise.all([
+    voiceDemoEnabled(), supabase.from("user_preferences").select("voice_autoplay").eq("user_id", user.id).maybeSingle(),
+  ]) : [false, null];
+  const voice = config.enabled ? { enabled: true, speaks: Boolean(config.config.voice), demo,
+    autoplay: preference?.data?.voice_autoplay !== false } : { enabled: false, speaks: false };
   return (
     <WorkspaceShell activePage="inteligencia" businessId={id} businessName={name}>
       <PageHeader title="VARK Intelligence" description="Consulta saldos y vencimientos, o prepara una operación para revisarla."

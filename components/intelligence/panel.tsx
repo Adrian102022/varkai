@@ -174,7 +174,7 @@ export function IntelligencePanel({ business, businessName, draftKey, simulation
       if (consumeDraft && !result.reply.error) setText("");
       update(id, { reply: result.reply, audio: result });
       if (result.reply.offer) setReview({ id });
-      if (result.spoken) void playback.play(String(id), result.spoken);
+      if (result.spoken && voice?.autoplay !== false) void playback.play(String(id), result.spoken);
     } catch {
       update(id, { reply: { error: true, message: "Se interrumpió la consulta. Vuelve a intentar." } });
     } finally {
@@ -211,7 +211,7 @@ export function IntelligencePanel({ business, businessName, draftKey, simulation
           const spoken = await authorizeWithSpeech(business, scope, offer.id, offer.digest);
           confirmation = spoken.reply;
           update(id, { confirmationAudio: spoken });
-          if (spoken.spoken) void playback.play(id + ":confirm", spoken.spoken);
+          if (spoken.spoken && voice?.autoplay !== false) void playback.play(id + ":confirm", spoken.spoken);
         } else {
           confirmation = await confirmOffer(business, scope, offer.id, offer.digest);
         }
@@ -239,7 +239,7 @@ export function IntelligencePanel({ business, businessName, draftKey, simulation
           const spoken = await cancelWithSpeech(business, scope, offer.id);
           confirmation = spoken.reply;
           update(id, { confirmationAudio: spoken });
-          if (spoken.spoken) void playback.play(id + ":confirm", spoken.spoken);
+          if (spoken.spoken && voice?.autoplay !== false) void playback.play(id + ":confirm", spoken.spoken);
         } else confirmation = await cancelOffer(business, scope, offer.id);
       } catch {
         confirmation = { message: "La propuesta vence sola en cinco minutos. No se registró nada." };
