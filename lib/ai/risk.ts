@@ -18,4 +18,4 @@ export function classifyRisk(plan: Plan, slots: Slots = {}): Risk {
   return plan.kind === "blocked" || plan.kind === "unsupported" ? "critical" : "low";
 }
 
-export const offerRisk = { customer: "medium", debt: "high", payment: "high", checkout: "high", agreement: "high" } satisfies Record<OfferKind, Risk>;
+export const offerRisk = { customer: "medium", debt: "high", payment: "high", checkout: "high", agreement: "high", reversal: "high" } satisfies Record<OfferKind, Risk>;

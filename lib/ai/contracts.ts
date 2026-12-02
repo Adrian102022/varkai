@@ -2,7 +2,7 @@ import type { DraftIntent } from "./language";
 import type { Installment } from "../domain/agreements/rules";
 
 export type Choice = { label: string; detail?: string; href?: string };
-export type OfferKind = "customer" | "debt" | "payment" | "checkout" | "agreement";
+export type OfferKind = "customer" | "debt" | "payment" | "checkout" | "agreement" | "reversal";
 export type Card = {
   title: string;
   customer?: string;

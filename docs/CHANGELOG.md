@@ -487,3 +487,8 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Preparó el primer commit de `main` para el repositorio `Adrian102022/varkai`. Confirmó que el remoto estaba vacío y que la cuenta autenticada tenía permiso de escritura.
 - Revisó los archivos del proyecto y el contenido del ZIP documental en busca de credenciales. Amplió las exclusiones para archivos de configuración privada y llaves. Conservó `.env.example` con valores ficticios o vacíos.
+
+## 2026-12-02 · Codex · Operación del negocio
+
+- Añadió configuración del negocio, gestión de equipo con invitaciones y recordatorios automáticos en Acuerdos. Automatizó la expiración de cobros manteniendo el margen de conciliación.
+- Incorporó reversiones auditables de abonos manuales con VARK Confirm, recalculando saldos y cuotas. Pasaron ESLint, Turbopack, contraste, once suites SQL, una ejecución de pg_cron y el recorrido con dos cuentas en Chromium.

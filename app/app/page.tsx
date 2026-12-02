@@ -49,7 +49,8 @@ export default async function AppPage({
   return (
     <WorkspaceShell activePage="resumen" businessId={active.business.id} businessName={active.business.name}>
       <PageHeader title="Resumen de cobranza" description="Consulta tus saldos, vencimientos y últimos movimientos."
-        actions={memberships.length > 1 && <BusinessSelector memberships={memberships} activeId={active.business.id} pathname="/app" />}>
+        actions={<><Link href={"/app/negocio?" + new URLSearchParams({ negocio: active.business.id })} className="ui-button ui-button-secondary">Configurar negocio</Link>
+          {memberships.length > 1 && <BusinessSelector memberships={memberships} activeId={active.business.id} pathname="/app" />}</>}>
         <p className="mt-1.5 text-xs text-muted [overflow-wrap:anywhere]">{roles[active.role]}
           <Suspense><DashboardAccount supabase={supabase} user={user} /></Suspense>
         </p>

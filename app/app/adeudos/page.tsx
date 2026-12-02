@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BusinessSelector } from "@/components/business-selector";
 import { DebtList, DebtStatus, debtStatusLabels, financeInput, financeLink, financialDate } from "@/components/debts/debt-display";
+import { ReversalForm } from "@/components/debts/reversal-form";
 import { FinancialForm } from "@/components/debts/financial-form";
 import { ActiveFilters } from "@/components/ui/active-filters";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -61,6 +62,8 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
   const debt = selected?.data;
   const history = debt ? await listPayments(supabase, businessId, debt.id, historyPage) : null;
   if (history?.status === 416 && historyPage > 1 && debt) redirect(debtUrl(businessId, { folio: debt.id }));
+  const reversal = active.role !== "staff" && isCustomerId(params.revertir)
+    ? history?.data?.find(item => item.id === params.revertir && !item.reversal_of) : undefined;
   const error = list?.error || selected?.error || clients?.error || customer?.error || history?.error;
   const listContext = { ...filters, ...(page > 1 ? { pagina: String(page) } : {}) };
   const directory = debtUrl(businessId, listContext);
@@ -152,6 +155,9 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
                 </details>
               </FinancialForm>
             )}
+            {reversal && <ReversalForm key={reversal.id} business={businessId} name={active.business.name}
+              debt={debt.id} payment={reversal.id} amount={reversal.amount} available={reversal.reversible}
+              cancel={debtUrl(businessId, { ...detail, movimientos: String(historyPage) })} />}
             {history && !history.error && (
               <SectionCard className="p-4 sm:p-6">
                 <h2 className="text-lg font-bold tracking-tight">Historial de abonos</h2>
@@ -159,18 +165,23 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
                   {history.data.map((item) => (
                     <li key={item.id} className="min-w-0 space-y-2 py-3 [overflow-wrap:anywhere]">
                       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
-                        <p className="min-w-0 text-lg font-semibold text-success-text tabular-nums">{mxn(item.amount)}</p>
-                        <StatusBadge>{paymentMethods[item.payment_method]}</StatusBadge>
+                        <p className={"min-w-0 text-lg font-semibold tabular-nums " + (item.reversal_of || item.reversed ? "text-muted" : "text-success-text")}>{mxn(item.amount)}</p>
+                        <StatusBadge>{item.reversal_of ? "Reversión" : item.reversed ? "Abono revertido" : paymentMethods[item.payment_method]}</StatusBadge>
                       </div>
                       <p className="text-sm text-muted"><time dateTime={item.paid_at}>{financialDate(item.paid_at)}</time></p>
                       <details className="vark-disclosure">
-                        <summary className="min-h-11 w-fit cursor-pointer py-3 text-sm font-semibold text-action">Detalles del abono</summary>
+                        <summary className="min-h-11 w-fit cursor-pointer py-3 text-sm font-semibold text-action">{item.reversal_of ? "Detalles de la reversión" : "Detalles del abono"}</summary>
                         <div className="space-y-2 rounded-control bg-canvas px-3 py-2">
                           <p className="text-sm text-muted">Registró {item.created_by === user.id ? (user.email ?? "Tu cuenta") : item.created_by}</p>
                           {item.reference && <p className="text-sm"><span className="font-medium">Referencia</span> {item.reference}</p>}
-                          {item.notes && <p className="whitespace-pre-wrap text-sm">{item.notes}</p>}
+                          {item.reversal_of && <p className="text-sm">Abono original {item.reversal_of}</p>}
+                          {item.notes && <p className="whitespace-pre-wrap text-sm">{item.reversal_of && <strong>Motivo </strong>}{item.notes}</p>}
                         </div>
                       </details>
+                      {active.role !== "staff" && item.reversible && item.id !== reversal?.id && <Link className="ui-button ui-button-ghost"
+                        href={debtUrl(businessId, { ...detail, movimientos: String(historyPage), revertir: item.id }) + "#revertir-abono"}>
+                        Revertir abono<span className="sr-only"> de {mxn(item.amount)}</span>
+                      </Link>}
                     </li>
                   ))}
                 </ul> : <div className="mt-3"><EmptyState title="Aún no hay abonos" description="Los abonos registrados para este adeudo aparecerán aquí." /></div>}
