@@ -533,3 +533,12 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Integró la portada, el nuevo Resumen y la navegación del PR #4. Conservó el selector de negocio, el acceso a configuración, los abonos y reversiones, Acuerdos y VARK Intelligence.
 - Pasaron 91 pruebas de Node, contraste, TypeScript, ESLint y la compilación con Webpack. Se revisaron la portada y el Resumen en Chromium a cinco anchos y se comprobó el cambio de negocio con datos ficticios.
+
+## 2026-12-02 · Codex · Reportes y preferencias
+
+- Añadió VARK Reports con exportación CSV y PDF mediante el navegador, avisos de cobranza internos y una preferencia de reproducción de voz. Verificado con Chromium y Supabase Local.
+
+## 2026-12-03 · Codex · PR #7 integrado en el proyecto principal
+
+- Integró VARK Reports con exportación CSV y PDF mediante impresión, avisos de cobranza y la preferencia personal de reproducción.
+- Pasaron 92 pruebas de Node, tres suites SQL, TypeScript, ESLint y Webpack. La migración quedó aplicada en Supabase Local.

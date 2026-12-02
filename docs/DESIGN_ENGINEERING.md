@@ -71,3 +71,11 @@ Se recuperaron del respaldo local los cambios de Portada, Resumen y navegación.
 Impeccable y UI/UX Pro Max guiaron la revisión de contraste, foco y reflujo. Design Taste Frontend mantuvo la foto y el ejemplo en la portada y priorizó el saldo y las acciones en el Resumen. React Best Practices orientó la revisión de los componentes de servidor, la imagen adaptable y la carga en paralelo de indicadores. Humanizer revisó los mensajes y las etiquetas en español de México.
 
 El detector Impeccable revisó la portada, el Resumen, la navegación y el indicador de carga sin hallazgos estáticos. En Chromium, con dos negocios ficticios, se compararon las vistas a 390 y 1440 px y se midió el desbordamiento a 320, 390, 768, 1024 y 1440 px. Las acciones quedaron antes de la gráfica en móvil. Se comprobó el orden de navegación, el foco de los enlaces internos y que las rutas de Configuración, Intelligence, Acuerdos y Cobros conservaran el negocio elegido.
+
+## 2026-12-02 · Reportes, notificaciones y preferencias
+
+Se reutilizaron PageHeader, SectionCard y los controles del sistema visual, con los criterios de UX Designer, Humanizer e Impeccable. En Chromium a 390 px se verificaron las acciones de descarga e impresión, el aviso de cartera y la lectura y persistencia de la preferencia con datos ficticios.
+
+## 2026-12-03 · Codex · PR #7 integrado en el proyecto principal
+
+Impeccable y UI/UX Pro Max guiaron la revisión de reflujo y contraste. Design Taste Frontend mantuvo la jerarquía de las pantallas operativas. React Best Practices orientó la carga paralela y Humanizer revisó etiquetas y mensajes. El detector estático no reportó hallazgos. Se verificaron las tres pantallas a cuatro anchos con datos ficticios.

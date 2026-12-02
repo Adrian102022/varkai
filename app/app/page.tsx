@@ -61,6 +61,11 @@ export default async function AppPage({
           <Suspense><DashboardAccount supabase={supabase} user={user} /></Suspense>
         </p>
       </PageHeader>
+      <nav className="flex flex-wrap gap-2" aria-label="Herramientas de cobranza">
+        <Link className="ui-button ui-button-secondary" href={"/app/reportes?" + new URLSearchParams({ negocio: active.business.id })}>VARK Reports</Link>
+        <Link className="ui-button ui-button-secondary" href={"/app/notificaciones?" + new URLSearchParams({ negocio: active.business.id })}>Notificaciones</Link>
+        <Link className="ui-button ui-button-ghost" href={{ pathname: "/app/preferencias", query: { negocio: active.business.id } }}>Mis preferencias</Link>
+      </nav>
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardBody supabase={supabase} businessId={active.business.id} />
       </Suspense>

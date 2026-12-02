@@ -7,7 +7,8 @@ export type BusinessMembership = {
   business: { id: string; name: string };
 };
 
-export type WorkspacePath = "/app" | "/app/clientes" | "/app/adeudos" | "/app/acuerdos" | "/app/cobros" | "/app/inteligencia" | "/app/negocio";
+export type WorkspacePath = "/app" | "/app/clientes" | "/app/adeudos" | "/app/acuerdos" | "/app/cobros" | "/app/inteligencia"
+  | "/app/negocio" | "/app/reportes" | "/app/preferencias" | "/app/notificaciones";
 
 export async function requireWorkspaceUser(returnTo: WorkspacePath | "/configurar-negocio" | "/invitaciones", signal?: AbortSignal) {
   const signIn = "/iniciar-sesion?next=" + encodeURIComponent(returnTo);

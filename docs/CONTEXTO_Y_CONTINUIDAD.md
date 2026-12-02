@@ -1096,3 +1096,16 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - Chromium verificó reflujo sin desbordamiento a 320, 390, 768, 1024 y 1440 px. Se inspeccionaron ambas pantallas a 390 y 1440 px. El foco llegó al contenido y a «Ver cómo funciona» desde el teclado. La sesión ficticia comprobó el cambio de negocio, el equipo, la consulta del corte en Intelligence, Acuerdos, Cobros y la redirección sin sesión.
 - Pasaron 91 pruebas de Node, incluidas las de JWT de Supabase Local, y el contraste de foco y texto. ESLint, TypeScript y Webpack pasaron. Impeccable no reportó hallazgos en el escaneo estático de cuatro archivos de interfaz. Queda pendiente la revisión en teléfonos físicos y con lector de pantalla.
 - No se modificaron `.env.local`, VARK Pay, VARK Verify ni Supabase remoto. La navegación de prueba solo usó negocios ficticios. [Método y cobertura](DESIGN_ENGINEERING.md#2026-12-03--integración-local-de-portada-y-resumen)
+
+## 2026-12-02 · Codex · Reportes y preferencias
+
+- Se agregaron `/app/reportes`, `/app/notificaciones` y `/app/preferencias`. El reporte de cartera usa datos autorizados y se descarga como CSV o se guarda como PDF desde el diálogo de impresión. Notificaciones muestra cuotas de hoy y adeudos vencidos. La preferencia de reproducción de Voice es personal y se guarda en Supabase.
+- Pasaron ESLint, TypeScript y Turbopack. En Chromium se verificaron CSV, PDF, permisos de exportación, aviso de adeudo y persistencia de la preferencia. La prueba SQL verificó el aislamiento por cuenta. Aplicar la migración de preferencias antes de usar estas pantallas.
+
+## 2026-12-03 · Codex · PR #7 integrado en el proyecto principal
+
+- Se integró el PR de Se7en19 desde `c7306743` en `codex/pr-7-local`, sobre los PR #3, #4 y #5, directamente en `D:\Hackathon`.
+- El Resumen conserva el selector, Configurar negocio y VARK Intelligence. Los accesos nuevos abren Reportes, Notificaciones y Mis preferencias. El retorno desde preferencias conserva el negocio elegido. El CSV rechaza selecciones ambiguas y respeta el permiso del negocio activo.
+- La migración `20261204023509_preferencias_usuario_pr7.sql` quedó aplicada únicamente en Supabase Local. RLS limita las preferencias a su titular. Los avisos internos muestran adeudos vencidos y cuotas de hoy.
+- Pasaron 92 pruebas de Node y las suites SQL de preferencias, multiempresa y operación del negocio. HTTP comprobó exportación autorizada, denegación entre negocios y redirección sin sesión. Chromium verificó reflujo a 320, 390, 768 y 1440 px, un aviso vencido y la persistencia de la preferencia manual.
+- Se generó y revisó el PDF de prueba con el motor de impresión de Chromium a partir del reporte autenticado. La vista previa del navegador integrado no respondió. Pasaron contraste, TypeScript, ESLint y Webpack. No se enviaron cobros.
