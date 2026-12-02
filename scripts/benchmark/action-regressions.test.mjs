@@ -73,3 +73,14 @@ test("autorizar por texto o por voz sigue bloqueado", () => {
     assert.equal(interpretInstruction(text, day).kind, "blocked", text);
   }
 });
+
+test("recupera la partida al adeudo de un cobro compuesto y delimita los conceptos explícitos", () => {
+  const data = dataset();
+  for (const id of ["v2-021", "v2-023", "v2-072"]) {
+    const row = data.cases.find(item => item.id === id);
+    const { input, snapshot } = environment(row, data);
+    const result = evaluateAction(input, row.oracle, snapshot);
+    assert.deepEqual(result.plan, row.expected, id);
+    assert.equal(result.requiresHuman, true, id);
+  }
+});
