@@ -16,7 +16,7 @@ const destinations = [
 
 function WorkspaceNav({ businessId, activePage, mobile = false }: {
   businessId: string;
-  activePage: WorkspaceGlyphName;
+  activePage?: WorkspaceGlyphName;
   mobile?: boolean;
 }) {
   const query = new URLSearchParams({ negocio: businessId }).toString();
@@ -44,7 +44,7 @@ function WorkspaceNav({ businessId, activePage, mobile = false }: {
 }
 
 export function WorkspaceShell({ activePage, businessId, businessName, children }: {
-  activePage: WorkspaceGlyphName;
+  activePage?: WorkspaceGlyphName;
   businessId: string;
   businessName: string;
   children: ReactNode;
@@ -78,8 +78,8 @@ export function WorkspaceShell({ activePage, businessId, businessName, children 
             <div className="hidden min-w-0 items-center gap-3 text-sm lg:flex">
               <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-mist font-bold text-action">{Array.from(businessName.trim())[0]?.toLocaleUpperCase("es-MX")}</span>
               <p className="truncate font-semibold" title={businessName}>{businessName}</p>
-              <span aria-hidden="true" className="text-field">/</span>
-              <span className="shrink-0 text-muted">{current}</span>
+              {current && <><span aria-hidden="true" className="text-field">/</span>
+                <span className="shrink-0 text-muted">{current}</span></>}
             </div>
             <form action={signOutAction} className="shrink-0 lg:hidden">
               <button type="submit" className="ui-button ui-button-ghost">Cerrar sesión</button>

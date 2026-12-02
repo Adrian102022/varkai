@@ -9,8 +9,8 @@ import { listAgreements, readAgreement, readAgreementZone, readInstallments } fr
 import { createSupabaseAdmin } from "@/lib/db/supabase/admin";
 import { checkoutUrl } from "@/lib/domain/checkout/rules";
 import { customerUrl, isCustomerId } from "@/lib/domain/customers/rules";
-import { debtUrl, textValue } from "@/lib/domain/debts/rules";
-import { readDebt } from "@/lib/domain/debts/store";
+import { debtUrl, paymentMethods, textValue } from "@/lib/domain/debts/rules";
+import { readDebt, readReversiblePayment } from "@/lib/domain/debts/store";
 import type { OfferKind, Prepared, Reply, Slots } from "./contracts";
 import { deterministicModel, interpretWithModel, maxInstruction, mexicoDay } from "./language";
 import { classifyRisk, offerRisk } from "./risk";
@@ -22,7 +22,7 @@ const baseError: Reply = { error: true, message: "No pude completar la solicitud
 const blockedReply: Reply = { blocked: true, message: "VARK bloqueó esta instrucción. No ejecuta operaciones prohibidas, cambios de privilegios " +
   "ni autorizaciones por texto o voz. Las operaciones se autorizan solo desde VARK Confirm." };
 const outOfScope: Reply = { error: true, reopen: true, message: "La conversación cambió de negocio o venció. Abre una conversación nueva." };
-const workspacePaths = new Set(["/app", "/app/clientes", "/app/adeudos", "/app/acuerdos", "/app/cobros", "/app/inteligencia"]);
+const workspacePaths = new Set(["/app", "/app/clientes", "/app/adeudos", "/app/acuerdos", "/app/cobros", "/app/inteligencia", "/app/negocio"]);
 
 async function authorize(business: string) {
   const { supabase, user } = await requireWorkspaceUser("/app/inteligencia", AbortSignal.timeout(12_000));
@@ -102,8 +102,6 @@ export async function requestAgreementReview(business: string, form: FormData): 
   const { supabase, user } = await requireWorkspaceUser("/app/acuerdos", AbortSignal.timeout(12_000));
   const memberships = await readMemberships(supabase, user.id);
   if (!isCustomerId(business) || !memberships.data || !resolveActiveMembership(memberships.data, business)) return { reply: outOfScope };
-  const admin = createSupabaseAdmin();
-  if (!admin) return { reply: baseError };
   const field = (key: string) => textValue(form, key);
   const action = field("operation");
   const debtId = field("debt");
@@ -140,18 +138,51 @@ export async function requestAgreementReview(business: string, form: FormData): 
       kind, schedule, notes: field("notes"), today: mexicoDay(new Date(), zone.data.agreement_time_zone) });
   }
   if (!draft.prepared) return { reply: { error: true, message: draft.error ?? baseError.message } };
+  return saveManualReview(supabase, user.id, business, { customer: debt.data.client_id, debt: debtId }, draft.prepared);
+}
+
+export async function requestReversalReview(business: string, debtId: string, paymentId: string, form: FormData): Promise<{ reply: Reply; scope?: string }> {
+  const reason = textValue(form, "reason");
+  if (!isCustomerId(business) || !isCustomerId(debtId) || !isCustomerId(paymentId) || !reason || [...reason].length > 500) {
+    return { reply: { error: true, message: "Escribe un motivo de hasta 500 caracteres." } };
+  }
+  const { supabase, user } = await requireWorkspaceUser("/app/adeudos", AbortSignal.timeout(12_000));
+  const [memberships, debt, payment] = await Promise.all([
+    readMemberships(supabase, user.id), readDebt(supabase, business, debtId),
+    readReversiblePayment(supabase, business, debtId, paymentId),
+  ]);
+  const active = memberships.data && resolveActiveMembership(memberships.data, business);
+  if (!active || active.role === "staff" || !debt.data || !payment.data) {
+    return { reply: { error: true, message: "Este abono manual ya no está disponible para revertir." } };
+  }
+  const { client_id: customer, client_name: name, concept, pending_amount: balance } = debt.data;
+  const { amount, payment_method } = payment.data;
+  const prepared: Prepared = {
+    kind: "reversal", payload: { debt: debtId, payment: paymentId, balance, amount, reason },
+    card: { title: "Revertir abono manual", customer: name, concept, amount, method: paymentMethods[payment_method],
+      current: balance, estimate: decimal(cents(balance) + cents(amount)), details: reason },
+  };
+  return saveManualReview(supabase, user.id, business, { customer, debt: debtId }, prepared);
+}
+
+async function saveManualReview(
+  supabase: Awaited<ReturnType<typeof requireWorkspaceUser>>["supabase"],
+  actor: string, business: string, slots: Slots, prepared: Prepared,
+): Promise<{ reply: Reply; scope?: string }> {
+  const admin = createSupabaseAdmin();
+  if (!admin) return { reply: baseError };
   const opened = await supabase.rpc("ai_open_workspace", { p_business: business });
   const scope = opened.data as unknown;
   if (opened.error || !isCustomerId(scope)) return { reply: baseError };
   const started = await supabase.rpc("ai_take_turn", { p_business: business, p_scope: scope });
   if (started.error?.code === "PT429") return { reply: { error: true, message: "Espera un minuto antes de preparar otra propuesta." } };
   const turn = started.data as Turn | null;
-  if (started.error || !turn || turn.actor !== user.id || !isCustomerId(turn.session)) return { reply: baseError };
+  if (started.error || !turn || turn.actor !== actor || !isCustomerId(turn.session)) return { reply: baseError };
   const saved = await admin.rpc("ai_complete_turn", {
-    p_business: business, p_actor: user.id, p_session: turn.session, p_scope: scope, p_turn: turn.turn,
-    p_slots: { customer: debt.data.client_id, debt: debtId }, p_kind: draft.prepared.kind, p_payload: draft.prepared.payload,
+    p_business: business, p_actor: actor, p_session: turn.session, p_scope: scope, p_turn: turn.turn,
+    p_slots: slots, p_kind: prepared.kind, p_payload: prepared.payload,
   });
-  const offer = saved.error ? undefined : proposalFrom(draft.prepared, saved.data);
+  const offer = saved.error ? undefined : proposalFrom(prepared, saved.data);
   return offer ? { reply: { offer, message: "Revisa el detalle antes de autorizar." }, scope } : { reply: baseError };
 }
 
@@ -162,16 +193,20 @@ export async function confirmOffer(business: string, scope: string, offer: strin
   if (!active) return outOfScope;
   const result = await supabase.rpc("ai_confirm_reviewed", { p_business: business, p_scope: scope, p_offer: offer, p_digest: digest });
   if (result.error?.code === "PT410") return { error: true, message: "La propuesta venció o se canceló. Vuelve a pedirla para revisar los datos actuales." };
+  if (result.error?.message === "Another payment agreement is open") {
+    return { error: true, message: "El abono cubrió un acuerdo anterior y ya hay otro abierto. Revisa el acuerdo abierto antes de revertir." };
+  }
   if (result.error?.code === "PT409") return { error: true, message: "La propuesta, el saldo o la conversación cambiaron. Vuelve a pedirla." };
   if (result.error?.code === "42501") return { error: true, message: "Esta propuesta ya no está disponible para tu sesión." };
   const outcome = result.data as Confirmed | null;
   if (result.error || !outcome || !isCustomerId(outcome.id)) return baseError;
-  for (const path of ["/app", "/app/clientes", "/app/adeudos", "/app/cobros"]) revalidatePath(path);
+  for (const path of ["/app", "/app/clientes", "/app/adeudos", "/app/acuerdos", "/app/cobros"]) revalidatePath(path);
   const again = outcome.replayed ? " Ya estaba autorizada; no se ejecutó de nuevo." : "";
   switch (outcome.kind) {
     case "customer": return { message: "Cliente registrado." + again, link: { href: customerUrl(business, { vista: "detalle", cliente: outcome.id }), label: "Abrir ficha" } };
     case "debt": return { message: "Adeudo registrado." + again, link: { href: debtUrl(business, { folio: outcome.id }), label: "Ver adeudo" } };
     case "payment": return { message: "Abono manual registrado." + again, link: { href: debtUrl(business, { folio: outcome.debt ?? "" }), label: "Ver saldo actualizado" } };
+    case "reversal": return { message: "Abono revertido. Se actualizó el saldo." + again, link: { href: debtUrl(business, { folio: outcome.debt ?? "" }), label: "Ver saldo actualizado" } };
     case "agreement": return { message: (outcome.action === "cancel" ? "Acuerdo cancelado. El historial se conserva."
       : outcome.action === "reschedule" ? "Acuerdo reprogramado." : "Acuerdo registrado.") + again,
       link: { href: agreementUrl(business, { acuerdo: outcome.id }), label: "Ver acuerdo" } };

@@ -21,7 +21,7 @@ import { listDebts, readDebt } from "@/lib/domain/debts/store";
 
 export const metadata = { title: "Acuerdos de pago" };
 const filters = { today: "Compromisos de hoy", upcoming: "Próximos pagos", overdue: "Vencidos", active: "Activos", fulfilled: "Cumplidos",
-  pending: "Pendientes", partial: "Parcialmente cumplidos", cancelled: "Cancelados", rescheduled: "Reprogramados" } as const;
+  reminders: "Con recordatorio", pending: "Pendientes", partial: "Parcialmente cumplidos", cancelled: "Cancelados", rescheduled: "Reprogramados" } as const;
 const summary: (keyof Omit<AgreementMetrics, "outstanding">)[] = ["today", "upcoming", "overdue", "active", "fulfilled"];
 const single = (value: string | string[] | undefined) => typeof value === "string" ? value : undefined;
 const stamp = (value: string, timeZone: string) => new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(value));
@@ -64,13 +64,14 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
   if ([customer, debt, id].some(value => value !== undefined && !isCustomerId(value))) notFound();
   const scope = { q, estado: mode, cliente: customer, adeudo: debt };
   const creating = params.vista === "nuevo";
-  const [zone, totals, list, detail, options, selectedDebt] = await Promise.all([
+  const [zone, totals, list, detail, options, selectedDebt, reminders] = await Promise.all([
     readAgreementZone(supabase, business),
     !id && !creating ? agreementMetrics(supabase, business) : null,
     !id && !creating ? listAgreements(supabase, business, { mode, q, customer, debt, page }) : null,
     id ? readAgreement(supabase, business, id) : null,
     creating && !debt ? listDebts(supabase, business, { customer, openOnly: true, size: 100 }) : null,
     creating && debt ? readDebt(supabase, business, debt) : null,
+    !id && !creating && mode !== "reminders" ? listAgreements(supabase, business, { mode: "reminders", size: 5 }) : null,
   ]);
   const record = detail?.data ?? undefined;
   if (id && !record && !detail?.error) notFound();
@@ -152,6 +153,22 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
             due={next.due_on} number={whatsappNumber(contact?.data?.contact ?? null)} />
         </SectionCard>}
       </> : <>
+        {reminders?.error && <p role="alert" className="ui-alert ui-alert-error">No se pudieron cargar los recordatorios.</p>}
+        {Boolean(reminders?.data?.length) && <SectionCard className="space-y-2 p-4 sm:p-6">
+          <h2 className="text-lg font-semibold">Recordatorios de cobranza</h2>
+          <ul className="divide-y divide-line">
+            {reminders?.data?.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <p className="text-sm [overflow-wrap:anywhere]"><strong>{item.client_name}</strong> · {item.concept}
+                {item.next_due && " · " + dateLabel(item.next_due)}</p>
+              <Link className="ui-button ui-button-secondary" href={agreementUrl(business, { acuerdo: item.id }) + "#recordatorio"}>
+                Revisar borrador<span className="sr-only"> de {item.client_name}</span>
+              </Link>
+            </li>)}
+          </ul>
+          {(reminders?.count ?? 0) > 5 && <Link className="ui-button ui-button-ghost" href={agreementUrl(business, { estado: "reminders" })}>
+            Ver todos los recordatorios
+          </Link>}
+        </SectionCard>}
         {totals?.data && <SectionCard className="space-y-4 bg-mist p-4 sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-2"><h2 className="text-lg font-semibold">Agenda de cobranza</h2>
             <p className="text-sm text-muted">Comprometido pendiente <strong className="ml-1 text-lg text-action tabular-nums">{mxn(totals.data.outstanding)}</strong></p></div>
@@ -183,7 +200,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
                 <Progress agreement={item} />
                 <p className="mt-1 text-sm tabular-nums">Saldo {mxn(item.balance)}{item.lifecycle === "open" && item.next_due ? " · Próxima cuota " + dateLabel(item.next_due) : ""}</p>
               </div>
-              <Link href={agreementUrl(business, { acuerdo: item.id })} className="ui-button ui-button-secondary justify-self-start">Ver acuerdo<span className="sr-only"> de {item.client_name}</span></Link>
+              <Link href={agreementUrl(business, { acuerdo: item.id }) + (mode === "reminders" ? "#recordatorio" : "")} className="ui-button ui-button-secondary justify-self-start">{mode === "reminders" ? "Revisar borrador" : "Ver acuerdo"}<span className="sr-only"> de {item.client_name}</span></Link>
             </li>)}</ul>
             : <EmptyState title={q || mode || customer || debt ? "No hay acuerdos con estos filtros" : "Aún no hay compromisos de pago"}
                 description={q || mode || customer || debt ? "Cambia la búsqueda o elige otro estado." : "Puedes programar una fecha de pago o dividir un adeudo en abonos."} />}

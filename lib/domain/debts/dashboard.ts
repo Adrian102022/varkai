@@ -10,6 +10,7 @@ export type DashboardActivity = {
   amount: string;
   date: string;
   method?: Payment["payment_method"];
+  reversal?: boolean;
 };
 
 export async function countCustomersWithBalance(supabase: Client, businessId: string) {
@@ -32,7 +33,7 @@ export async function countCustomersWithBalance(supabase: Client, businessId: st
 export async function countRecentPayments(supabase: Client, businessId: string) {
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const { count } = await supabase.from("debt_payments").select("id", { count: "exact", head: true })
-    .eq("business_id", businessId).gte("paid_at", since);
+    .eq("business_id", businessId).is("reversal_of", null).gte("paid_at", since);
   return count;
 }
 
@@ -42,10 +43,10 @@ export async function readRecentActivity(supabase: Client, businessId: string) {
     supabase.from("debts").select("id,concept,original_amount::text,created_at,customers!inner(name)")
       .eq("business_id", businessId).order("created_at", { ascending: false }).order("id").limit(size)
       .overrideTypes<{ id: string; concept: string; original_amount: string; created_at: string; customers: { name: string } }[], { merge: false }>(),
-    supabase.from("debt_payments").select("id,debt_id,amount::text,paid_at,payment_method,debts!inner(concept,customers!inner(name))")
+    supabase.from("debt_payments").select("id,debt_id,amount::text,paid_at,payment_method,reversal_of,debts!inner(concept,customers!inner(name))")
       .eq("business_id", businessId).order("paid_at", { ascending: false }).order("id").limit(size)
       .overrideTypes<{
-        id: string; debt_id: string; amount: string; paid_at: string; payment_method: Payment["payment_method"];
+        id: string; debt_id: string; amount: string; paid_at: string; payment_method: Payment["payment_method"]; reversal_of: string | null;
         debts: { concept: string; customers: { name: string } };
       }[], { merge: false }>(),
   ]);
@@ -58,7 +59,7 @@ export async function readRecentActivity(supabase: Client, businessId: string) {
     })),
     ...payments.data.map((payment) => ({
       id: "payment-" + payment.id, debtId: payment.debt_id, concept: payment.debts.concept,
-      customer: payment.debts.customers.name, amount: payment.amount, date: payment.paid_at, method: payment.payment_method,
+      customer: payment.debts.customers.name, amount: payment.amount, date: payment.paid_at, method: payment.payment_method, reversal: Boolean(payment.reversal_of),
     })),
   ];
   return entries.sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, size);
