@@ -14,20 +14,8 @@ export type DashboardActivity = {
 };
 
 export async function countCustomersWithBalance(supabase: Client, businessId: string) {
-  const pageSize = 250;
-  let count = 0;
-  let lastCustomer: string | undefined;
-  for (;;) {
-    const query = supabase.from("debt_balances").select("client_id")
-      .eq("business_id", businessId).gt("pending_amount", 0).order("client_id").limit(pageSize);
-    if (lastCustomer) query.gt("client_id", lastCustomer);
-    const { data, error } = await query.overrideTypes<{ client_id: string }[], { merge: false }>();
-    if (error) return null;
-    count += new Set(data.map(({ client_id }) => client_id)).size;
-    if (data.length < pageSize) return count;
-    // The final customer is already counted, including when its debts span a page boundary.
-    lastCustomer = data[pageSize - 1].client_id;
-  }
+  const { data, error } = await supabase.rpc("count_customers_with_balance", { p_business: businessId });
+  return error || typeof data !== "number" ? null : data;
 }
 
 export async function countRecentPayments(supabase: Client, businessId: string) {

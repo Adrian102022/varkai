@@ -79,3 +79,7 @@ Se reutilizaron PageHeader, SectionCard y los controles del sistema visual, con 
 ## 2026-12-03 · Codex · PR #7 integrado en el proyecto principal
 
 Impeccable y UI/UX Pro Max guiaron la revisión de reflujo y contraste. Design Taste Frontend mantuvo la jerarquía de las pantallas operativas. React Best Practices orientó la carga paralela y Humanizer revisó etiquetas y mensajes. El detector estático no reportó hallazgos. Se verificaron las tres pantallas a cuatro anchos con datos ficticios.
+
+## 2026-12-03 · Codex · PR #8 integrado en el proyecto principal
+
+React Best Practices orientó la revisión de la carga conjunta y el conteo en una sola consulta. Impeccable y Design Taste Frontend guiaron la revisión de la jerarquía y el comportamiento adaptable sobre las superficies existentes. Humanizer se usó en la documentación. El detector estático no reportó hallazgos. En Chromium se comprobó el reflujo a cinco anchos y el cambio de negocio con datos ficticios.

@@ -1109,3 +1109,15 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La migración `20261204023509_preferencias_usuario_pr7.sql` quedó aplicada únicamente en Supabase Local. RLS limita las preferencias a su titular. Los avisos internos muestran adeudos vencidos y cuotas de hoy.
 - Pasaron 92 pruebas de Node y las suites SQL de preferencias, multiempresa y operación del negocio. HTTP comprobó exportación autorizada, denegación entre negocios y redirección sin sesión. Chromium verificó reflujo a 320, 390, 768 y 1440 px, un aviso vencido y la persistencia de la preferencia manual.
 - Se generó y revisó el PDF de prueba con el motor de impresión de Chromium a partir del reporte autenticado. La vista previa del navegador integrado no respondió. Pasaron contraste, TypeScript, ESLint y Webpack. No se enviaron cobros.
+
+## 2026-12-02 · Codex · Rendimiento y pruebas locales
+
+- Se corrigió el salto de contenido de Resumen y se pasó el conteo de clientes con saldo a PostgreSQL bajo RLS. Se añadió una prueba de carga local y se habilitó un puerto configurable para los recorridos con JWT.
+- Pasaron 101 pruebas de Node con integraciones, SQL, contraste, ESLint y Turbopack. La prueba de carga registró 120 respuestas HTTP 200. El CLS de Resumen pasó de 0.148 a 0 en Chromium móvil emulado. Falta medir en dispositivos físicos y recoger métricas de campo. [Resultados](RENDIMIENTO_LOCAL.md)
+
+## 2026-12-03 · Codex · PR #8 integrado en el proyecto principal
+
+- Se integró el PR #8 de Se7en19 desde `ff67439c` en `codex/pr-8-local`, directamente en `D:\Hackathon`. Se conservaron los ocho PR anteriores y los accesos del Resumen a Configuración, Reportes, avisos, preferencias, Acuerdos e Intelligence.
+- El conteo ahora usa una sola RPC con permisos del usuario. RLS conserva el aislamiento. Una prueba con 260 adeudos de la misma ficha, una segunda ficha con saldo y otra liquidada devolvió dos clientes en el negocio autorizado y cero al consultar desde otro usuario.
+- La tarjeta de Intelligence carga junto a los indicadores. Chromium comprobó reflujo a 320, 390, 768, 1024 y 1440 px, cambio de negocio, estado de abono sin saldo y continuidad de Reportes e Intelligence.
+- Se aplicó `20261204024559_conteo_clientes_con_saldo_pr8.sql` solo en Supabase Local. Pasaron 99 pruebas de Node, cinco suites SQL, contraste, TypeScript, ESLint y Webpack. Las 120 solicitudes respondieron HTTP 200. El p95 local fue de 126 ms para la portada y 422 ms para el Resumen autenticado. Esta corrida no volvió a medir CLS ni INP. [Método y muestra](RENDIMIENTO_LOCAL.md)

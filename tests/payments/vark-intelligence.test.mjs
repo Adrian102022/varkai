@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { createClient } from "@supabase/supabase-js";
+import { supabaseTestOrigin } from "../supabase/test-origin.mjs";
 import { interpretInstruction, interpretWithModel, mexicoDay, previousWeek, spokenAmount } from "../../lib/ai/language.ts";
 
 const day = "2026-11-29";
@@ -69,10 +70,7 @@ test("el límite y el contrato del adaptador bloquean resultados no permitidos y
   assert.equal(called, false);
 });
 
-const endpoint = new URL(process.env.VARK_TEST_SUPABASE_URL ?? "http://127.0.0.1:54321");
-assert.equal(endpoint.protocol, "http:");
-assert.equal(endpoint.hostname, "127.0.0.1", "Las pruebas con JWT usan exclusivamente Supabase Local");
-const base = endpoint.origin;
+const base = supabaseTestOrigin;
 const service = process.env.VARK_TEST_SUPABASE_SERVICE_ROLE_KEY;
 const key = process.env.VARK_TEST_SUPABASE_PUBLISHABLE_KEY;
 const safeOptions = {

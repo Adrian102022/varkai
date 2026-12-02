@@ -542,3 +542,12 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Integró VARK Reports con exportación CSV y PDF mediante impresión, avisos de cobranza y la preferencia personal de reproducción.
 - Pasaron 92 pruebas de Node, tres suites SQL, TypeScript, ESLint y Webpack. La migración quedó aplicada en Supabase Local.
+
+## 2026-12-02 · Codex · Rendimiento de Resumen
+
+- Eliminó el salto de contenido al cargar las métricas y optimizó el conteo de clientes con saldo. Se ejecutaron pruebas locales con JWT, SQL y carga concurrente.
+
+## 2026-12-03 · Codex · PR #8 integrado en el proyecto principal
+
+- Integró el conteo de clientes con saldo en PostgreSQL y alineó la carga de la tarjeta de Intelligence con los indicadores del Resumen.
+- Pasaron 99 pruebas de Node, cinco suites SQL, contraste, TypeScript, ESLint y Webpack. Las 120 solicitudes de carga local respondieron HTTP 200.
