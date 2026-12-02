@@ -514,3 +514,13 @@ npm run build         # ✅ Producción compilada correctamente
 - Integró configuración del negocio, gestión de equipo, recordatorios en Acuerdos y reversión de abonos manuales con VARK Confirm.
 - Separó la vigencia del QR de la corroboración bancaria. Supabase Cron conserva la ventana CoDi de 24 horas y espera si el respaldo ya tiene una reserva activa.
 - Pasaron 8 suites SQL, 44 pruebas de Node, contraste, TypeScript, ESLint y la compilación con Webpack. El recorrido con datos ficticios verificó la invitación, el borrador editable y la reversión. La referencia 1000148 conservó un único abono verificado.
+
+## 2026-12-02 · Codex · Evaluación de Intelligence
+
+- Afinó la interpretación de cobros compuestos y adeudos nombrados. Intelligence pide confirmar una ficha si el nombre dictado solo tiene coincidencias aproximadas.
+- Añadió una evaluación del motor actual. Obtiene 149 resultados exactos de 150 con intérprete ideal. El preflight de GLM detuvo la ronda en vivo por ruta no disponible.
+
+## 2026-12-03 · Codex · PR #5 integrado en el proyecto principal
+
+- Incorporó la evaluación sintética vigente y las mejoras de interpretación de adeudos y cobros compuestos CoDi. Si el apellido dictado no coincide, Intelligence ofrece fichas del mismo negocio para que la persona elija.
+- Conservó las herramientas del PR #3 y VARK Confirm. Pasaron 89 pruebas de Node, cuatro suites SQL, TypeScript, ESLint y el build con Webpack. La evaluación obtuvo 149 de 150 planes exactos y cero críticos.

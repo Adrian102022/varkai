@@ -21,6 +21,7 @@ test("el corpus y el código medido en 020.4.2 siguen congelados", () => {
   assert.equal(rows.length, 150);
   for (const [file, hash] of Object.entries(lock.hashes)) {
     const frozen = { "../../lib/ai/action-engine.mjs": "results/action-engine2-frozen/action-engine.mjs.txt",
+      "../../lib/ai/openrouter.server.mjs": "results/action-engine2-frozen/openrouter.server.mjs.txt",
       "../../lib/ai/language.ts": "results/action-engine2-frozen/language.ts.txt" }[file];
     assert.equal(digest(frozen ?? file), hash, file);
   }

@@ -195,3 +195,11 @@ El evaluador comprueba el manifiesto antes de la primera solicitud y se detiene 
 **Mantener GLM y VARK Action Engine en shadow. No habilitar para usuarios reales.** La corrección del adeudo nombrado se sostiene en datos inéditos y no hay regresiones financieras, pero la cobertura no alcanza el objetivo ni en el mejor caso posible, la intención sigue siendo un campo que el intérprete puede mover y hay siete defectos de extracción documentados. El panel conserva su intérprete determinista, sus validaciones y la confirmación humana.
 
 Para una habilitación controlada posterior harían falta, en este orden: corregir los siete defectos, medir la ronda con GLM sobre este corpus congelado, y solo entonces repetir la validación en un corpus nuevo con cobertura por encima del 95 % y sin críticos en el escenario hostil.
+
+## 2026-12-02 · Reevaluación del motor vigente
+
+Se corrigieron la aplicación de un importe al adeudo dentro de un cobro compuesto CoDi y la lectura de conceptos seguidos de un paréntesis o una cláusula de pendiente. Intelligence ofrece fichas con el mismo nombre de pila cuando el apellido dictado no trae coincidencias. La persona debe elegir una ficha del negocio antes de continuar.
+
+`node scripts/benchmark/glm-current.mjs` midió el intérprete ideal sobre los 150 casos sintéticos existentes. Obtuvo 149 planes exactos, cero errores críticos y 79 propuestas que requieren autorización humana. La repetición sobre el corpus conocido mide regresiones. La prueba del manifiesto histórico verifica también la copia archivada del adaptador OpenRouter recuperada del commit base.
+
+La variante `--live` usa el contrato de ruta y tope de USD 0.10 de OpenRouter y reporta coste y latencia si recibe inferencias verificadas. El preflight reportó `route_unavailable`, procesó cero solicitudes de inferencia y no midió coste ni latencia. GLM y el Action Engine continúan en shadow. Una habilitación requeriría una ruta autorizada disponible, evaluación en un corpus nuevo y una revisión de privacidad.

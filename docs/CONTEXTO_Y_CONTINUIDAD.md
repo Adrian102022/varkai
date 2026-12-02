@@ -1069,3 +1069,17 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - Pasaron las suites SQL de operación del negocio, aislamiento multiempresa, integridad de adeudos, checkout atómico, Acuerdos, VARK Confirm, VARK Verify y Pey. La suite de operación cubre pagos corroborados tarde, entregas duplicadas, pendientes por corroborar, reservas activas y pagos bancarios fuera de vigencia. También pasaron 44 pruebas de Node, contraste, TypeScript, ESLint y Webpack. Dos pruebas de Node que requieren servicios o fixtures específicos quedaron omitidas.
 - Computer Use verificó el guardado de preferencias y la invitación, el borrador de Acuerdos y el saldo y el historial tras una reversión ficticia. Se usaron Auth y PostgreSQL de un stack local de pruebas.
 - Pendiente para trasladar este commit a otro entorno: incluir primero la migración local de Verify `20261203195442_pey_verify_delivery_and_watch.sql` y sus prerrequisitos. Confirmar allí la disponibilidad de pg_cron y la supervisión del proceso `--watch`. Las pruebas de integración no emitieron QR ni enviaron solicitudes a Pey.
+
+## 2026-12-02 · Codex · Evaluación de Intelligence
+
+- Se corrigieron tres casos de cobro compuesto y adeudos nombrados, con sugerencias de fichas de clientes que requieren una selección. Pasaron el build, ESLint, ocho regresiones y nueve comprobaciones del corpus.
+- La repetición local obtuvo 149/150 planes exactos y cero críticos con intérprete ideal. La ruta de GLM no estuvo disponible. Sigue pendiente el benchmark en vivo y se conserva el manifiesto histórico para recuperar los archivos exactos. [Resultados y alcance](VARK_ACTION_ENGINE.md#2026-12-02--reevaluación-del-motor-vigente)
+
+## 2026-12-03 · Codex · PR #5 integrado en el proyecto principal
+
+- Se integró el PR de Se7en19, origen `a5f5091f`, en `codex/pr-5-local` directamente en `D:\Hackathon`, sobre el PR #3. Se combinaron los historiales y se mantuvieron los reportes de abonos netos y reversiones en `lib/ai/tools.ts`.
+- El Action Engine interpreta la partida a un adeudo en cobros compuestos CoDi y delimita su concepto. La nueva frase mantiene el bloqueo de otras órdenes en el mismo turno. El intérprete del panel reconoce «anota un adeudo». Para un apellido sin coincidencia, el panel pide elegir una ficha del negocio y el servidor vuelve a verificarla.
+- `node scripts/benchmark/glm-current.mjs` evaluó los 150 casos sintéticos con un intérprete ideal. Obtuvo 149 planes exactos, cero críticos y 79 propuestas sujetas a confirmación. El caso `v2-132` devuelve una aclaración por ficha sin resolver. GLM y el Action Engine continúan en evaluación interna. La medición con GLM en vivo queda pendiente.
+- Se recuperó el adaptador histórico de OpenRouter desde `90e4d38a` y se verificó contra su huella original. La prueba de integridad usa ese archivo de referencia. El adaptador local y el manifiesto quedaron intactos.
+- Pasaron 89 pruebas de Node, cuatro suites SQL de contexto, VARK Confirm, operación y aislamiento multiempresa, TypeScript, ESLint y Webpack. Con dos negocios ficticios y JWT de Supabase Local se comprobó que una sugerencia no revela fichas ajenas, la selección conserva importe y vencimiento y la instrucción «Confirmo» no escribe un adeudo.
+- Se usaron Supabase, Humanizer y UI/UX Pro Max. Los cambios se limitaron al intérprete, las herramientas, las pruebas de evaluación y su documentación. No se emitieron QR ni se contactó a Pey.

@@ -63,6 +63,16 @@ async function resolveCustomer(context: Context, input: DraftIntent) {
     const exact = matches.filter(row => plain(row.name) === plain(name));
     const candidates = exact.length ? exact : matches;
     if (!candidates.length) {
+      const [givenName, surname] = plain(name).split(/\s+/);
+      if (givenName.length >= 5 && surname) {
+        const similar = await listCustomers(supabase, business, givenName, 1, true);
+        const suggestions = checked(similar).filter(row => plain(row.name).split(/\s+/)[0] === givenName);
+        if (suggestions.length) {
+          return { answer: choices(context, input, "customer",
+            suggestions.slice(0, maxOptions).map(row => ({ id: row.id, row: customerRow(row, business) })),
+            "Encontré fichas con ese nombre de pila. Elige la correcta o escribe el nombre completo.") };
+        }
+      }
       return { answer: clarify(context, { ...input, customer: undefined }, "No encontré a ese cliente en este negocio. ¿Con qué nombre está registrado?") };
     }
     const write = ["debt", "payment", "checkout", "agreementPromise", "agreementPlan", "agreementChange"].includes(input.operation);

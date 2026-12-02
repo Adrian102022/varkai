@@ -26,6 +26,8 @@ test("comprende expresiones mexicanas y separa importes, cliente, concepto y ven
 });
 
 test("separa el vencimiento introducido por «que vence» del concepto y del nombre", () => {
+  assert.deepEqual(intent("Anota un adeudo de quinientos pesos a María Serano por reparación que vence mañana"),
+    { operation: "debt", amount: "500.00", customer: "María Serano", concept: "reparación", due: "2026-11-30" });
   for (const phrase of [
     "Apúntale 200 pesos a Juan por llantas que vence mañana",
     "Apúntale 200 pesos a Juan por llantas, que vence mañana",
@@ -67,7 +69,10 @@ test("el límite y el contrato del adaptador bloquean resultados no permitidos y
   assert.equal(called, false);
 });
 
-const base = "http://127.0.0.1:54321";
+const endpoint = new URL(process.env.VARK_TEST_SUPABASE_URL ?? "http://127.0.0.1:54321");
+assert.equal(endpoint.protocol, "http:");
+assert.equal(endpoint.hostname, "127.0.0.1", "Las pruebas con JWT usan exclusivamente Supabase Local");
+const base = endpoint.origin;
 const service = process.env.VARK_TEST_SUPABASE_SERVICE_ROLE_KEY;
 const key = process.env.VARK_TEST_SUPABASE_PUBLISHABLE_KEY;
 const safeOptions = {
