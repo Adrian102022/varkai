@@ -1030,3 +1030,8 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
 - Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
 - La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.
+
+## 2026-12-02 · Codex · Compilación y pruebas en CI
+
+- `.github/workflows/checks.yml` reproduce en Linux y Windows con Node.js 24 la instalación con `npm ci`, ESLint, contraste, las pruebas sin servicios de Intelligence y Voice y la compilación de producción de Turbopack. El flujo se ejecuta en PRs y al actualizar `main`. La suite de JWT requiere Supabase Local. El benchmark congelado queda pendiente por la discrepancia previa en el hash de `scoring.mjs`.
+- En Linux pasaron `actionlint`, la instalación, ESLint, contraste, 23 pruebas y la compilación con TypeScript. La primera ejecución de Windows se verificará en GitHub Actions. El cambio sirve para detectar si reaparece el fallo de PostCSS al compilar en Windows.
