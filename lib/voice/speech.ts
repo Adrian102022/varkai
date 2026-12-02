@@ -3,7 +3,7 @@
 import type { Reply } from "../ai/contracts";
 
 const maxSpeech = 240;
-const phrases = { customer: "el alta del cliente", debt: "un adeudo", payment: "un abono", checkout: "un cobro", agreement: "la propuesta de acuerdo" } as const;
+const phrases = { customer: "el alta del cliente", debt: "un adeudo", payment: "un abono", checkout: "un cobro", agreement: "la propuesta de acuerdo", reversal: "la reversión de un abono" } as const;
 
 /** «550.00» → «550 pesos»; «19.05» → «19 pesos con 5 centavos». */
 export function spokenMoney(amount: string) {

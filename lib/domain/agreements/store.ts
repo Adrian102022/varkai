@@ -21,13 +21,14 @@ export function listAgreements(supabase: Client, business: string, options: {
   mode?: string; customer?: string; debt?: string; q?: string; page?: number; size?: number;
 } = {}) {
   const { mode, customer, debt, q, page = 1, size = agreementPageSize } = options;
-  const query = supabase.from("agreement_overview").select(fields, { count: "exact" }).eq("business_id", business)
+  const reminders = mode === "reminders";
+  const query = supabase.from(reminders ? "agreement_reminders" : "agreement_overview").select(fields, { count: "exact" }).eq("business_id", business)
     .order("next_due", { nullsFirst: false }).order("created_at", { ascending: false }).order("id").range((page - 1) * size, page * size - 1);
   if (customer) query.eq("client_id", customer);
   if (debt) query.eq("debt_id", debt);
   if (mode === "today" || mode === "upcoming") query.eq("lifecycle", "open").eq(mode === "today" ? "due_today" : "upcoming", true);
   else if (mode === "active") query.eq("lifecycle", "open");
-  else if (mode) query.eq("status", mode);
+  else if (mode && !reminders) query.eq("status", mode);
   if (q) {
     const literal = q.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&").replace(/(["\\])/g, "\\$1");
     query.or(`client_name.imatch."${literal}",concept.imatch."${literal}"`);

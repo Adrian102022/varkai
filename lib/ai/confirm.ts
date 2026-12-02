@@ -2,7 +2,7 @@
 import type { OfferKind, Proposal } from "./contracts";
 
 export const operationLabels: Record<OfferKind, string> = {
-  customer: "Alta de cliente", debt: "Adeudo nuevo", payment: "Abono recibido", checkout: "Cobro", agreement: "Acuerdo de pago",
+  customer: "Alta de cliente", debt: "Adeudo nuevo", payment: "Abono recibido", checkout: "Cobro", agreement: "Acuerdo de pago", reversal: "Reversión de abono",
 };
 
 export function operationLabel(offer: Pick<Proposal, "kind" | "title" | "method">) {
@@ -31,6 +31,7 @@ export function confirmWarnings(offer: Proposal, now: number) {
       : "Autorizar prepara el borrador. El cobro se registra después, en el punto de cobro.");
   }
   if (offer.kind === "payment") warnings.push("Registra dinero que ya recibiste. No genera un cobro ni una solicitud.");
+  if (offer.kind === "reversal") warnings.push("El importe regresa al saldo pendiente y queda un movimiento de corrección en el historial.");
   if (offer.kind === "debt") warnings.push("Aumenta el saldo pendiente del cliente.");
   if (offer.kind === "agreement") warnings.push("El acuerdo organiza el seguimiento. El saldo solo cambia cuando se registra un abono recibido.");
   if (offer.current !== undefined && offer.estimate !== undefined && offer.estimate.startsWith("-")) {

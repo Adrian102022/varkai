@@ -334,12 +334,12 @@ const businessReport: Tool = async (context, input) => {
       : activity?.length ? "Últimos registros de adeudos y abonos." : "Todavía no hay actividad de adeudos o abonos.",
     metrics: [
       ...(amounts ? [{ label: "Ingreso del día", value: mxn(amounts.total) },
-        { label: "Ventas y servicios", value: mxn(amounts.sales) }, { label: "Abonos recibidos", value: mxn(amounts.payments) }] : []),
+        { label: "Ventas y servicios", value: mxn(amounts.sales) }, { label: "Abonos netos", value: mxn(amounts.payments) }] : []),
       ...(pending ? [{ label: "Saldo por cobrar", value: mxn(pending.total_pending) },
         { label: "Adeudos vencidos", value: String(pending.overdue_count) }] : []),
     ],
     rows: activity?.map(entry => ({ label: entry.customer + " · " + entry.concept,
-      detail: (entry.method ? "Abono" : "Adeudo") + " · " + mxn(entry.amount) + " · " + stamp(entry.date),
+      detail: (entry.reversal ? "Reversión de abono" : entry.method ? "Abono" : "Adeudo") + " · " + mxn(entry.amount) + " · " + stamp(entry.date),
       href: debtUrl(business, { folio: entry.debtId }) })),
   });
 };

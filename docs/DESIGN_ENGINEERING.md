@@ -53,3 +53,11 @@ Impeccable cargó el contexto y revisó `app` y `components`. Design Taste orien
 ## Corrección del inicio y de VARK Confirm
 
 La revisión de accesibilidad y reflujo se concentró en dos superficies. Impeccable y Design Taste guiaron la presentación del Resumen en la portada. Emil y UI/UX Pro Max se aplicaron al arrastre, su alternativa y el retorno al inicio. Humanizer, Web Design Guidelines y React Best Practices se aplicaron a textos, foco y estado transitorio. Computer Use comprobó el destino y el foco de **Ver cómo funciona**. [Auditoría y pruebas](HOME_Y_CONFIRM.md)
+
+## 2026-12-02 · Configuración, equipo y reversión de abonos
+
+Se aplicaron Impeccable, Design Taste Frontend, UX Designer y Humanizer a la interfaz. Se reutilizaron WorkspaceShell, los controles del sistema visual y VARK Confirm. En Chromium se verificaron el reflujo de configuración a 390 px, la aceptación de una invitación a 1280 px y la autorización de una reversión con teclado. Se usaron cuentas y movimientos ficticios.
+
+## 2026-12-03 · Integración local de operación del negocio
+
+UI/UX Pro Max y Humanizer guiaron la revisión de etiquetas, jerarquía, foco y mensajes. React Best Practices orientó la revisión de componentes y acciones de servidor. Vercel Verification y Computer Use comprobaron en el navegador la configuración, la invitación, el borrador y la alternativa accesible de VARK Confirm con datos ficticios. Se verificó el ajuste de saldo y la conservación de ambos movimientos en el historial.

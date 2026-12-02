@@ -503,3 +503,14 @@ npm run build         # ✅ Producción compilada correctamente
 ## 2026-12-02 · Codex · Estabilidad de VARK Voice
 
 - Anticipó la carga del procesador PCM, agregó tiempos de conexión y corrigió el cierre de turnos vacíos. Se probó con un micrófono real y se verificó la interrupción de una respuesta.
+
+## 2026-12-02 · Codex · Operación del negocio
+
+- Añadió configuración del negocio, gestión de equipo con invitaciones y recordatorios automáticos en Acuerdos. Automatizó la expiración de cobros manteniendo el margen de conciliación.
+- Incorporó reversiones auditables de abonos manuales con VARK Confirm, recalculando saldos y cuotas. En la rama de origen pasaron ESLint, Turbopack, contraste, once suites SQL, una ejecución de pg_cron y el recorrido con dos cuentas en Chromium.
+
+## 2026-12-03 · Codex · PR #3 integrado en el proyecto principal
+
+- Integró configuración del negocio, gestión de equipo, recordatorios en Acuerdos y reversión de abonos manuales con VARK Confirm.
+- Separó la vigencia del QR de la corroboración bancaria. Supabase Cron conserva la ventana CoDi de 24 horas y espera si el respaldo ya tiene una reserva activa.
+- Pasaron 8 suites SQL, 44 pruebas de Node, contraste, TypeScript, ESLint y la compilación con Webpack. El recorrido con datos ficticios verificó la invitación, el borrador editable y la reversión. La referencia 1000148 conservó un único abono verificado.
