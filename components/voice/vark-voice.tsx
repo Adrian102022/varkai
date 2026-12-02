@@ -9,8 +9,8 @@ import { initialVoice, micOpen, phaseLabels, reduceVoice, type VoiceEvent, type 
 const bars = 24;
 const silenceMs = 6_000;
 type Live = { socket?: WebSocket; context?: AudioContext; stream?: MediaStream; node?: AudioWorkletNode;
-  frame?: number; timers: number[]; bytes: number; reservation?: string; lastPartial?: number; endedAt?: number };
-type Metrics = { seconds?: number; sttMs?: number };
+  frame?: number; startedAt: number; timers: number[]; bytes: number; reservation?: string; speechEndedAt?: number; finishedAt?: number };
+type Metrics = { seconds?: number; sttMs?: number; connectionMs?: number };
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -46,7 +46,7 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
 }) {
   const [session, setSession] = useReducer((state: VoiceSession, next: VoiceSession) => next, initialVoice);
   const state = useRef(session);
-  const live = useRef<Live>({ timers: [], bytes: 0 });
+  const live = useRef<Live>({ startedAt: 0, timers: [], bytes: 0 });
   const attempt = useRef(0);
   const levels = useRef<(HTMLSpanElement | null)[]>([]);
   const reduced = useReducedMotion();
@@ -58,23 +58,22 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
     attempt.current++;
     if (current.frame) cancelAnimationFrame(current.frame);
     current.timers.forEach(timer => window.clearTimeout(timer));
-    if (current.socket && current.socket.readyState === WebSocket.OPEN && sendClose) {
-      // `close` hace que Cartesia procese el audio pendiente antes de cerrar la sesión.
-      current.socket.send(JSON.stringify({ type: "close" }));
-    }
     const socket = current.socket;
-    window.setTimeout(() => socket?.close(), 1500);
+    if (sendClose && socket?.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: "close" }));
+      window.setTimeout(() => socket.close(), 1500);
+    } else socket?.close();
     current.node?.port.close();
     current.node?.disconnect();
     current.stream?.getTracks().forEach(track => track.stop());
     current.context?.close().catch(() => undefined);
     const seconds = current.bytes / 2 / 16_000;
-    const sttMs = current.endedAt && current.lastPartial ? current.endedAt - current.lastPartial : null;
+    const sttMs = current.finishedAt && current.speechEndedAt ? current.finishedAt - current.speechEndedAt : null;
     if (current.reservation) {
       finishListening(business, current.reservation, seconds, sttMs).catch(() => undefined);
       setMetrics(previous => ({ ...previous, seconds: Math.round(seconds * 10) / 10, sttMs: sttMs ?? undefined }));
     }
-    live.current = { timers: [], bytes: 0 };
+    live.current = { startedAt: 0, timers: [], bytes: 0 };
     levels.current.forEach(bar => { if (bar) bar.style.transform = "scaleY(0.08)"; });
   }, [business]);
 
@@ -110,7 +109,8 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
     onInterrupt();
     dispatch({ type: "start" });
     const ticketId = ++attempt.current;
-    const current: Live = { timers: [], bytes: 0 };
+    setMetrics({});
+    const current: Live = { startedAt: performance.now(), timers: [], bytes: 0 };
     live.current = current;
     try {
       current.context = new AudioContext();
@@ -119,6 +119,13 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
       dispatch({ type: "failure", message: "No se pudo preparar el audio en este navegador. Escribe tu instrucción." });
       return;
     }
+    const worklet = current.context.audioWorklet;
+    if (!worklet || !navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode !== "function") {
+      dispatch({ type: "failure", message: "El navegador no admite esta grabación. Escribe tu instrucción." });
+      return;
+    }
+    // Descarga el procesador mientras se concede permiso y se abre la sesión de voz.
+    const workletLoaded = worklet.addModule("/voice/pcm-capture.js").then(() => true, () => false);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -142,8 +149,9 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
     current.reservation = ticket.reservation;
     try {
       const context = current.context;
-      await context.audioWorklet.addModule("/voice/pcm-capture.js");
+      const ready = await workletLoaded;
       if (attempt.current !== ticketId) return;
+      if (!ready) throw new Error("voice worklet unavailable");
       const source = context.createMediaStreamSource(stream);
       const analyser = context.createAnalyser();
       analyser.fftSize = 512;
@@ -165,15 +173,28 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
         socket.send(frame);
         current.bytes += frame.byteLength;
       };
+      const connectTimeout = window.setTimeout(() => {
+        if (state.current.phase === "connecting") dispatch({ type: "failure", message: "La conexión de voz tardó demasiado. Intenta de nuevo o escribe tu instrucción." });
+      }, 8_000);
+      current.timers.push(connectTimeout);
       socket.onmessage = message => {
         if (live.current !== current) return;
         const event = parseTurnMessage(message.data);
-        if (event.kind === "connected") dispatch({ type: "connected" });
+        if (event.kind === "connected") {
+          if (state.current.phase !== "connecting") return;
+          window.clearTimeout(connectTimeout);
+          const connectionMs = Math.round(performance.now() - current.startedAt);
+          setMetrics({ connectionMs });
+          dispatch({ type: "connected" });
+          current.timers.push(window.setTimeout(() => {
+            if (state.current.phase === "listening" && !state.current.partial) dispatch({ type: "silence" });
+          }, silenceMs));
+        }
         else if (event.kind === "start") dispatch({ type: "speech-started" });
-        else if (event.kind === "partial") { current.lastPartial = performance.now(); dispatch({ type: "partial", text: event.transcript }); }
-        else if (event.kind === "eager") dispatch({ type: "eager" });
-        else if (event.kind === "resume") dispatch({ type: "resume" });
-        else if (event.kind === "final") { current.endedAt = performance.now(); dispatch({ type: "final", text: event.transcript }); }
+        else if (event.kind === "partial") dispatch({ type: "partial", text: event.transcript });
+        else if (event.kind === "eager") { current.speechEndedAt = performance.now(); dispatch({ type: "eager" }); }
+        else if (event.kind === "resume") { current.speechEndedAt = undefined; dispatch({ type: "resume" }); }
+        else if (event.kind === "final") { current.finishedAt = performance.now(); dispatch({ type: "final", text: event.transcript }); }
         else if (event.kind === "error") dispatch({ type: "failure", message: event.status === 402 || event.status === 429
           ? "El servicio de voz rechazó la sesión por límite o créditos." : "El servicio de voz devolvió un error. Escribe tu instrucción." });
       };
@@ -181,7 +202,6 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
         if (live.current === current && micOpen(state.current.phase)) dispatch({ type: "failure", message: "Se perdió la conexión con el servicio de voz." });
       };
       // Control de silencio y duración máxima: el micrófono nunca queda abierto.
-      current.timers.push(window.setTimeout(() => { if (state.current.phase === "listening" && !state.current.partial) dispatch({ type: "silence" }); }, silenceMs));
       current.timers.push(window.setTimeout(() => {
         if (micOpen(state.current.phase) && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "close" }));
         current.timers.push(window.setTimeout(() => { if (micOpen(state.current.phase)) dispatch({ type: "silence" }); }, 3000));
@@ -254,9 +274,10 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
         El micrófono se apaga al terminar el turno.
         {!speaks && " Las respuestas se muestran por escrito."}
       </p>
-      {metrics.seconds !== undefined && (
+      {(metrics.seconds !== undefined || metrics.connectionMs !== undefined) && (
         <p className="text-xs tabular-nums text-muted">
-          {metrics.seconds !== undefined && "Audio " + metrics.seconds + " s"}
+          {metrics.connectionMs !== undefined && "Micrófono listo en " + metrics.connectionMs + " ms"}
+          {metrics.seconds !== undefined && (metrics.connectionMs === undefined ? "" : " · ") + "Audio " + metrics.seconds + " s"}
           {metrics.sttMs !== undefined && " · transcripción " + Math.round(metrics.sttMs) + " ms"}
         </p>
       )}

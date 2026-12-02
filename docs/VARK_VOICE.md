@@ -91,3 +91,11 @@ En `/app/inteligencia`, **Probar demo de voz** aparece al usar el entorno de des
 6. Comparar los créditos registrados con el panel de uso de Cartesia.
 
 Fuentes: [Access token](https://docs.cartesia.ai/api-reference/auth/access-token), [STT turnos](https://docs.cartesia.ai/api-reference/stt/turns/websocket), [STT por lotes](https://docs.cartesia.ai/api-reference/stt/transcribe), [TTS](https://docs.cartesia.ai/api-reference/tts/bytes), [Voces](https://docs.cartesia.ai/api-reference/voices/list), [Modelos STT](https://docs.cartesia.ai/build-with-cartesia/stt-models/latest), [Modelos TTS](https://docs.cartesia.ai/build-with-cartesia/tts-models/latest), [Precios](https://docs.cartesia.ai/pricing).
+
+## 2026-12-02 · Captura y cierre de turnos
+
+El navegador carga el procesador PCM mientras espera el permiso y el ticket de voz. VARK mide el tiempo desde el clic hasta que Cartesia confirma la conexión y la espera entre el fin de habla y la transcripción final cuando el proveedor emite esos eventos. Un final vacío cierra las pistas sin enviar una instrucción. Cancelar corta el socket y el proceso de captura.
+
+En un equipo Linux se probaron Chromium y Firefox con el micrófono real. El procesador entregó una trama PCM de 3,200 bytes y las pistas quedaron cerradas. El primer bloque estuvo listo en 213 ms en Chromium y 244 ms en Firefox en una muestra por navegador. Esa prueba no envió audio a la red. En Chromium, una respuesta de voz de un negocio ficticio comenzó a los 1,961 ms desde el envío. Se detuvo con el control de VARK Voice y se conservó la opción de reproducirla de nuevo.
+
+Pasaron 21 pruebas de voz y regresión, ESLint y Turbopack con TypeScript. Quedan pendientes Safari y los equipos móviles físicos. WebKit de Playwright no pudo iniciarse por librerías del sistema ausentes.

@@ -1046,3 +1046,8 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - Se revisaron Auth, RLS, Intelligence, Voice y la recepción de evidencia. Se restringió el retorno de Auth al origen de la aplicación. El script de Auth Local admite el puerto de Mailpit del entorno de pruebas.
 - Pasaron dos pruebas de rutas de retorno, el flujo completo de Auth con JWT y Mailpit, las comprobaciones de aislamiento de la instancia de prueba, ESLint y Turbopack.
 - Se dejaron borradores de aviso, términos y retención, y se contrastaron los requisitos con las reglas oficiales del hackatón. Falta completar responsable, domicilio y canal de atención y verificar la entrega en el Portal. [Revisión](REVISION_SEGURIDAD_Y_HACKATON.md)
+
+## 2026-12-02 · Codex · Pruebas y estabilidad de VARK Voice
+
+- Se anticipó la carga del procesador de audio, se corrigió la finalización sin texto y se añadió un límite a la conexión. El script PCM se sirve como recurso público sin redirección de Auth.
+- Pasaron 21 pruebas, build y ESLint. Se verificó la captura y el cierre del micrófono real en Chromium y Firefox, y la interrupción de una respuesta sintética en Chromium. [Método y mediciones](VARK_VOICE.md#2026-12-02--captura-y-cierre-de-turnos)

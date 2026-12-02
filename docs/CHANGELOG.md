@@ -499,3 +499,7 @@ npm run build         # ✅ Producción compilada correctamente
 ## 2026-12-02 · Codex · Seguridad y privacidad
 
 - Validó el retorno interno de Auth, probó RLS con JWT en Supabase Local y registró el alcance de la revisión. Se añadieron borradores de aviso, términos y retención y una comprobación del reglamento.
+
+## 2026-12-02 · Codex · Estabilidad de VARK Voice
+
+- Anticipó la carga del procesador PCM, agregó tiempos de conexión y corrigió el cierre de turnos vacíos. Se probó con un micrófono real y se verificó la interrupción de una respuesta.
