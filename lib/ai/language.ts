@@ -151,7 +151,7 @@ export function interpretInstruction(instruction: string, today: string): Plan {
   const customer = /^(?:registra|agrega|da de alta|crea) (?:un )?cliente(?: llamado| que se llama)?(?: (.+))?$/iu.exec(text);
   if (customer) return intent("customers", { customer: customer[1] });
 
-  const debt = /^(?:ap[úu]ntale|an[óo]tale|registra (?:un )?adeudo(?: de)?) (.+?) (?:a|para) (.+?)(?: por (.+?))?(?: vence(?: el)? (.+))?$/iu.exec(text);
+  const debt = /^(?:ap[úu]ntale|an[óo]tale|registra (?:un )?adeudo(?: de)?) (.+?) (?:a|para) (.+?)(?: por (.+?))?(?:,? (?:que )?vence(?: el)? (.+))?$/iu.exec(text);
   if (debt) return intent("debt", { amount: spokenAmount(debt[1]), customer: nameOrContext(debt[2]), concept: debt[3], due: debt[4] && dateSlot(debt[4], today) });
 
   const payment = /^(?:(.+?) (?:me )?abon[óo]|registra (?:un )?abono) (.+?)(?: (?:en|por) (efectivo|transferencia|otro))?(?: al adeudo (.+))?$/iu.exec(text);
@@ -181,7 +181,7 @@ export function interpretInstruction(instruction: string, today: string): Plan {
   const revision = /^(?:mejor que sean|cambia el importe a|corrige el importe a) (.+)$/iu.exec(text)
     ?? /^quise decir (.+?) de (?:abono|adeudo|cobro), no .+$/iu.exec(text);
   if (revision) return { kind: "clarify", fields: { amount: spokenAmount(revision[1]) } };
-  const details = /^(?:por (.+?))?(?:\s*vence(?: el)? (.+))$/iu.exec(text);
+  const details = /^(?:por (.+?),? )?(?:que )?vence(?: el)? (.+)$/iu.exec(text);
   if (details) return { kind: "clarify", fields: { concept: details[1], due: dateSlot(details[2], today) } };
   const amountAndConcept = /^(.+?) por (.+)$/iu.exec(text);
   if (amountAndConcept && spokenAmount(amountAndConcept[1])) return { kind: "clarify", fields: { amount: spokenAmount(amountAndConcept[1]), concept: amountAndConcept[2] } };

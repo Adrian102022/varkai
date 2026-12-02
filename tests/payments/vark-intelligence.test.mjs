@@ -25,6 +25,24 @@ test("comprende expresiones mexicanas y separa importes, cliente, concepto y ven
   assert.equal(mexicoDay(new Date("2026-11-30T01:00:00Z")), day);
 });
 
+test("separa el vencimiento introducido por «que vence» del concepto y del nombre", () => {
+  for (const phrase of [
+    "Apúntale 200 pesos a Juan por llantas que vence mañana",
+    "Apúntale 200 pesos a Juan por llantas, que vence mañana",
+    "Apúntale 200 pesos a Juan por llantas, vence mañana",
+  ]) {
+    assert.deepEqual(intent(phrase), { operation: "debt", amount: "200.00", customer: "Juan", concept: "llantas", due: "2026-11-30" });
+  }
+  assert.deepEqual(intent("Registra un adeudo de 200 pesos para Juan, que vence mañana"),
+    { operation: "debt", amount: "200.00", customer: "Juan", concept: undefined, due: "2026-11-30" });
+  assert.deepEqual(interpretInstruction("Por llantas, que vence el viernes", day),
+    { kind: "clarify", fields: { concept: "llantas", due: "2026-12-04" } });
+  assert.deepEqual(interpretInstruction("Que vence mañana", day),
+    { kind: "clarify", fields: { concept: undefined, due: "2026-11-30" } });
+  assert.equal(intent("Apúntale 200 pesos a Juan por llantas que vence el 2026-11-31").due, undefined);
+  assert.equal(intent("Apúntale 200 pesos a Juan por un cupón que vence pronto").due, undefined);
+});
+
 test("rechaza cifras ambiguas, órdenes fuera del registro e intentos de confirmar por texto", () => {
   for (const amount of ["200 o 300", "1,200", "100.333", "0", "-50", "500 dólares"]) assert.equal(spokenAmount(amount), undefined);
   assert.equal(spokenAmount("treinta y cinco pesos"), "35.00");
