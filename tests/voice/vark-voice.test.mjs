@@ -76,7 +76,7 @@ test("solo turn.end produce una instrucción; los parciales y los turnos vacíos
   assert.deepEqual(event("connected"), { kind: "connected" });
   assert.deepEqual(event("turn.update", { transcript: "cóbrale  350" }), { kind: "partial", turn: "t1", transcript: "cóbrale 350" });
   assert.deepEqual(event("turn.end", { transcript: " Cóbrale 350 pesos a María " }), { kind: "final", turn: "t1", transcript: "Cóbrale 350 pesos a María" });
-  assert.deepEqual(event("turn.end", { transcript: "" }), { kind: "ignored" });
+  assert.deepEqual(event("turn.end", { transcript: "" }), { kind: "final", turn: "t1", transcript: "" });
   assert.equal(event("turn.eager_end").kind, "eager");
   assert.deepEqual(event("error", { status_code: 402, title: "Insufficient credits", message: "x" }), { kind: "error", status: 402, message: "Insufficient credits" });
   assert.deepEqual(parseTurnMessage("no es json"), { kind: "ignored" });
@@ -205,4 +205,15 @@ test("la API key de Cartesia nunca llega al navegador ni a los registros", () =>
     assert.ok(!/console\./.test(read("lib/voice/" + file)), "lib/voice/" + file + " registra datos");
   }
   assert.ok(!/NEXT_PUBLIC_CARTESIA/.test(read(".env.example")));
+});
+
+test("un final vacío cierra el micrófono y una respuesta tardía no reabre el turno", () => {
+  const listening = reduceVoice(initialVoice, { type: "start" }).state;
+  const ended = reduceVoice(listening, { type: "final", text: " " });
+  assert.equal(ended.closeMic, true);
+  assert.equal(ended.submit, undefined);
+  assert.equal(ended.state.phase, "idle");
+  const late = reduceVoice(ended.state, { type: "final", text: "hola tardío" });
+  assert.equal(late.submit, undefined);
+  assert.equal(late.state, ended.state);
 });

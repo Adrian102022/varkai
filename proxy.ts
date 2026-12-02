@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { supabaseConfig } from "@/lib/db/supabase/env";
 
-const publicRoutes = ["/", "/registro", "/iniciar-sesion", "/recuperar-contrasena", "/verificar", "/auth/confirm", "/auth/confirm/error"];
+const publicRoutes = ["/", "/registro", "/iniciar-sesion", "/recuperar-contrasena", "/verificar", "/auth/confirm", "/auth/confirm/error", "/voice/pcm-capture.js"];
 
 export async function proxy(request: NextRequest) {
   const url = request.nextUrl;

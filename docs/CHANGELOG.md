@@ -487,3 +487,7 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Preparó el primer commit de `main` para el repositorio `Adrian102022/varkai`. Confirmó que el remoto estaba vacío y que la cuenta autenticada tenía permiso de escritura.
 - Revisó los archivos del proyecto y el contenido del ZIP documental en busca de credenciales. Amplió las exclusiones para archivos de configuración privada y llaves. Conservó `.env.example` con valores ficticios o vacíos.
+
+## 2026-12-02 · Codex · Estabilidad de VARK Voice
+
+- Anticipó la carga del procesador PCM, agregó tiempos de conexión y corrigió el cierre de turnos vacíos. Se probó con un micrófono real y se verificó la interrupción de una respuesta.
