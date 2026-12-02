@@ -1,3 +1,4 @@
+import { supabaseTestOrigin } from "../supabase/test-origin.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
@@ -49,7 +50,7 @@ test("el límite y el contrato del adaptador bloquean resultados no permitidos y
   assert.equal(called, false);
 });
 
-const base = "http://127.0.0.1:54321";
+const base = supabaseTestOrigin;
 const service = process.env.VARK_TEST_SUPABASE_SERVICE_ROLE_KEY;
 const key = process.env.VARK_TEST_SUPABASE_PUBLISHABLE_KEY;
 const safeOptions = {
