@@ -1030,3 +1030,8 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
 - Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
 - La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.
+
+## 2026-12-02 · Codex · Reportes y preferencias
+
+- Se agregaron `/app/reportes`, `/app/notificaciones` y `/app/preferencias`. El reporte de cartera usa datos autorizados y se descarga como CSV o se guarda como PDF desde el diálogo de impresión. Notificaciones muestra cuotas de hoy y adeudos vencidos. La preferencia de reproducción de Voice es personal y se guarda en Supabase.
+- Pasaron ESLint, TypeScript y Turbopack. En Chromium se verificaron CSV, PDF, permisos de exportación, aviso de adeudo y persistencia de la preferencia. La prueba SQL verificó el aislamiento por cuenta. Aplicar la migración de preferencias antes de usar estas pantallas.
