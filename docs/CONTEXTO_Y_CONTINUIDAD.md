@@ -1030,3 +1030,8 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
 - Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
 - La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.
+
+## 2026-12-02 · Codex · Vencimientos dictados en Intelligence
+
+- Se reprodujo un error del intérprete determinista. «Por llantas que vence mañana» guardaba «llantas que» como concepto. El ajuste separa el vencimiento del nombre y del concepto, admite la coma de dictado y reconoce «que vence» al completar un borrador. Una fecha inválida sigue sin asignar vencimiento.
+- Se editaron `lib/ai/language.ts` y `tests/payments/vark-intelligence.test.mjs`. La regresión falló antes del cambio. Con Node.js 24 pasaron las cuatro pruebas sin servicios de Intelligence, las 20 de voz y regresiones, ESLint y `git diff --check`. La prueba de Intelligence con JWT requiere Supabase Local y quedó omitida en esta ejecución. GLM sigue en evaluación.

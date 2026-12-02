@@ -487,3 +487,7 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Preparó el primer commit de `main` para el repositorio `Adrian102022/varkai`. Confirmó que el remoto estaba vacío y que la cuenta autenticada tenía permiso de escritura.
 - Revisó los archivos del proyecto y el contenido del ZIP documental en busca de credenciales. Amplió las exclusiones para archivos de configuración privada y llaves. Conservó `.env.example` con valores ficticios o vacíos.
+
+## 2026-12-02 · Codex · Vencimientos dictados en Intelligence
+
+- Separó «que vence» del concepto y del nombre del cliente. El asistente reconoce el vencimiento en la instrucción inicial y al completar el borrador. Pasaron cuatro pruebas de Intelligence y 20 de voz y regresiones.
