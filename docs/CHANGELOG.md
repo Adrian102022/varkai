@@ -491,3 +491,7 @@ npm run build         # ✅ Producción compilada correctamente
 ## 2026-12-02 · Codex · Vencimientos dictados en Intelligence
 
 - Separó «que vence» del concepto y del nombre del cliente. El asistente reconoce el vencimiento en la instrucción inicial y al completar el borrador. Pasaron cuatro pruebas de Intelligence y 20 de voz y regresiones.
+
+## 2026-12-02 · Codex · Compilación y pruebas en CI
+
+- Agregó comprobaciones de lint, contraste, Intelligence, Voice y Turbopack en Linux y Windows. `actionlint` y la secuencia completa pasaron en Linux con Node.js 24. La matriz de GitHub Actions comprobará Windows.

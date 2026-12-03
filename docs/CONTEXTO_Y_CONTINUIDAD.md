@@ -1035,3 +1035,8 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 
 - Se reprodujo un error del intérprete determinista. «Por llantas que vence mañana» guardaba «llantas que» como concepto. El ajuste separa el vencimiento del nombre y del concepto, admite la coma de dictado y reconoce «que vence» al completar un borrador. Una fecha inválida sigue sin asignar vencimiento.
 - Se editaron `lib/ai/language.ts` y `tests/payments/vark-intelligence.test.mjs`. La regresión falló antes del cambio. Con Node.js 24 pasaron las cuatro pruebas sin servicios de Intelligence, las 20 de voz y regresiones, ESLint y `git diff --check`. La prueba de Intelligence con JWT requiere Supabase Local y quedó omitida en esta ejecución. GLM sigue en evaluación.
+
+## 2026-12-02 · Codex · Compilación y pruebas en CI
+
+- `.github/workflows/checks.yml` reproduce en Linux y Windows con Node.js 24 la instalación con `npm ci`, ESLint, contraste, las pruebas sin servicios de Intelligence y Voice y la compilación de producción de Turbopack. El flujo se ejecuta en PRs y al actualizar `main`. La suite de JWT requiere Supabase Local. El benchmark congelado queda pendiente por la discrepancia previa en el hash de `scoring.mjs`.
+- En Linux pasaron `actionlint`, la instalación, ESLint, contraste, 23 pruebas y la compilación con TypeScript. La primera ejecución de Windows se verificará en GitHub Actions. El cambio sirve para detectar si reaparece el fallo de PostCSS al compilar en Windows.
