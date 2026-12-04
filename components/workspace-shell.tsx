@@ -26,8 +26,8 @@ function WorkspaceNav({ businessId, activePage, mobile = false }: {
         {destinations.map(({ key, label, path }) => {
           const selected = key === activePage;
           const style = mobile
-            ? "flex-col justify-center gap-0.5 rounded-control px-0.5 text-center leading-tight " + (selected ? "bg-mist font-bold text-action" : "font-medium text-muted hover:bg-subtle hover:text-ink")
-            : "gap-3 rounded-control px-3 " + (selected ? "bg-mint font-semibold text-ink" : "text-on-dark hover:bg-nav hover:text-paper");
+            ? "flex-col justify-center gap-0.5 rounded-control px-0.5 text-center leading-tight " + (selected ? "font-semibold text-action" : "font-medium text-muted hover:bg-subtle hover:text-ink")
+            : "gap-3 rounded-control px-3 " + (selected ? "bg-nav font-semibold text-paper" : "text-on-dark hover:bg-nav hover:text-paper");
           return (
             <li key={key} className="min-w-0">
               <Link href={path + "?" + query} aria-current={selected ? "page" : undefined}
@@ -76,7 +76,7 @@ export function WorkspaceShell({ activePage, businessId, businessName, children 
               <p className="mb-2 truncate text-xs font-medium text-muted" title={businessName}>{businessName}</p>
             </div>
             <div className="hidden min-w-0 items-center gap-3 text-sm lg:flex">
-              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-mist font-bold text-action">{Array.from(businessName.trim())[0]?.toLocaleUpperCase("es-MX")}</span>
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-subtle font-display text-lg text-ink">{Array.from(businessName.trim())[0]?.toLocaleUpperCase("es-MX")}</span>
               <p className="truncate font-semibold" title={businessName}>{businessName}</p>
               <span aria-hidden="true" className="text-field">/</span>
               <span className="shrink-0 text-muted">{current}</span>

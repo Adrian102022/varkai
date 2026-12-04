@@ -7,7 +7,7 @@ type Context = "access" | "business";
 
 const workspaceDetails = {
   access: {
-    title: "Tu libreta de cobranza, en un solo lugar.",
+    title: "Tu libreta de cobranza, en un solo lugar",
     rows: [
       ["clientes", "Clientes", "Contactos e historial"],
       ["adeudos", "Adeudos", "Saldos y vencimientos"],
@@ -15,7 +15,7 @@ const workspaceDetails = {
     ],
   },
   business: {
-    title: "Un espacio para cada negocio.",
+    title: "Un espacio para cada negocio",
     rows: [
       ["resumen", "Abre el panel", "Consulta saldos y movimientos"],
       ["clientes", "Agrega a tus clientes", "Empieza a llevar su historial"],
@@ -58,11 +58,11 @@ export function AuthFrame({
 
           {workspace && (
             <aside aria-label="Espacio de trabajo" className="hidden min-w-0 flex-col justify-between gap-10 rounded-r-[inherit] bg-ink p-8 text-paper md:flex lg:p-11">
-              <h2 className="max-w-[15ch] font-display text-4xl leading-[1.08] tracking-tight text-balance lg:text-5xl">{workspace.title}</h2>
+              <h2 className="max-w-[15ch] font-display text-4xl leading-[1.1] text-balance lg:text-[2.75rem]">{workspace.title}</h2>
               <dl className="divide-y divide-on-dark/20 border-y border-on-dark/20">
                 {workspace.rows.map(([icon, label, value]) => (
                   <div key={label} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 py-3 text-sm">
-                    <span className="row-span-2 text-mint"><WorkspaceGlyph name={icon} /></span>
+                    <span className="row-span-2 text-on-dark"><WorkspaceGlyph name={icon} /></span>
                     <dt className="font-semibold text-paper">{label}</dt>
                     <dd className="text-on-dark">{value}</dd>
                   </div>

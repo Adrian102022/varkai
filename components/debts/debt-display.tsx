@@ -36,14 +36,14 @@ export function DebtList({ businessId, rows, context }: { businessId: string; ro
         {rows.map((row) => {
           const detail = { ...context, folio: row.id };
           return (
-            <li key={row.id} className={"grid grid-cols-2 items-center gap-x-3 gap-y-1 px-4 py-2.5 hover:bg-subtle/45 sm:px-6 @2xl:gap-x-4 " + rowTemplate}>
+            <li key={row.id} className={"grid grid-cols-2 items-center gap-x-3 gap-y-1 px-4 py-2.5 vark-row hover:bg-subtle/45 sm:px-6 @2xl:gap-x-4 " + rowTemplate}>
               <div className="min-w-0">
-                <Link className="inline-flex min-h-11 items-center rounded-control text-sm leading-snug font-semibold text-action [overflow-wrap:anywhere] hover:underline" href={debtUrl(businessId, detail)}>{row.concept}</Link>
+                <Link className="inline-flex min-h-11 items-center rounded-control text-sm leading-snug font-semibold text-action [overflow-wrap:anywhere] vark-link" href={debtUrl(businessId, detail)}>{row.concept}</Link>
                 <p className="text-sm text-muted [overflow-wrap:anywhere]">{row.client_name}</p>
               </div>
               <div className="min-w-0 text-right">
                 <p className="text-xs text-muted @2xl:sr-only">Saldo pendiente</p>
-                <p className="text-base font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]">{mxn(row.pending_amount)}</p>
+                <p className="text-base font-medium tabular-nums [overflow-wrap:anywhere]">{mxn(row.pending_amount)}</p>
               </div>
               <div className="min-w-0 py-1">
                 <DebtStatus status={row.status} />

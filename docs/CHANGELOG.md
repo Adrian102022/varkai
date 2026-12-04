@@ -487,3 +487,41 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Preparó el primer commit de `main` para el repositorio `Adrian102022/varkai`. Confirmó que el remoto estaba vacío y que la cuenta autenticada tenía permiso de escritura.
 - Revisó los archivos del proyecto y el contenido del ZIP documental en busca de credenciales. Amplió las exclusiones para archivos de configuración privada y llaves. Conservó `.env.example` con valores ficticios o vacíos.
+
+## 2026-12-02 · Codex · Ponytail en el entorno local
+
+- Instaló Ponytail 5.3.3 y añadió una instrucción global y un hook `PreToolUse` para aplicar Ponytail en modo `full` en las tareas de código.
+- Codex verificó los cuatro hooks como confiables. En una sesión temporal, Ponytail cargó al inicio y el hook nuevo se ejecutó con un parche y un comando de Bash.
+
+## 2026-12-04 · Claude (Opus 5.5) · Auditoría de diseño con Unslop e Impeccable
+
+- En la rama `design/auditoria-unslop-impeccable` se auditaron Inicio, Auth, 404 y las seis pantallas del panel a 1280 × 800 y 390 × 844 px con un negocio ficticio en Supabase Local. Skills: Unslop (modo pulido), Impeccable `audit`, Ponytail.
+- Los campos `ui-input` dejaron de heredar el peso semibold de su etiqueta. Antes, los selects y algunos placeholders se veían en negrita y parecían valores capturados.
+- Las flechas y signos de texto (`↓`, `+`) usados como iconos se cambiaron por trazos de `WorkspaceGlyph` (`abono`, `nuevo`). Los cuatro botones de alta usan el mismo icono; **Nuevo acuerdo** no tenía ninguno.
+- En **Por cobrar**, **Abonar** y **Ver todos** quedaron alineados al borde derecho de las cifras.
+- Verificación: `tsc --noEmit`, `npm run lint`, `tests/ui/focus-contrast.mjs` y el detector de Impeccable pasaron. Sin errores de consola ni desbordamiento horizontal en las 22 capturas.
+
+## 2026-12-04 · Claude (Opus 5.5) · Rediseño formal con Unslop, Hallmark y 21st.dev
+
+- A petición del usuario, VARK AI adopta el registro de una institución financiera formal en la rama `design/auditoria-unslop-impeccable`. Se conservan la marca (petróleo, verde de acción, logotipo), el contenido, las rutas, los formularios y la lógica.
+- Sistema: Source Serif 4 para titulares, títulos de sección y el saldo principal; IBM Plex Sans para la interfaz, autoalojadas con `next/font`. Neutros fríos en lugar de crema, menta atenuada, radios de 4 px en controles, 6 px en paneles y 2 px en etiquetas de estado, y sombras mínimas.
+- Firma: doble regla contable (`.ui-total`) bajo el saldo total del Resumen y bajo «Por cobrar» en Inicio.
+- Inicio: la vista previa pasa a ser un estado de cuenta en tabla, con el pie de total tomado de la estructura de «Invoice Table» de 21st.dev (@felipemenezes098/table-01) en HTML nativo, sin dependencias. «Del adeudo al pago» pasa a una lista numerada con reglas en lugar de tres tarjetas iguales.
+- Hallmark: navegación activa sin barra lateral, sin flechas pegadas al texto y metadatos sin punto medio. Las leyendas legales y de riesgo no se tocaron.
+- Textos cambiados: «La cobranza de tu negocio, al día.» y los titulares del panel de acceso pierden el punto final. La frase «VARK AI está hecho para pequeños comercios en México.» pasa del hero a «Del adeudo al pago».
+- Verificación: `tsc`, `npm run lint`, `tests/ui/focus-contrast.mjs` y el detector de Impeccable pasaron; sloplint terminó con 0 FAIL. Capturas a 1280 y 390 px sin desbordamiento ni errores de consola.
+
+## 2026-12-04 · Claude (Opus 5.5) · Movimiento formal con Emil Design Engineering
+
+- La doble regla del total se traza una vez de izquierda a derecha (500 ms, 360 ms después de aparecer el total). Las filas del estado de cuenta en Inicio aparecen escalonadas.
+- Inicio usa una sola aparición al desplazar (`.vark-reveal`, con `animation-timeline: view()`) en los pasos, el bloque del asistente y el cierre. Sin soporte, el contenido se ve sin animación.
+- Las filas con hover (`.vark-row`), las pestañas y los enlaces de concepto (`.vark-link`, subrayado que aparece en lugar de saltar) cambian de color con transición de 120 ms. La fila de actividad reciente deja de elevarse y responde a la pulsación con `scale: 0.99`.
+- Todo reutiliza los tokens de `app/motion.css` y queda desactivado con `prefers-reduced-motion: reduce`. Comprobado en Chromium con ambas preferencias.
+
+## 2026-12-04 · Claude (Opus 5.5) · Auditoría SEO rápida
+
+- Skills: claude-seo (`seo`), SEO y Jev SEO. Jev SEO no se ejecutó porque su rastreador solo acepta sitios públicos; la auditoría se hizo sobre el código y el HTML servido en local.
+- Se añadieron `app/robots.ts`, `app/sitemap.ts`, `app/icon.svg`, `app/opengraph-image.tsx`, `public/llms.txt` y `lib/site.ts` (`NEXT_PUBLIC_SITE_URL`, documentado en `.env.example`).
+- `proxy.ts` deja pasar `icon.svg`, `opengraph-image` y `llms.txt`; antes redirigían a iniciar sesión.
+- Metadata: título y descripción de Inicio con hechos de la página, canonical, Open Graph y Twitter por página pública, `theme-color`, `noindex` en recuperar contraseña, actualizar contraseña y configurar negocio. JSON-LD de Organization, WebSite y SoftwareApplication en Inicio, sin ofertas ni calificaciones inventadas.
+- Verificación: `tsc` y lint pasaron; robots, sitemap, ícono, imagen OG y llms.txt responden 200; cada página pública tiene un solo `og:image` y su canonical.

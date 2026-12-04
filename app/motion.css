@@ -54,7 +54,7 @@
   }
 
   .vark-nav-link[aria-current="page"]::after { opacity: 1; }
-  .vark-nav-link[data-nav="desktop"]::after { inset: 25% auto 25% 3px; width: 2px; height: auto; }
+  .vark-nav-link[data-nav="desktop"]::after { display: none; }
   .vark-nav-link[data-nav="mobile"]::after { inset: auto 34% 2px; }
   .vark-nav-pending { position: absolute; inset: auto 35% 2px; height: 2px; border-radius: 2px; background: currentColor; }
 
@@ -90,6 +90,26 @@
     .vark-voice-meter > span { transition: transform 60ms linear; }
     .vark-motion-fade { animation: vark-fade var(--motion-fast) var(--motion-ease); }
     .vark-motion-value { animation: vark-value var(--motion-normal) var(--motion-ease); }
+
+    /* firma: la doble regla se traza una vez, después de que el total aparece */
+    .ui-total::after {
+      transform-origin: left center;
+      animation: vark-rule var(--motion-emphasis) var(--motion-ease) 360ms backwards;
+    }
+
+    .vark-row, .vark-link, .ui-workspace-tabs a {
+      transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease,
+        text-decoration-color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+    }
+
+    /* un solo tipo de aparición al desplazar; el contenido es visible sin soporte */
+    @supports (animation-timeline: view()) {
+      .vark-reveal {
+        animation: vark-enter linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
 
     .vark-motion-stagger > * {
       animation: vark-enter var(--motion-smooth) var(--motion-ease) backwards;
@@ -161,6 +181,7 @@
     .vark-nav-link:hover [data-motion-icon] { translate: 2px 0; }
     .vark-motion-lift { transition: translate var(--motion-fast) var(--motion-ease); }
     .vark-motion-lift:hover { translate: 0 -1px; }
+    .vark-motion-press:active { scale: 0.99; transition: scale var(--motion-instant) var(--motion-ease); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -186,4 +207,5 @@
 @keyframes vark-spin { to { rotate: 1turn; } }
 @keyframes vark-pulse { 50% { opacity: 0.5; } }
 @keyframes vark-wave { from { scale: 1 0.55; } to { scale: 1 1; } }
+@keyframes vark-rule { from { scale: 0 1; opacity: 0.4; } to { scale: 1; opacity: 1; } }
 @keyframes vark-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

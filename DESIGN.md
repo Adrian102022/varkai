@@ -2,32 +2,32 @@
 name: VARK AI
 description: Libreta de cobranza digital para pequeños comercios mexicanos
 colors:
-  canvas: "#f4f1e9"
-  paper: "#fffdf7"
-  ink: "#143238"
-  nav: "#234249"
+  canvas: "#f2f3f1"
+  paper: "#fcfcfb"
+  ink: "#10272c"
+  nav: "#1d3a40"
   action: "#075941"
-  mint: "#b9e8cb"
-  mist: "#e4efe3"
-  subtle: "#eef1e9"
-  receipt: "#f4e9d6"
-  muted: "#4c615f"
-  line: "#d6ded4"
-  field: "#73857c"
+  mint: "#c6d9cf"
+  mist: "#e9eeeb"
+  subtle: "#eef0ee"
+  receipt: "#f3ede1"
+  muted: "#4a5755"
+  line: "#d9dddb"
+  field: "#6d7976"
   focus: "#1d705f"
 typography:
   body:
-    fontFamily: 'system-ui, "Segoe UI", sans-serif'
+    fontFamily: '"IBM Plex Sans", system-ui, sans-serif'
     fontSize: "1rem"
   compact-control:
     fontSize: "0.75rem"
   control:
     fontSize: "0.875rem"
   display-small:
-    fontFamily: 'Georgia, "Times New Roman", serif'
+    fontFamily: '"Source Serif 4", Georgia, serif'
     fontSize: "2.75rem"
   display-large:
-    fontFamily: 'Georgia, "Times New Roman", serif'
+    fontFamily: '"Source Serif 4", Georgia, serif'
     fontSize: "5.5rem"
   wordmark:
     fontSize: "1.1rem"
@@ -38,12 +38,12 @@ typography:
   workspace-heading-small:
     fontSize: "1.75rem"
   workspace-heading-large:
-    fontSize: "2.65rem"
+    fontSize: "2.5rem"
   auth-heading:
     fontSize: "2rem"
 rounded:
-  control: "0.625rem"
-  panel: "1rem"
+  control: "0.25rem"
+  panel: "0.375rem"
   navigation-indicator: "2px"
 components:
   button-primary:
@@ -68,11 +68,15 @@ Usa `action` para la acción primaria y `mint` para selección y cifras sobre pe
 
 ## Typography
 
-Georgia se usa en el titular público y en el panel de contexto de acceso. La pila del sistema cubre el trabajo cotidiano. Los títulos de página se ajustan entre 28 y 42 px, las entradas conservan 16 px y los importes usan cifras tabulares. Las dos familias son locales.
+Source Serif 4 lleva los titulares públicos, los títulos de página y de sección y el saldo principal, en peso 400 o 500. IBM Plex Sans cubre el trabajo cotidiano en 400 a 600. Next.js autoaloja ambas familias. Los títulos de página se ajustan entre 28 y 40 px, las entradas conservan 16 px con peso 400 y los importes usan cifras tabulares. Sin tracking negativo fuera de los titulares grandes.
 
 ## Layout
 
 El nombre del negocio va en la cabecera del espacio de trabajo. La navegación tiene dos filas por debajo de 24 rem, una fila con iconos en tamaños intermedios y una barra lateral desde 64 rem. La gráfica de Resumen incluye un recuento legible para cada estado. Los listados usan renglones que se apilan según su ancho. En Intelligence, el editor precede a los atajos y a la conversación en el orden de lectura.
+
+## Signature
+
+Un total que cierra una cuenta lleva doble regla contable (`.ui-total`): el saldo total del Resumen y el «Por cobrar» del estado de cuenta en Inicio. No se usa en otras cifras.
 
 ## Elevation & Depth
 
@@ -80,7 +84,7 @@ Separa grupos por espacio y borde. Reserva la sombra suave de `ui-elevated` para
 
 ## Shapes
 
-Los controles tienen 10 px de radio y los paneles 16 px. Las acciones principales conservan 48 px de alto y muestran un contorno al recibir foco por teclado.
+Los controles tienen 4 px de radio, los paneles 6 px y las etiquetas de estado 2 px. El registro es el de un estado de cuenta: reglas finas, sin píldoras. Las acciones principales conservan 48 px de alto y muestran un contorno al recibir foco por teclado.
 
 ## Components
 

@@ -7,6 +7,7 @@ import BusinessForm from "./BusinessForm";
 
 export const metadata = {
   title: "Configurar negocio - VARK AI",
+  robots: { index: false },
 };
 
 export default async function ConfigureBusinessPage() {
