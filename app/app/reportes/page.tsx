@@ -24,7 +24,7 @@ export default async function ReportsPage({ searchParams }: {
   }
   const report = await debtOverview(supabase, active.business.id);
   const scope = new URLSearchParams({ negocio: active.business.id });
-  return <main className="mx-auto max-w-3xl space-y-5 p-4 sm:p-8 print:space-y-4 print:p-0">
+  return <main className="mx-auto max-w-3xl space-y-5 p-4 pb-24 sm:p-8 sm:pb-24 print:space-y-4 print:p-0">
     <nav aria-label="Volver al negocio" className="print:hidden">
       <Link className="ui-button ui-button-ghost" href={"/app?" + scope}>Volver a Resumen</Link>
     </nav>

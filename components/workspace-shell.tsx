@@ -87,7 +87,7 @@ export function WorkspaceShell({ activePage, businessId, businessName, children 
           </div>
           <div className="lg:hidden"><WorkspaceNav activePage={activePage} businessId={businessId} mobile /></div>
         </header>
-        <main id="workspace-content" tabIndex={-1} className="vark-motion-page mx-auto min-w-0 max-w-360 space-y-5 px-4 pt-6 pb-12 sm:px-6 md:space-y-7 md:pt-8 lg:px-8 xl:px-10">
+        <main id="workspace-content" tabIndex={-1} className="vark-motion-page mx-auto min-w-0 max-w-360 space-y-5 px-4 pt-6 pb-24 sm:px-6 md:space-y-7 md:pt-8 lg:px-8 lg:pb-20 xl:px-10">
           {children}
         </main>
       </div>

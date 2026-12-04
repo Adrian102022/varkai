@@ -40,15 +40,17 @@ function useReducedMotion() {
  */
 export type VoiceHandle = {
   suspend: () => void;
+  isListening?: () => boolean;
 };
 
-export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbackError, onInterrupt, onStop, onFinal, ref }: {
+export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbackError, compact = false, onInterrupt, onStop, onFinal, ref }: {
   business: string;
   speaks: boolean;
   reviewOpen: boolean;
   busy: boolean;
   playing: boolean;
   playbackError: boolean;
+  compact?: boolean;
   onInterrupt: () => void;
   onStop: () => void;
   onFinal: (transcript: string) => Promise<void>;
@@ -98,6 +100,9 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
   useImperativeHandle(ref, () => ({
     suspend() {
       if (micOpen(state.current.phase)) dispatch({ type: "cancel" });
+    },
+    isListening() {
+      return micOpen(state.current.phase);
     },
   }), [dispatch]);
 
@@ -250,16 +255,17 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
     : phase === "awaiting" ? "bg-warning-bg text-warning-ink" : phase === "idle" ? "bg-subtle text-muted" : "bg-info-bg text-info-text";
 
   return (
-    <section aria-labelledby="vark-voice-title" className="space-y-2 rounded-control bg-mist p-3">
-      <p id="vark-voice-title" className="text-sm font-semibold text-action">VARK Voice</p>
+    <section aria-labelledby={compact ? undefined : "vark-voice-title"} aria-label={compact ? "VARK Voice" : undefined}
+      className={compact ? "space-y-2 rounded-control bg-mist p-2.5" : "space-y-2 rounded-control bg-mist p-3"}>
+      <p id="vark-voice-title" className={compact ? "sr-only" : "text-sm font-semibold text-action"}>VARK Voice</p>
       <div className="flex flex-wrap items-center gap-2">
         {listening ? (
-          <button type="button" onClick={() => dispatch({ type: "cancel" })} className="ui-button ui-button-secondary">
+          <button type="button" onClick={() => dispatch({ type: "cancel" })} className={"ui-button ui-button-secondary " + (compact ? "min-h-11 px-3 py-2 text-xs" : "")}>
             Cancelar grabación <kbd className="ml-1 hidden text-xs text-muted sm:inline">Esc</kbd>
           </button>
         ) : (
           <button type="button" onClick={begin} disabled={busy || reviewOpen || session.phase === "interpreting"}
-            className="ui-button ui-button-secondary" aria-describedby="vark-voice-hint">
+            className={"ui-button ui-button-secondary " + (compact ? "min-h-11 px-3 py-2 text-xs" : "")} aria-describedby={compact ? undefined : "vark-voice-hint"}>
             <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
               <rect x="7" y="2" width="6" height="10" rx="3" /><path d="M4 9v1a6 6 0 0 0 12 0V9m-6 7v2m-3 0h6" />
             </svg>
@@ -267,8 +273,8 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
           </button>
         )}
         {playing && <button type="button" onClick={onStop}
-          className="ui-button ui-button-ghost">Detener respuesta</button>}
-        <span role="status" aria-live="polite" className={"inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-sm font-semibold " + tone}>
+          className={"ui-button ui-button-ghost " + (compact ? "min-h-11 px-2.5 py-2 text-xs" : "")}>Detener respuesta</button>}
+        <span role="status" aria-live="polite" className={"inline-flex min-h-8 items-center gap-2 rounded-full px-3 font-semibold " + (compact ? "text-xs " : "text-sm ") + tone}>
           {(phase === "interpreting" || phase === "connecting") && <MotionSpinner />}
           {label}
         </span>
@@ -282,11 +288,13 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
       </div>
       {session.partial && <p aria-live="off" className="text-sm italic text-muted [overflow-wrap:anywhere]">{session.partial}</p>}
       {session.error && <p role="alert" className="ui-alert ui-alert-error">{session.error}</p>}
-      <p id="vark-voice-hint" className="text-xs text-muted">
-        El micrófono se apaga al terminar el turno.
-        {!speaks && " Las respuestas se muestran por escrito."}
-      </p>
-      {(metrics.seconds !== undefined || metrics.connectionMs !== undefined) && (
+      {(!compact || listening || Boolean(session.error)) && (
+        <p id="vark-voice-hint" className="text-xs text-muted">
+          El micrófono se apaga al terminar el turno.
+          {!speaks && " Las respuestas se muestran por escrito."}
+        </p>
+      )}
+      {!compact && (metrics.seconds !== undefined || metrics.connectionMs !== undefined) && (
         <p className="text-xs tabular-nums text-muted">
           {metrics.connectionMs !== undefined && "Micrófono listo en " + metrics.connectionMs + " ms"}
           {metrics.seconds !== undefined && (metrics.connectionMs === undefined ? "" : " · ") + "Audio " + metrics.seconds + " s"}

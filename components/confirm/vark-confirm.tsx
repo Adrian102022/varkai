@@ -72,6 +72,14 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
   const authorizable = !result && !pending && Boolean(now && canAuthorize(offer, now));
   const warnings = now ? confirmWarnings(offer, now) : [];
   const done = result && !result.error;
+  const redirecting = Boolean(done && result.redirectTo);
+  const canRetry = Boolean(
+    result?.error &&
+      !pending &&
+      !expired &&
+      offer.kind === "checkout" &&
+      !/venció|canceló|sesión|cambió/i.test(result.message),
+  );
 
   return (
     <dialog ref={dialog} aria-labelledby={titleId} aria-describedby={detailId}
@@ -162,7 +170,7 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
                 <div ref={outcome} tabIndex={-1} role="status" className="vark-motion-enter space-y-3 rounded-control">
                   {done && <StatusBadge tone="success">Operación autorizada</StatusBadge>}
                   <p className={result.error ? "ui-alert ui-alert-error" : "text-sm text-ink"}>{result.message}</p>
-                  {result.link && <Link href={result.link.href} className="ui-button ui-button-secondary">{result.link.label}</Link>}
+                  {result.link && <Link href={result.link.href} onClick={onClose} className="ui-button ui-button-secondary">{result.link.label}</Link>}
                 </div>
               )}
               {audio}
@@ -172,7 +180,11 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
 
         <footer className="vark-confirm-footer shrink-0 border-t border-line bg-paper text-ink">
           <div className="mx-auto max-w-5xl px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-3">
-            {done ? (
+            {redirecting ? (
+              <p role="status" className="flex min-h-12 items-center gap-2 text-sm font-semibold text-ink">
+                <MotionSpinner /> Abriendo código QR CoDi…
+              </p>
+            ) : done ? (
               <button type="button" onClick={onClose} className="ui-button ui-button-primary w-full">Listo</button>
             ) : (
               <div className="grid items-start gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-5">
@@ -186,6 +198,9 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
                   </p>
                 )}
                 <div className="grid grid-cols-2 gap-2 sm:flex">
+                  {canRetry && (
+                    <button type="button" onClick={onAuthorize} disabled={pending} className="ui-button ui-button-primary">Reintentar</button>
+                  )}
                   <button type="button" onClick={onCancel} disabled={pending} className="ui-button ui-button-ghost">Cancelar</button>
                   <button type="button" onClick={onCorrect} disabled={pending} className="ui-button ui-button-secondary">Corregir</button>
                 </div>

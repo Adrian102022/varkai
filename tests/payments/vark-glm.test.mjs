@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { aiMode, openShadow, strictPlan } from "../../lib/ai/openrouter.server.mjs";
+import { aiMode, createGlmRuntime, glmPrimaryStatus, openShadow, strictPlan } from "../../lib/ai/openrouter.server.mjs";
+import { appendConversationTurns, composeGroundedGlmReply, extractInstructionAmounts, interpretWithGlmBrain } from "../../lib/ai/glm-brain.ts";
 import { schema } from "../../lib/ai/interpretation-schema.mjs";
 import { interpretInstruction, interpretWithModel } from "../../lib/ai/language.ts";
 import { classifyRisk } from "../../lib/ai/risk.ts";
@@ -125,4 +126,145 @@ test("eval-185 y negaciones bloquean antes del modelo y la corrección solo apor
   assert.equal(classifyRisk({ kind: "intent", intent: { operation: "customers" } }), "medium");
   assert.equal(interpretInstruction("María me abonó veinte o treinta en efectivo", day).intent.amount, undefined);
   assert.equal(comparison(fixture("eval-064"), { ...fixture("eval-064").expected, amount: "2.00" }), "unverified_arguments");
+});
+
+test("glmPrimaryStatus activa GLM 5.3 Flash por defecto y respeta apagado explícito y presupuesto", () => {
+  assert.equal(glmPrimaryStatus({ OPENROUTER_API_KEY: "fixture" }).enabled, true);
+  assert.equal(glmPrimaryStatus(env).enabled, true);
+  assert.equal(glmPrimaryStatus({ ...env, VARK_AI_MODE: "glm" }).enabled, true);
+  assert.equal(glmPrimaryStatus({ ...env, VARK_AI_MODE: "deterministic" }).reason, "deterministic_override");
+  assert.equal(glmPrimaryStatus({ ...env, VARK_AI_MONTHLY_BUDGET_USD: "2" }).reason, "invalid_budget");
+  assert.equal(glmPrimaryStatus({ ...env, OPENROUTER_API_KEY: "" }).reason, "missing_key");
+});
+
+test("createGlmRuntime reintenta una vez ante 429, rechaza cuotas agotadas y valida ruta/ZDR", async () => {
+  let attempt = 0;
+  const posts = [];
+  const runtime = createGlmRuntime(env, async (url, init) => {
+    const path = new URL(url).pathname;
+    if (path.endsWith("/key")) return Response.json({ data: quota });
+    if (path.endsWith("/credits")) return Response.json({ data: { total_credits: 5, total_usage: 0 } });
+    if (path.endsWith("/endpoints")) return Response.json({ data: { endpoints: [{
+      name: "Fireworks | z-ai/glm-5.3-flash-20260826", status: 0, provider_name: "Fireworks", tag: "fireworks/flex",
+      supported_parameters: ["temperature", "max_tokens", "reasoning", "response_format", "structured_outputs"],
+      max_completion_tokens: 512, pricing: { prompt: 0.000000075, completion: 0.00000025 },
+    }] } });
+    posts.push(JSON.parse(init.body));
+    attempt++;
+    if (attempt === 1) return Response.json({}, { status: 429, headers: { "retry-after": "0.01" } });
+    return Response.json({
+      model: "z-ai/glm-5.3-flash",
+      provider: "Fireworks",
+      usage: { cost: 0.00004, prompt_tokens: 320, completion_tokens: 60, completion_tokens_details: { reasoning_tokens: 0 }, is_byok: false },
+      choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ message: "Listo" }) } }],
+    });
+  });
+
+  const res = await runtime.completeStructured({
+    messages: [{ role: "user", content: "hola" }],
+    schemaName: "test_reply",
+    schema: { type: "object", additionalProperties: false, required: ["message"], properties: { message: { type: "string" } } },
+  });
+  assert.equal(res.error, undefined);
+  assert.equal(res.data.message, "Listo");
+  assert.equal(res.telemetry.retries, 1);
+  assert.equal(posts.length, 2);
+  assert.equal(posts[0].provider.zdr, true);
+
+  const depleted = createGlmRuntime(env, async url => {
+    const path = new URL(url).pathname;
+    if (path.endsWith("/key")) return Response.json({ data: { ...quota, limit_remaining: 0.00001 } });
+    if (path.endsWith("/credits")) return Response.json({ data: { total_credits: 5, total_usage: 4.99999 } });
+    return Response.json({ data: { endpoints: [{
+      name: "Fireworks | z-ai/glm-5.3-flash-20260826", status: 0, provider_name: "Fireworks", tag: "fireworks/flex",
+      supported_parameters: ["temperature", "max_tokens", "reasoning", "response_format", "structured_outputs"],
+      max_completion_tokens: 512, pricing: { prompt: 0.000000075, completion: 0.00000025 },
+    }] } });
+  });
+  const blocked = await interpretWithGlmBrain({
+    instruction: "¿Cómo va mi negocio?",
+    day,
+    slots: {},
+    runtime: depleted,
+  });
+  assert.equal(blocked.budgetExhausted, true);
+});
+
+test("interpretWithGlmBrain y composeGroundedGlmReply bloquean alucinaciones y preservan controles de seguridad", async () => {
+  const mockRuntime = plannerJson => createGlmRuntime(env, async url => {
+    const path = new URL(url).pathname;
+    if (path.endsWith("/key")) return Response.json({ data: quota });
+    if (path.endsWith("/credits")) return Response.json({ data: { total_credits: 5, total_usage: 0 } });
+    if (path.endsWith("/endpoints")) return Response.json({ data: { endpoints: [{
+      name: "Fireworks | z-ai/glm-5.3-flash-20260826", status: 0, provider_name: "Fireworks", tag: "fireworks/flex",
+      supported_parameters: ["temperature", "max_tokens", "reasoning", "response_format", "structured_outputs"],
+      max_completion_tokens: 512, pricing: { prompt: 0.000000075, completion: 0.00000025 },
+    }] } });
+    return Response.json({
+      model: "z-ai/glm-5.3-flash",
+      provider: "Fireworks",
+      usage: { cost: 0.00003, prompt_tokens: 200, completion_tokens: 40, completion_tokens_details: { reasoning_tokens: 0 }, is_byok: false },
+      choices: [{ finish_reason: "stop", message: { content: JSON.stringify(plannerJson) } }],
+    });
+  });
+
+  const basePlanner = {
+    action: "tool", operation: "debt", choiceIndex: null, customer: null, amount: null, allocation: null,
+    concept: null, debtConcept: null, due: null, method: null, reference: null, period: null,
+    lastWeek: null, composed: null, debtOnly: null, agreementCount: null, frequency: null, message: "ok",
+  };
+
+  // 1. Bloquea importe inventado que no existe en la instrucción ni en el contexto
+  const hallucinatedAmount = await interpretWithGlmBrain({
+    instruction: "Registra que Carlos me debe por reparación",
+    day,
+    slots: {},
+    runtime: mockRuntime({ ...basePlanner, customer: "Carlos", amount: "9999.00", concept: "reparación" }),
+  });
+  assert.equal(hallucinatedAmount.plan.kind, "reply");
+
+  // 2. Descarta CoDi si el usuario no mencionó CoDi o QR explícitamente
+  const falseCodi = await interpretWithGlmBrain({
+    instruction: "Prepara un cobro de 350 por servicio",
+    day,
+    slots: {},
+    runtime: mockRuntime({ ...basePlanner, operation: "checkout", amount: "350.00", concept: "servicio", method: "codi" }),
+  });
+  assert.equal(falseCodi.plan.kind, "intent");
+  assert.equal(falseCodi.plan.intent.method, undefined);
+
+  // 3. Una pregunta conceptual sobre CoDi se responde sin abrir propuesta financiera
+  const explanation = await interpretWithGlmBrain({
+    instruction: "Explícame cómo puedo cobrarle mediante CoDi",
+    day,
+    slots: {},
+    runtime: mockRuntime({
+      ...basePlanner,
+      operation: "checkout",
+      customer: "Carlos",
+      method: "codi",
+      message: "Para cobrar con CoDi solo entra a Cobros, indica el importe y el concepto y genera el QR.",
+    }),
+  });
+  assert.equal(explanation.plan.kind, "reply");
+
+  // 4. Importe decimal hablado en palabras es extraído como evidencia válida
+  assert.equal(extractInstructionAmounts("concepto reparación de precio cero punto cero un pesos").has("0.01"), true);
+
+  // 5. composeGroundedGlmReply rechaza respuestas que agreguen montos inventados
+  const composedUnsafe = await composeGroundedGlmReply({
+    instruction: "¿Cuánto me deben?",
+    reply: { message: "Saldo por cobrar: $350.00 MXN.", metrics: [{ label: "Saldo", value: "$350.00 MXN" }] },
+    turns: [],
+    runtime: mockRuntime({ message: "Carlos te debe $999.00 MXN en total." }),
+  });
+  assert.equal(composedUnsafe.message, "Saldo por cobrar: $350.00 MXN.");
+
+  // 6. appendConversationTurns respeta el límite de 5200 bytes de PostgreSQL slots
+  let acc = {};
+  for (let i = 0; i < 12; i++) {
+    acc = appendConversationTurns(acc, "u".repeat(170), "a".repeat(250), "summary");
+  }
+  assert.ok(Buffer.byteLength(JSON.stringify(acc), "utf8") <= 5200);
+  assert.equal(acc.turns.length, 6);
 });

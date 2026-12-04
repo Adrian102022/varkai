@@ -15,6 +15,7 @@ export async function saveVoicePreference(form: FormData) {
   if (choice !== "manual" && choice !== "auto") redirect(resultUrl("error"));
   const { error } = await supabase.rpc("save_voice_preference", { p_autoplay: choice === "auto" });
   if (error) redirect(resultUrl("error"));
+  revalidatePath("/app", "layout");
   revalidatePath("/app/inteligencia");
   redirect(resultUrl("guardado"));
 }

@@ -573,13 +573,13 @@ npm run build         # ✅ Producción compilada correctamente
 
 ## 2026-12-02 · Codex · Configuración manual del piloto de un centavo
 
-- Configuró `negocio piloto` como único piloto en `.env.local`, con modalidad `api_key_default`, máximo de `0.01` MXN, vigencia de 360 segundos y cobros apagados. Conservó el dominio fijo del túnel y las credenciales.
+- Configuró `[negocio piloto reservado]` como único piloto en `.env.local`, con modalidad `api_key_default`, máximo de `0.01` MXN, vigencia de 360 segundos y cobros apagados. Conservó el dominio fijo del túnel y las credenciales.
 - Dejó documentado el comando de vinculación con el propietario identificado en Supabase Local. La autorización sigue pendiente del ID real de la API key y del GET que requiere el script. El código de Pay y Verify se revisó por lectura. No se ejecutaron pruebas ni solicitudes a Pey y no se iniciaron procesos.
 
 ## 2026-12-02 · Codex · Disponibilidad de CoDi en Cobros
 
 - Sustituyó el aviso genérico por el estado de la configuración y la autorización de la cuenta receptora, comprobados desde el servidor antes de mostrar el formulario. Conservó las validaciones de la acción de cobro y agregó el rechazo de una API key usada como su propio identificador.
-- Restauró `PEY_LIVE_PAYMENTS_ENABLED=0`. Una consulta de solo lectura confirmó que `negocio piloto` sigue sin vinculación receptora en Supabase Local. Falta `PEY_API_KEY_ID`. No se ejecutaron pruebas ni solicitudes a Pey.
+- Restauró `PEY_LIVE_PAYMENTS_ENABLED=0`. Una consulta de solo lectura confirmó que `[negocio piloto reservado]` sigue sin vinculación receptora en Supabase Local. Falta `PEY_API_KEY_ID`. No se ejecutaron pruebas ni solicitudes a Pey.
 
 ## 2026-12-03 · Codex · Recuperación de QR CoDi por credenciales
 
@@ -687,3 +687,37 @@ npm run build         # ✅ Producción compilada correctamente
 ## 2026-12-03 · Codex · Publicación consolidada de VARK AI
 
 - Se validó la versión consolidada con 119 pruebas Node, 16 HTTP con Pey simulado, 13 suites SQL, contraste, TypeScript, ESLint y Webpack. La evaluación sintética obtuvo 149 coincidencias de 150 sin errores críticos. El primer intento HTTP dejó seis eventos ficticios en la base local habitual por la URL incluida al compilar. Se conservaron esos registros y se repitió la suite HTTP con una compilación apuntada al entorno ficticio. La publicación excluye el entorno local y reserva los identificadores de la operación, la cuenta del piloto y el túnel en la documentación. Queda pendiente revisar el Pull Request antes de integrarlo en main.
+
+## 2026-12-04 · Antigravity (Gemini 4 Hydrogen) · VARK AI Experience (botón flotante y mini chat global)
+
+- Añadió acceso flotante permanente a VARK AI y mini chat desplegable en todas las rutas autenticadas bajo `/app` mediante `app/app/layout.tsx`, `components/intelligence/assistant-provider.tsx`, `components/intelligence/mini-chat.tsx` y `components/intelligence/message-view.tsx`.
+- Conectó el mini chat directamente con `openConversation`, `interpretTurn`, `confirmOffer`, `cancelOffer` y los flujos reales de VARK Voice (`interpretVoiceTurn`, `authorizeWithSpeech`, `cancelWithSpeech`) reutilizando una sola conversación y `scope` por usuario y negocio al expandir hacia `/app/inteligencia`.
+- Agregó contexto de navegación validado en servidor (`lib/ai/context.ts`, `lib/ai/contracts.ts`, `lib/ai/actions.ts`, `lib/ai/tools.ts`, `lib/voice/actions.ts`) para orientar bienvenida, accesos rápidos y mensajes de aclaración por sección sin alterar permisos, RLS ni VARK Confirm.
+- Ajustó la variante compacta de `components/voice/vark-voice.tsx`, animaciones en `app/motion.css`, margen inferior de navegación en `components/workspace-shell.tsx` y rutas auxiliares, y revalidación de layout en `app/app/preferencias/actions.ts` y `lib/businesses/actions.ts`.
+- Verificado con `npx eslint app components lib tests scripts`, `npx tsc --noEmit`, `node tests/ui/focus-contrast.mjs`, `npm run test:voice` (25/25), `npm run test:action` (44/44), `tests/payments/vark-intelligence.test.mjs` con JWT reales en Supabase Local (6/6), `npm run build` con Turbopack y recorrido en navegador en escritorio y móvil (`390x844`).
+
+## 2026-12-04 · Antigravity · Comprensión de Intelligence, deslizador móvil VARK Confirm y sincronización multidispositivo VARK Pay
+
+- Amplió `lib/ai/language.ts`, `lib/ai/tools.ts` y `lib/ai/actions.ts` para interpretar dictados con decimales en palabras (`"concepto reparación de precio cero punto cero un pesos"` -> `"0.01"`), consultas operativas de ingresos y saldos, instrucciones incompletas con aclaración y resolución contextual por turno o selección, preservando VARK Confirm, las reglas del Action Engine y el aislamiento por negocio.
+- Corrigió el deslizador de autorización en `components/confirm/authorize-control.tsx`, `app/globals.css` y `app/motion.css`: seguimiento continuo en `window`, eliminación de la cancelación prematura por `onLostPointerCapture`, `touch-action: none`, tolerancia vertical ampliada, relleno visual de progreso e indicación clara antes de soltar, manteniendo la validación final en el servidor.
+- Implementó sincronización multidispositivo de cobros CoDi y VARK Pay activos mediante `lib/payments/active-rules.ts`, `lib/payments/active.ts`, `lib/payments/requests.ts`, `app/api/pay/active/route.ts`, `components/checkout/payment-sync.tsx` y `components/checkout/active-payments.tsx`, integrados en `/app/cobros` (`app/app/cobros/page.tsx`) y `/app` (`app/app/page.tsx`) con Supabase Realtime por `business_id` y respaldo por sondeo autenticado, visibilidad y estado de red.
+- Verificado tras la última edición con `npx tsc --noEmit` (0 errores), `npx eslint app components lib tests scripts` (0 errores), `node tests/ui/focus-contrast.mjs` (OK), `node --test tests/payments/payment-refresh.test.mjs` (2/2), `npm run test:pey` (17/17), `npm run test:pay` con Supabase Local (5/5), `npm run test:intelligence` con JWT reales (7/7), `npm run test:action` (44/44), `npm run test:voice` (25/25), `npm run build` y pruebas en navegador (`127.0.0.1:3000`, móvil `390x844` y sincronización entre pestañas tras `ingest_verify_local`).
+
+## 2026-12-04 · Antigravity · Activación permanente de GLM 5.3 Flash como cerebro conversacional de VARK AI (Prompt 022)
+
+- Activó permanentemente `z-ai/glm-5.3-flash` (OpenRouter `fireworks/flex`, ZDR, reintento único en HTTP 429, control estricto de presupuesto sin simulación al agotar límite) mediante `glmPrimaryStatus` y `createGlmRuntime` / `defaultGlmRuntime` en `lib/ai/openrouter.server.mjs`, ocultando automáticamente el modo demo heredado en `lib/voice/demo.ts`.
+- Añadió `lib/ai/glm-brain.ts` e integró `interpretWithGlmBrain`, `composeGroundedGlmReply` y memoria acotada de turnos (`Slots.turns`) en `lib/ai/actions.ts`, unificando mini chat, `/app/inteligencia` y `interpretVoiceTurn` bajo el mismo motor, `scope`, validaciones de Action Engine y autorización obligatoria en VARK Confirm.
+- Amplió `lib/ai/tools.ts`, `lib/ai/language.ts`, `lib/ai/contracts.ts` y `lib/ai/risk.ts` con consultas reales de mayor deudor (`topDebtors`), clientes pendientes (`pendingCustomers`) y cobros recientes de 7 días en `income`, manteniendo intactos los archivos congelados del evaluador 020.4.2.
+- Verificado con `tsc=0`, `eslint=0`, `tests/payments/vark-glm.test.mjs` (`10/10`), `test:intelligence` (`7/7`), `test:pay` (`5/5`), `test:pey` (`17/17`), `test:action` (`44/44`), `test:voice` (`25/25`), `npm run build`, `glm-current.mjs` (`149/150`, `0` críticos), `scripts/benchmark/glm-primary-eval.mjs` en vivo (`18/18` frente a `6/18` determinista, `0` alucinaciones, `0` críticos, `p50 1,894 ms` / `p95 2,326 ms`, `USD 0.0021289`) y recorrido completo en navegador entre mini chat y `/app/inteligencia` (`USD 0.00763340` consumo neto acumulado en OpenRouter).
+
+## 2026-12-04 · Antigravity · Exclusión de cobros antiguos (`[referencia reservada]`) y transición directa de VARK Confirm a QR CoDi (Prompt 023)
+
+- Investigó la referencia `[referencia reservada]` en Supabase Local y excluyó de `queryActivePaymentSnapshot` (`lib/payments/active-rules.ts`) las solicitudes vencidas y antiguas en `processing` fuera del margen operativo (`lateWebhookMarginMs`), manteniendo intactos los pagos históricos, eventos y auditoría en `payment_requests`.
+- Añadió `lib/payments/codi-draft.ts` y `lib/payments/codi-issue.ts` e integró en `confirmOffer` (`lib/ai/actions.ts`), `lib/ai/contracts.ts`, `lib/ai/tools.ts`, `lib/payments/pey-actions.ts`, `components/confirm/vark-confirm.tsx` y `components/intelligence/assistant-provider.tsx` la emisión idempotente del QR CoDi (`p_key = offer.id`) tras autorizar con deslizamiento y la navegación automática directa a `/app/cobros?negocio=...&pago=...` sin botón intermedio «Listo» (manteniendo «Listo» para operaciones no CoDi y recuperación con «Reintentar» ante fallo).
+- Verificado tras la última edición con `tsc=0`, `eslint=0`, `focus-contrast.mjs`, `payment-refresh.test.mjs` (`2/2`), `test:pey` (`17/17`), `test:pay` (`6/6`), `test:intelligence` (`7/7`), `vark-glm.test.mjs` (`10/10`), `test:action` (`44/44`), `test:voice` (`25/25`), verificación directa de `[referencia reservada]` en Supabase Local (`cero cobros activos para el folio de prueba`), `npm run build` y pruebas en navegador (`127.0.0.1:3100`).
+
+## 2026-12-04 · Codex · Preparación de la publicación en GitHub
+
+- Se prepararon los cambios existentes de VARK AI, GLM, Voice, Confirm, Pay y Verify en codex/integracion-final para el PR #10. Se conservaron el historial y las migraciones. Los datos del piloto y del túnel se reservaron en la documentación publicable.
+- Pasaron 126 pruebas de Node, Auth y PostgREST locales, 13 suites SQL, TypeScript, contraste y el build con Webpack. El lint pasó al excluir supabase/.temp/. La evaluación sintética obtuvo 149/150 sin errores críticos.
+- Turbopack falló en el proceso de PostCSS y el benchmark histórico rechazó su manifiesto. Quedó pendiente repetir la suite HTTP simulada de webhooks en una instancia desechable. [Detalle](CONTEXTO_Y_CONTINUIDAD.md#2026-12-04--codex--publicación-del-estado-de-vark-ai)

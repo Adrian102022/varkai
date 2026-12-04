@@ -105,16 +105,29 @@
     display: grid;
     min-height: 3.625rem;
     place-items: center;
+    overflow: hidden;
     border: 1px solid var(--color-action);
     border-radius: var(--radius-control);
     background: var(--color-mist);
     padding: 0.375rem 3.5rem;
     text-align: center;
+    touch-action: none;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .vark-authorize-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-mint);
+    transform-origin: left center;
+    pointer-events: none;
   }
 
   .vark-authorize-track::after {
     position: absolute;
+    z-index: 1;
     inset: 0.25rem 0.25rem 0.25rem auto;
     width: 3rem;
     border: 1px dashed var(--color-focus);
@@ -124,14 +137,17 @@
   }
 
   .vark-authorize-label {
+    position: relative;
+    z-index: 1;
     color: var(--color-action);
     font-size: 0.875rem;
     font-weight: 650;
+    pointer-events: none;
   }
 
   .vark-authorize-handle {
     position: absolute;
-    z-index: 1;
+    z-index: 2;
     inset: 0.25rem auto 0.25rem 0.25rem;
     display: grid;
     width: 3rem;
@@ -140,11 +156,14 @@
     background: var(--color-action);
     color: var(--color-paper);
     cursor: grab;
-    touch-action: pan-y;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   .vark-authorize-track[data-dragging="true"] .vark-authorize-handle { cursor: grabbing; }
-  .vark-authorize-track[data-dragging="true"] .vark-authorize-label { opacity: 0.4; }
+  .vark-authorize-track[data-dragging="true"] .vark-authorize-label { opacity: 0.75; }
 
   .ui-page-title {
     font-size: clamp(1.75rem, 1.52rem + 1vw, 2.65rem);

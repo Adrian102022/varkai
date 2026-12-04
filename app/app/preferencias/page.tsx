@@ -16,7 +16,7 @@ export default async function PreferencesPage({ searchParams }: {
     searchParams,
   ]);
   const business = isCustomerId(negocio) ? negocio : undefined;
-  return <main className="mx-auto max-w-3xl space-y-5 p-4 sm:p-8">
+  return <main className="mx-auto max-w-3xl space-y-5 p-4 pb-24 sm:p-8 sm:pb-24">
     <Link className="ui-button ui-button-ghost" href={{ pathname: "/app", query: business ? { negocio: business } : {} }}>Volver a Resumen</Link>
     <PageHeader title="Mis preferencias" />
     {estado === "guardado" && <p role="status" className="ui-alert ui-alert-success">Preferencia guardada.</p>}

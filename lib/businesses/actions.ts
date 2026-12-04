@@ -49,6 +49,7 @@ export async function saveBusinessSettings(
   });
   if (error) return { error: error.code === "42501" ? "Tu cuenta ya no puede cambiar la configuración." : "Revisa los datos del negocio e inténtalo de nuevo." };
 
+  revalidatePath("/app", "layout");
   for (const path of ["/app", "/app/negocio", "/app/acuerdos"]) revalidatePath(path);
   return { message: "Configuración guardada." };
 }
@@ -76,6 +77,7 @@ export async function manageBusinessTeam(
     if (error.code === "PT409") return { error: "Esta cuenta ya pertenece al negocio." };
     return { error: "No se pudo actualizar el equipo. Revisa tus permisos e inténtalo de nuevo." };
   }
+  revalidatePath("/app", "layout");
   revalidatePath("/app/negocio");
   const messages = { invite: "Invitación disponible en VARK AI.", cancel: "Invitación cancelada.",
     role: "Permiso actualizado.", remove: "Acceso retirado." };
@@ -89,6 +91,7 @@ export async function acceptBusinessInvitation(
   if (!isCustomerId(invitation)) return { error: "La invitación no está disponible." };
   const { data, error } = await supabase.rpc("accept_business_invitation", { p_invitation: invitation });
   if (error || !isCustomerId(data)) return { error: "Revisa que la invitación siga vigente y que hayas confirmado este correo." };
+  revalidatePath("/app", "layout");
   revalidatePath("/app");
   redirect("/app?" + new URLSearchParams({ negocio: data }));
 }

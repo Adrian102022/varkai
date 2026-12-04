@@ -2,7 +2,7 @@
 
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { cancelOffer as cancelProposal, confirmOffer, interpretTurn } from "@/lib/ai/actions";
-import type { Reply } from "@/lib/ai/contracts";
+import type { AssistantContext, Reply } from "@/lib/ai/contracts";
 import { isCustomerId } from "@/lib/domain/customers/rules";
 import { localVerifyEnabled } from "@/lib/payments/providers";
 import { mintAccessToken, sampleRate, turnsUrl } from "./cartesia";
@@ -58,9 +58,9 @@ async function withSpeech(business: string, reply: Reply, confirmation = false, 
 }
 
 /** La transcripción final entra al mismo contrato de Intelligence que el teclado. Nunca autoriza. */
-export async function interpretVoiceTurn(business: string, scope: string, transcript: string): Promise<VoiceReply> {
+export async function interpretVoiceTurn(business: string, scope: string, transcript: string, context?: AssistantContext): Promise<VoiceReply> {
   const text = typeof transcript === "string" ? transcript.replace(/\s+/g, " ").trim() : "";
-  const reply = await interpretTurn(business, scope, text);
+  const reply = await interpretTurn(business, scope, text, context);
   return withSpeech(business, reply);
 }
 

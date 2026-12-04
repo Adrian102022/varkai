@@ -14,7 +14,10 @@ import { checkoutPageSize, listCheckoutOperations, readCheckoutDebts, readChecko
 import { customerUrl, isCustomerId } from "@/lib/domain/customers/rules";
 import { debtCustomerOptions, listDebts, readDebt } from "@/lib/domain/debts/store";
 import { PayPanel } from "@/components/checkout/codi-qr-panel";
+import { ActivePaymentsPanel } from "@/components/checkout/active-payments";
 import { PaymentAutoRefresh } from "@/components/checkout/payment-auto-refresh";
+import { PaymentDetailRealtimeBridge } from "@/components/checkout/payment-sync";
+import { readActivePaymentSnapshot } from "@/lib/payments/active";
 import { readPeyCheckoutStatus } from "@/lib/payments/pey-server";
 import { localSimulationAvailable } from "@/lib/payments/providers";
 import { readPayQrImage } from "@/lib/payments/qr-image";
@@ -48,7 +51,8 @@ export default async function CheckoutPage({ searchParams }: {
   const draftId = capturing && isCustomerId(params.borrador) ? params.borrador : undefined;
   const draft = draftId ? await readAiCheckoutDraft(supabase, businessId, draftId) : null;
   // La simulación y el cobro real se excluyen: la simulación solo existe en loopback y sin Pey activo.
-  const simulation = (capturing || paymentId) ? await localSimulationAvailable() : false;
+  const showActivePayments = capturing || paymentsTab;
+  const simulation = (capturing || paymentsTab || paymentId) ? await localSimulationAvailable() : false;
   const peyStatus = capturing && !simulation && !draftId ? await readPeyCheckoutStatus(businessId) : null;
   const verifyMode = !capturing ? undefined : simulation ? "local" as const : peyStatus?.available ? "pey" as const : undefined;
   const coDiUnavailableReason = draftId
@@ -57,12 +61,15 @@ export default async function CheckoutPage({ searchParams }: {
   const verifyEnabled = verifyMode !== undefined;
   const selectedDebt = draft?.debt ?? (isCustomerId(params.adeudo) ? params.adeudo : undefined);
   const page = typeof params.pagina === "string" && /^[1-9]\d{0,6}$/.test(params.pagina) ? Number(params.pagina) : 1;
-  const [operation, operations, customers, payments, payment, openDebts, overdueDebts, focusDebt] = await Promise.all([
+  // eslint-disable-next-line react-hooks/purity -- Hora de la petición autenticada para hidratar los vencimientos.
+  const observedAt = Date.now();
+  const [operation, operations, customers, payments, payment, activeSnapshot, openDebts, overdueDebts, focusDebt] = await Promise.all([
     operationId ? readCheckoutOperation(supabase, businessId, operationId) : null,
     history ? listCheckoutOperations(supabase, businessId, page) : null,
     capturing ? debtCustomerOptions(supabase, businessId) : null,
     paymentsTab ? listRequests(supabase, businessId, page) : null,
     paymentId ? readRequest(supabase, businessId, paymentId) : null,
+    showActivePayments ? readActivePaymentSnapshot(supabase, businessId, simulation, observedAt) : null,
     verifyEnabled ? listDebts(supabase, businessId, { status: "vigentes", size: 100 }) : null,
     verifyEnabled ? listDebts(supabase, businessId, { status: "vencido", size: 100 }) : null,
     verifyEnabled && selectedDebt ? readDebt(supabase, businessId, selectedDebt) : null,
@@ -73,8 +80,6 @@ export default async function CheckoutPage({ searchParams }: {
   const payRequest = payment?.request.data;
   const presentation = payment?.presentation.data ?? null;
   const qrAttempt = payment?.attempt.data ?? null;
-  // eslint-disable-next-line react-hooks/purity -- Hora de la petición autenticada para hidratar los vencimientos.
-  const observedAt = Date.now();
   const providerDeadline = qrAttempt ? qrDeadline(qrAttempt.finished_at, qrAttempt.expiration_seconds) : null;
   const deadline = Math.min(Date.parse(payRequest?.expires_at ?? ""), providerDeadline ?? Infinity);
   const qrImage = payRequest && payRequest.state === "pending" && observedAt < deadline
@@ -100,7 +105,15 @@ export default async function CheckoutPage({ searchParams }: {
         <Link href={listUrl} aria-current={history ? "page" : operationId ? "location" : undefined}>Historial</Link>
         <Link href={checkoutUrl(businessId, { vista: "pagos" })} aria-current={paymentsTab ? "page" : paymentId ? "location" : undefined}>Pagos</Link>
       </nav>
-      {(operation?.error || operations?.error || customers?.error || payments?.error || payment?.request.error || debts.error || openDebts?.error || overdueDebts?.error) && <p role="alert" className="ui-alert ui-alert-error">Algunos datos no se pudieron cargar. Vuelve a intentar.</p>}
+      {(operation?.error || operations?.error || customers?.error || payments?.error || payment?.request.error || activeSnapshot?.error || debts.error || openDebts?.error || overdueDebts?.error) && <p role="alert" className="ui-alert ui-alert-error">Algunos datos no se pudieron cargar. Vuelve a intentar.</p>}
+      {showActivePayments && activeSnapshot && !activeSnapshot.error && (
+        <ActivePaymentsPanel
+          business={businessId}
+          items={activeSnapshot.items}
+          observedAt={observedAt}
+          initialFingerprint={activeSnapshot.fingerprint}
+        />
+      )}
       {draftId && (draft
         ? <p className="ui-alert bg-info-bg text-info-text">Borrador de VARK Intelligence. Revisa los datos antes de registrar el cobro.</p>
         : <p role="alert" className="ui-alert ui-alert-error">El borrador venció o los datos cambiaron. Puedes preparar otro desde el asistente.</p>)}
@@ -121,6 +134,7 @@ export default async function CheckoutPage({ searchParams }: {
       />}
       {payments?.data && <VerifyHistory rows={payments.data} business={businessId} page={page}
         more={(payments.count ?? 0) > page * verifyPageSize} observedAt={observedAt} />}
+      {payRequest && <PaymentDetailRealtimeBridge business={businessId} paymentId={payRequest.id} />}
       {payRequest && <PaymentAutoRefresh key={payRequest.id} business={businessId} paymentId={payRequest.id} state={payRequest.state}
         attempt={qrAttempt?.status ?? null} expiresAt={payRequest.expires_at} events={payment?.events.count ?? 0} provider={payRequest.provider} />}
       {payRequest && (payment?.attempt.error || payment?.presentation.error

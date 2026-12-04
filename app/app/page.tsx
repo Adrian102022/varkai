@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BusinessSelector } from "@/components/business-selector";
+import { ActivePaymentsPanel } from "@/components/checkout/active-payments";
 import { DueDebts, RecentActivity } from "@/components/dashboard/collection-panels";
 import { DebtDistribution } from "@/components/dashboard/debt-distribution";
 import { DashboardSkeleton } from "@/components/motion/dashboard-skeleton";
@@ -18,6 +19,8 @@ import { checkoutUrl } from "@/lib/domain/checkout/rules";
 import { countCustomersWithBalance, countRecentPayments, readRecentActivity } from "@/lib/domain/debts/dashboard";
 import { debtUrl, mxn } from "@/lib/domain/debts/rules";
 import { debtOverview, listDebts } from "@/lib/domain/debts/store";
+import { readActivePaymentSnapshot } from "@/lib/payments/active";
+import { localSimulationAvailable } from "@/lib/payments/providers";
 import { voiceState } from "@/lib/voice/server";
 
 export const metadata = {
@@ -94,13 +97,17 @@ async function DashboardAccount({ supabase, user }: WorkspaceSession) {
 }
 
 async function DashboardBody({ supabase, businessId }: { supabase: WorkspaceSession["supabase"]; businessId: string }) {
-  const [overview, customers, recentPayments, activity, overdue, upcoming] = await Promise.all([
+  const includeLocal = await localSimulationAvailable();
+  // eslint-disable-next-line react-hooks/purity -- Hora de la petición autenticada para hidratar cobros activos.
+  const observedAt = Date.now();
+  const [overview, customers, recentPayments, activity, overdue, upcoming, activeSnapshot] = await Promise.all([
     debtOverview(supabase, businessId),
     countCustomersWithBalance(supabase, businessId),
     countRecentPayments(supabase, businessId),
     readRecentActivity(supabase, businessId),
     listDebts(supabase, businessId, { status: "vencido", size: 3 }),
     listDebts(supabase, businessId, { status: "vigentes", size: 3 }),
+    readActivePaymentSnapshot(supabase, businessId, includeLocal, observedAt),
   ]);
 
   const summary = overview.data;
@@ -158,6 +165,16 @@ async function DashboardBody({ supabase, businessId }: { supabase: WorkspaceSess
         </div>
         {hasMetricError && <p role="alert" className="ui-alert ui-alert-error">Algunos indicadores no están disponibles.</p>}
       </section>
+
+      {!activeSnapshot.error && (
+        <ActivePaymentsPanel
+          business={businessId}
+          items={activeSnapshot.items}
+          observedAt={observedAt}
+          initialFingerprint={activeSnapshot.fingerprint}
+          compact
+        />
+      )}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:gap-5">
         <DueDebts businessId={businessId} overdue={overdue.data} upcoming={upcoming.data} />

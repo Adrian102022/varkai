@@ -87,3 +87,11 @@ Impeccable y UI/UX Pro Max guiaron la revisión de reflujo y contraste. Design T
 ## 2026-12-03 · Codex · PR #8 integrado en el proyecto principal
 
 React Best Practices orientó la revisión de la carga conjunta y el conteo en una sola consulta. Impeccable y Design Taste Frontend guiaron la revisión de la jerarquía y el comportamiento adaptable sobre las superficies existentes. Humanizer se usó en la documentación. El detector estático no reportó hallazgos. En Chromium se comprobó el reflujo a cinco anchos y el cambio de negocio con datos ficticios.
+
+## 2026-12-04 · VARK AI Experience (botón flotante y mini chat global)
+
+Impeccable y Design Taste Frontend orientaron la integración del lanzador flotante y el panel del mini chat con la paleta petróleo, menta y papel del sistema operativo existente. Emil Design Engineering definió la apertura origin-aware desde la esquina inferior derecha (`scale(0.96)` y desplazamiento breve con soporte para movimiento reducido) y la respuesta táctil de los controles. Humanizer guió los textos de bienvenida, contexto por sección y mensajes en español de México. En navegador con cuenta ficticia local se revisaron escritorio y móvil (`390x844`), foco por teclado, VARK Confirm y ajuste posterior del placeholder y separación del compositor móvil.
+
+## 2026-12-04 · VARK Confirm táctil y panel multidispositivo VARK Pay
+
+Emil Design Engineering e Impeccable guiaron la corrección del deslizador táctil de VARK Confirm (`touch-action: none`, barra proporcional `.vark-authorize-fill` y retroceso al cancelar) para mantener la respuesta continua del gesto y conservar la alternativa accesible y la legibilidad en movimiento reducido. Design Taste Frontend y Humanizer orientaron el panel `Cobros CoDi activos` en `/app/cobros` y `/app` con jerarquía centrada en estado, importe, referencia copiable, vigencia en vivo y vista ampliada del QR sin introducir ruido visual ni romper `WorkspaceShell`. En navegador se comprobó el arrastre en viewport móvil `390x844`, el cambio de estado de red y sincronización en vivo y el contraste de foco (`tests/ui/focus-contrast.mjs`). Queda pendiente probar el gesto táctil físico en Android Chrome e iPhone Safari reales.

@@ -1,5 +1,8 @@
 import type { DraftIntent } from "./language";
 import type { Installment } from "../domain/agreements/rules";
+import type { AssistantContext } from "./context";
+
+export type { AssistantContext };
 
 export type Choice = { label: string; detail?: string; href?: string };
 export type OfferKind = "customer" | "debt" | "payment" | "checkout" | "agreement" | "reversal";
@@ -26,6 +29,7 @@ export type Reply = {
   choose?: boolean;
   link?: { href: string; label: string };
   offer?: Proposal;
+  redirectTo?: string;
   reopen?: boolean;
   error?: boolean;
   /** Operación crítica prohibida: no se ofrece ninguna forma de continuar. */
@@ -40,6 +44,7 @@ export type CheckoutDraft = {
   method?: "codi" | "efectivo";
   debtOnly?: "true";
 };
+export type TurnMemory = { u: string; a: string; op?: string };
 export type Slots = {
   customer?: string;
   debt?: string;
@@ -48,6 +53,7 @@ export type Slots = {
   review?: DraftIntent;
   selection?: { type: "customer" | "debt" | "payment"; ids: string[] };
   sale?: Pick<CheckoutDraft, "amount" | "concept" | "customer"> & { day: string };
+  turns?: TurnMemory[];
 };
 export type Prepared = { kind: OfferKind; payload: Record<string, string | Installment[]>; card: Card };
 export type ToolResult = { reply: Reply; slots: Slots; prepared?: Prepared };

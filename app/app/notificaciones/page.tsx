@@ -28,7 +28,7 @@ export default async function NotificationsPage({ searchParams }: {
     listDebts(supabase, business, { status: "vencido", size: 10 }),
     listAgreements(supabase, business, { mode: "today", size: 10 }),
   ]);
-  return <main className="mx-auto max-w-3xl space-y-5 p-4 sm:p-8">
+  return <main className="mx-auto max-w-3xl space-y-5 p-4 pb-24 sm:p-8 sm:pb-24">
     <Link className="ui-button ui-button-ghost" href={"/app?" + new URLSearchParams({ negocio: business })}>Volver a Resumen</Link>
     <PageHeader title="Notificaciones de cobranza" description={active.business.name} />
     {debts.error || agreements.error ? <p role="alert" className="ui-alert ui-alert-error">No pudimos cargar los avisos del negocio.</p>

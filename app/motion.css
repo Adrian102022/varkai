@@ -79,10 +79,23 @@
       animation: vark-enter var(--motion-normal) var(--motion-ease) backwards;
     }
 
+    .vark-fab {
+      animation: vark-enter var(--motion-normal) var(--motion-ease) backwards;
+      transition: background-color var(--motion-fast) var(--motion-ease), scale var(--motion-instant) var(--motion-ease), translate var(--motion-fast) var(--motion-ease);
+    }
+
+    .vark-fab:active:not(:disabled) { scale: 0.97; }
+
+    .vark-mini-chat {
+      transform-origin: bottom right;
+      animation: vark-popover-enter var(--motion-normal) var(--motion-ease) backwards;
+    }
+
     .vark-motion-page { animation: vark-fade var(--motion-normal) var(--motion-ease) backwards; }
     .vark-hero-preview { animation: vark-enter var(--motion-smooth) var(--motion-ease) var(--motion-stagger) backwards; }
     .vark-confirm-summary { animation: vark-enter var(--motion-normal) var(--motion-ease) backwards; }
-    .vark-authorize-track[data-dragging="false"] .vark-authorize-handle {
+    .vark-authorize-track[data-dragging="false"] .vark-authorize-handle,
+    .vark-authorize-track[data-dragging="false"] .vark-authorize-fill {
       transition: transform var(--motion-normal) var(--motion-ease);
     }
     .vark-authorize-label { transition: opacity var(--motion-fast) var(--motion-ease); }
@@ -157,6 +170,10 @@
 
   .vark-motion-exit { animation: vark-exit max(1ms, var(--motion-fast)) var(--motion-ease) forwards; }
 
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .vark-fab:hover:not(:disabled) { translate: 0 -1px; }
+  }
+
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .vark-nav-link:hover [data-motion-icon] { translate: 2px 0; }
     .vark-motion-lift { transition: translate var(--motion-fast) var(--motion-ease); }
@@ -172,6 +189,11 @@
 @keyframes vark-enter {
   from { opacity: 0.72; translate: 0 var(--motion-travel); }
   to { opacity: 1; translate: none; }
+}
+
+@keyframes vark-popover-enter {
+  from { opacity: 0.75; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes vark-exit {

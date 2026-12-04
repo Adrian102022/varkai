@@ -15,6 +15,14 @@ export type QrAttempt = {
   qr_string: string | null; qr_image: string | null; started_at: string; finished_at: string | null;
 };
 export type PayPresentation = { channel: PayChannel; concept: string; phone_last_four: string | null };
+export type ActivePaymentItem = {
+  request: PaymentRequest;
+  attempt: QrAttempt | null;
+  presentation: PayPresentation | null;
+  qrImage: string | null;
+  deadline: number;
+  displayState: string;
+};
 
 const fields = "id,reference,provider,state,method,currency,amount::text,sale_amount::text,debt_amount::text,operation_id,debt_id,created_at,expires_at,confirmed_at,customer:customers(name)";
 export const verifyPageSize = 20;

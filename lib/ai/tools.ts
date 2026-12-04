@@ -12,10 +12,11 @@ import { agreementUrl, decimal, divideSchedule, maxInstallments, reminderText, t
 import { listAgreements, readInstallments } from "@/lib/domain/agreements/store";
 import { prepareAgreement } from "@/lib/domain/agreements/prepare";
 import type { Choice, Reply, Slots, ToolResult } from "./contracts";
-import { plain, previousWeek, type DraftIntent, type Operation, type Plan } from "./language";
+import { unsupportedReplyForSection, type AssistantSection } from "./context";
+import { plain, previousWeek, shiftDay, type DraftIntent, type Operation, type Plan } from "./language";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
-type Context = { supabase: Client; business: string; day: string; slots: Slots };
+type Context = { supabase: Client; business: string; day: string; slots: Slots; section?: AssistantSection };
 type Tool = (context: Context, input: DraftIntent) => Promise<ToolResult>;
 
 const maxOptions = 5;
@@ -26,7 +27,13 @@ const stamp = (value: string) => dateTime.format(new Date(value));
 const author = (context: Context, reply: Reply, slots = context.slots): ToolResult => ({ reply, slots });
 const cleanIntent = (intent: DraftIntent) => Object.fromEntries(Object.entries(intent).filter(([, value]) => value !== undefined)) as DraftIntent;
 const normalizeName = (value?: string) => normalizeCustomerText(value).slice(0, 120);
-const finish = (slots: Slots): Slots => ({ customer: slots.customer, debt: slots.debt, payment: slots.payment, sale: slots.sale });
+const finish = (slots: Slots): Slots => ({
+  customer: slots.customer,
+  debt: slots.debt,
+  payment: slots.payment,
+  sale: slots.sale,
+  turns: slots.turns,
+});
 const cents = (value: string) => {
   const [integer, fraction = ""] = value.split(".");
   return BigInt(integer + fraction.padEnd(2, "0"));
@@ -73,7 +80,7 @@ async function resolveCustomer(context: Context, input: DraftIntent) {
             "Encontré fichas con ese nombre de pila. Elige la correcta o escribe el nombre completo.") };
         }
       }
-      return { answer: clarify(context, { ...input, customer: undefined }, "No encontré a ese cliente en este negocio. ¿Con qué nombre está registrado?") };
+      return { answer: clarify(context, { ...input, customer: name }, `No encontré a ${name} en los clientes de este negocio. ¿Quieres darlo de alta primero o está registrado con otro nombre?`) };
     }
     const write = ["debt", "payment", "checkout", "agreementPromise", "agreementPlan", "agreementChange"].includes(input.operation);
     if (candidates.length === 1 && (result.count ?? 0) <= matches.length && (!write || exact.length === 1)) return { customer: candidates[0] };
@@ -165,8 +172,13 @@ const prepareDebt: Tool = async (context, input) => {
   const due = input.due ?? "";
   const next = { ...input, customer: undefined };
   if (!amount) return clarify(updated, next, "¿Cuál es el importe exacto del adeudo?");
-  if (!concept || concept.length > 120 || !validDueDate(due)) {
-    return clarify(updated, next, "Indica el concepto y la fecha de vencimiento que falten. Por ejemplo «Por reparación vence mañana».");
+  if (!concept || concept.length > 120) {
+    return clarify(updated, next, !validDueDate(due)
+      ? "Indica el concepto y la fecha de vencimiento que falten. Por ejemplo «Por reparación vence mañana»."
+      : "¿Cuál es el concepto del adeudo?");
+  }
+  if (!validDueDate(due)) {
+    return clarify(updated, next, "¿Para qué fecha vence el adeudo? Por ejemplo «vence mañana» o «vence el viernes».");
   }
   const overview = checked(await debtOverview(context.supabase, context.business, customer.id));
   return {
@@ -265,8 +277,11 @@ const prepareCheckout: Tool = async (context, input) => {
   if (input.debtOnly) payload.debtOnly = "true";
   if (allocation && debt && current !== undefined) Object.assign(payload, { allocation, debt, balance: current });
   return {
-    ...author(scoped, { message: "Revisa el borrador. Al confirmarlo podrás continuar en el punto de cobro." },
-      { ...finish(scoped.slots), sale: input.debtOnly ? scoped.slots.sale : { amount, concept, customer: customer?.id, day: context.day } }),
+    ...author(scoped, {
+      message: method === "codi"
+        ? "Revisa los datos del cobro CoDi. Al confirmar en VARK Confirm se generará el código QR."
+        : "Revisa el borrador. Al confirmarlo podrás continuar en el punto de cobro.",
+    }, { ...finish(scoped.slots), sale: input.debtOnly ? scoped.slots.sale : { amount, concept, customer: customer?.id, day: context.day } }),
     prepared: { kind: "checkout", payload, card: {
       title: input.composed ? "Preparar cobro compuesto" : method === "codi" ? "Preparar solicitud CoDi" : "Preparar cobro",
       customer: customer?.name, concept, amount: decimalFromCents(total),
@@ -326,26 +341,109 @@ const paymentStatus: Tool = async (context, input) => {
 };
 
 type Income = { sales: string; payments: string; total: string };
+const sumDecimal = (values: string[]) => decimalFromCents(values.reduce((acc, val) => acc + cents(val || "0.00"), BigInt(0)));
+
+const debtorRankings: Tool = async (context, input) => {
+  const { supabase, business } = context;
+  const [debtsRes, overviewRes] = await Promise.all([
+    listDebts(supabase, business, { openOnly: true, size: 100 }),
+    debtOverview(supabase, business),
+  ]);
+  const openDebts = checked(debtsRes);
+  const overview = checked(overviewRes);
+  if (!openDebts.length) {
+    return author(context, {
+      message: "No hay clientes con saldo pendiente en este momento.",
+      metrics: [{ label: "Saldo por cobrar", value: mxn(overview.total_pending) }],
+    });
+  }
+  const byCustomer = new Map<string, { id: string; name: string; total: bigint; count: number; overdue: number; nextDue: string }>();
+  for (const row of openDebts) {
+    const existing = byCustomer.get(row.client_id);
+    const amount = cents(row.pending_amount);
+    const isOverdue = row.status === "vencido";
+    if (!existing) {
+      byCustomer.set(row.client_id, {
+        id: row.client_id,
+        name: row.client_name,
+        total: amount,
+        count: 1,
+        overdue: isOverdue ? 1 : 0,
+        nextDue: row.due_date,
+      });
+    } else {
+      existing.total += amount;
+      existing.count += 1;
+      if (isOverdue) existing.overdue += 1;
+      if (row.due_date < existing.nextDue) existing.nextDue = row.due_date;
+    }
+  }
+  const sorted = [...byCustomer.values()].sort((a, b) => (b.total > a.total ? 1 : b.total < a.total ? -1 : a.nextDue.localeCompare(b.nextDue)));
+  const isRanking = input.operation === "topDebtors";
+  const top = sorted[0];
+  const rows: Choice[] = sorted.slice(0, maxOptions).map(entry => ({
+    label: entry.name + " · " + mxn(decimalFromCents(entry.total)),
+    detail: entry.count + (entry.count === 1 ? " adeudo pendiente" : " adeudos pendientes")
+      + (entry.overdue ? " (" + entry.overdue + " vencido" + (entry.overdue > 1 ? "s" : "") + ")" : "")
+      + " · próx. " + dayLabel(entry.nextDue),
+    href: customerUrl(business, { vista: "detalle", cliente: entry.id }),
+  }));
+  return author(context, {
+    message: isRanking
+      ? `${top.name} es quien más te debe con ${mxn(decimalFromCents(top.total))} (${sorted.length} cliente(s) con saldo abierto).`
+      : `Tienes ${sorted.length} cliente(s) con saldo pendiente por un total de ${mxn(overview.total_pending)}.`,
+    metrics: isRanking
+      ? [
+          { label: "Mayor saldo", value: top.name + " · " + mxn(decimalFromCents(top.total)) },
+          { label: "Saldo total", value: mxn(overview.total_pending) },
+          { label: "Clientes pendientes", value: String(sorted.length) },
+        ]
+      : [
+          { label: "Clientes con saldo", value: String(sorted.length) },
+          { label: "Saldo por cobrar", value: mxn(overview.total_pending) },
+          { label: "Adeudos vencidos", value: String(overview.overdue_count) },
+        ],
+    rows,
+    link: { href: debtUrl(business, {}), label: "Ver adeudos" },
+  });
+};
+
 const businessReport: Tool = async (context, input) => {
   const { supabase, business, day } = context;
   const summary = input.operation === "summary";
-  const [income, receivables, activity] = await Promise.all([
+  const recentWindow = input.operation === "income" && (input.period === "recent" || input.lastWeek || input.period === "last_week");
+  const recentDays = recentWindow ? Array.from({ length: 7 }, (_, index) => shiftDay(day, -index)) : [];
+
+  const [income, receivables, activity, recentIncomes] = await Promise.all([
     summary || input.operation === "income" ? supabase.rpc("ai_income_day", { p_business: business, p_day: day }) : null,
     summary || input.operation === "receivables" ? debtOverview(supabase, business) : null,
     summary || input.operation === "activity" ? readRecentActivity(supabase, business) : undefined,
+    recentWindow ? Promise.all(recentDays.map(targetDay => supabase.rpc("ai_income_day", { p_business: business, p_day: targetDay }))) : null,
   ]);
   if (activity === null) throw new Error("data_unavailable");
   const amounts = income ? checked(income) as Income : null;
   const pending = receivables ? checked(receivables) : null;
+  const weekTotals = recentIncomes ? recentIncomes.map(res => checked(res) as Income) : null;
+  const weekTotal = weekTotals ? sumDecimal(weekTotals.map(entry => entry.total)) : null;
+  const weekSales = weekTotals ? sumDecimal(weekTotals.map(entry => entry.sales)) : null;
+  const weekPayments = weekTotals ? sumDecimal(weekTotals.map(entry => entry.payments)) : null;
+
   return author(context, {
     message: summary ? "Corte del " + dayLabel(day) + ". Los cobros pendientes quedan fuera del ingreso registrado."
+      : weekTotal !== null ? "Cobros registrados en los últimos 7 días (incluyendo hoy " + dayLabel(day) + ")."
       : income ? "Ingresos registrados el " + dayLabel(day) + "."
       : receivables ? "Saldo pendiente del negocio al momento de la consulta."
       : activity?.length ? "Últimos registros de adeudos y abonos." : "Todavía no hay actividad de adeudos o abonos.",
     metrics: [
-      ...(amounts ? [{ label: "Ingreso del día", value: mxn(amounts.total) },
+      ...(weekTotal !== null && weekSales !== null && weekPayments !== null ? [
+        { label: "Cobrado (7 días)", value: mxn(weekTotal) },
+        { label: "Ventas (7 días)", value: mxn(weekSales) },
+        { label: "Abonos (7 días)", value: mxn(weekPayments) },
+      ] : []),
+      ...(amounts ? [{ label: "Ingreso de hoy", value: mxn(amounts.total) },
         { label: "Ventas y servicios", value: mxn(amounts.sales) }, { label: "Abonos netos", value: mxn(amounts.payments) }] : []),
       ...(pending ? [{ label: "Saldo por cobrar", value: mxn(pending.total_pending) },
+        { label: "Adeudos pendientes", value: String(pending.pending_count) },
         { label: "Adeudos vencidos", value: String(pending.overdue_count) }] : []),
     ],
     rows: activity?.map(entry => ({ label: entry.customer + " · " + entry.concept,
@@ -427,6 +525,7 @@ const agreementForCustomer: Tool = async (context, input) => {
 
 const tools: Record<Operation, Tool> = {
   search: searchCustomer, history: customerHistory, balance: customerHistory, overdue,
+  topDebtors: debtorRankings, pendingCustomers: debtorRankings,
   customers: prepareCustomer, debt: prepareDebt, payment: preparePayment,
   checkout: prepareCheckout, status: paymentStatus,
   income: businessReport, receivables: businessReport, activity: businessReport, summary: businessReport,
@@ -456,7 +555,13 @@ async function runSelection(context: Context, index: number): Promise<ToolResult
 
 export function runTool(context: Context, plan: Plan): Promise<ToolResult> {
   if (plan.kind === "choice") return runSelection(context, plan.index);
-  if (plan.kind === "cancel") return Promise.resolve(author(context, { message: "Contexto de la conversación descartado." }, {}));
+  if (plan.kind === "reply") {
+    const kept = plan.clearPending
+      ? { customer: context.slots.customer, debt: context.slots.debt, payment: context.slots.payment, sale: context.slots.sale, turns: context.slots.turns }
+      : context.slots;
+    return Promise.resolve(author(context, { message: plan.message }, kept));
+  }
+  if (plan.kind === "cancel") return Promise.resolve(author(context, { message: "Entendido, dejé pendiente esa operación sin registrar nada." }, { turns: context.slots.turns }));
   if (plan.kind === "blocked") return Promise.resolve(author(context, { message: "Las operaciones se autorizan desde su tarjeta. Los pagos digitales dependen de la evidencia de VARK Verify." }, finish(context.slots)));
   if (plan.kind === "intent") {
     const slots = finish(context.slots);
@@ -477,5 +582,5 @@ export function runTool(context: Context, plan: Plan): Promise<ToolResult> {
     }
     return runIntent({ ...context, slots }, { ...draft, ...validFields });
   }
-  return Promise.resolve(author(context, { message: "No pude identificar la operación. Prueba «¿Cuánto me debe María?» o «Corte de hoy»." }, finish(context.slots)));
+  return Promise.resolve(author(context, { message: unsupportedReplyForSection(context.section) }, finish(context.slots)));
 }
