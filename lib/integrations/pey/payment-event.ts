@@ -1,7 +1,9 @@
 import "server-only";
+import { decimalAmount } from "./decimal-amount.ts";
 
 const eventTypes = ["codi.qr.payment_received", "codi.pn.payment_received"] as const;
 const ulid = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 type EventType = (typeof eventTypes)[number];
 
 type PaymentEvent = {
@@ -10,8 +12,10 @@ type PaymentEvent = {
   amount: string;
   paid_at: string;
   bank_reference: string;
+  concept: string;
   provider_key: string;
   external_request: string | null;
+  vark_request: string | null;
   recipient: string | null;
 };
 
@@ -28,23 +32,8 @@ function isEventType(value: string): value is EventType {
   return eventTypes.some((type) => type === value);
 }
 
-function decimalAmount(source: string | undefined) {
-  const match = source?.match(/^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i);
-  if (!match) return null;
-
-  const [, whole, fraction = "", exponent = "0"] = match;
-  const significant = (whole + fraction).replace(/^0+/, "");
-  const digits = significant.replace(/0+$/, "");
-  const scale = fraction.length - Number(exponent) - (significant.length - digits.length);
-  if (!digits || !Number.isSafeInteger(scale) || scale > 2 || digits.length - scale > 12) return null;
-
-  if (scale <= 0) return digits + "0".repeat(-scale) + ".00";
-  const padded = digits.padStart(scale + 1, "0");
-  return padded.slice(0, -scale) + "." + padded.slice(-scale).padEnd(2, "0");
-}
-
 export function parsePaymentEvent(body: Uint8Array):
-  { kind: "invalid" | "ignored" } | { kind: "payment"; event: PaymentEvent } {
+  { kind: "invalid"; field: string } | { kind: "ignored" } | { kind: "payment"; event: PaymentEvent } {
   const amounts = new WeakMap<object, string>();
   let payload: unknown;
   try {
@@ -55,20 +44,35 @@ export function parsePaymentEvent(body: Uint8Array):
         return value;
       });
   } catch {
-    return { kind: "invalid" };
+    return { kind: "invalid", field: "body" };
   }
 
-  if (!isRecord(payload) || !hasText(payload.type, 128)) return { kind: "invalid" };
+  if (!isRecord(payload) || !hasText(payload.type, 128)) return { kind: "invalid", field: "type" };
   if (!isEventType(payload.type)) return { kind: "ignored" };
 
   const { type, transactionId, datePaid, numRef, apiKeyId, bankAccountId, concept, metadata, codiQrId } = payload;
   const amount = decimalAmount(amounts.get(payload));
-  if (typeof transactionId !== "string" || !ulid.test(transactionId) || !amount
-    || typeof datePaid !== "number" || !Number.isSafeInteger(datePaid) || datePaid <= 0 || datePaid > 253402300799
-    || !hasText(numRef, 128) || !hasText(apiKeyId, 200) || typeof concept !== "string" || !isRecord(metadata)
-    || (bankAccountId !== undefined && (typeof bankAccountId !== "string" || !ulid.test(bankAccountId)))
-    || (type === "codi.qr.payment_received" && !hasText(codiQrId, 200))) {
-    return { kind: "invalid" };
+  if (typeof transactionId !== "string" || !ulid.test(transactionId)) return { kind: "invalid", field: "transactionId" };
+  if (!amount) return { kind: "invalid", field: "amount" };
+  if (typeof datePaid !== "number" || !Number.isSafeInteger(datePaid) || datePaid <= 0 || datePaid > 253402300799) {
+    return { kind: "invalid", field: "datePaid" };
+  }
+  if (!hasText(numRef, 128)) return { kind: "invalid", field: "numRef" };
+  if (typeof apiKeyId !== "string" || !ulid.test(apiKeyId)) return { kind: "invalid", field: "apiKeyId" };
+  if (typeof concept !== "string") return { kind: "invalid", field: "concept" };
+  if (!isRecord(metadata)) return { kind: "invalid", field: "metadata" };
+  // Pey envía null cuando el QR usa la cuenta CoDi asociada a la clave.
+  const implicitQrAccount = type === "codi.qr.payment_received" && bankAccountId === null;
+  if (bankAccountId !== undefined && !implicitQrAccount && (typeof bankAccountId !== "string" || !ulid.test(bankAccountId))) {
+    return { kind: "invalid", field: "bankAccountId" };
+  }
+  if (type === "codi.qr.payment_received" && !hasText(codiQrId, 200)) {
+    return { kind: "invalid", field: "codiQrId" };
+  }
+  const varkRequest = type === "codi.qr.payment_received" && isRecord(metadata.externalMetadata)
+    ? metadata.externalMetadata.varkRequest : undefined;
+  if (varkRequest !== undefined && (typeof varkRequest !== "string" || !uuid.test(varkRequest))) {
+    return { kind: "invalid", field: "varkRequest" };
   }
 
   return {
@@ -79,8 +83,10 @@ export function parsePaymentEvent(body: Uint8Array):
       amount,
       paid_at: new Date(datePaid * 1000).toISOString(),
       bank_reference: numRef,
+      concept,
       provider_key: apiKeyId,
       external_request: type === "codi.qr.payment_received" && typeof codiQrId === "string" ? codiQrId : null,
+      vark_request: typeof varkRequest === "string" ? varkRequest.toLowerCase() : null,
       recipient: typeof bankAccountId === "string" ? bankAccountId : null,
     },
   };

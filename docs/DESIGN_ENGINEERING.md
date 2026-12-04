@@ -54,6 +54,10 @@ Impeccable cargó el contexto y revisó `app` y `components`. Design Taste orien
 
 La revisión de accesibilidad y reflujo se concentró en dos superficies. Impeccable y Design Taste guiaron la presentación del Resumen en la portada. Emil y UI/UX Pro Max se aplicaron al arrastre, su alternativa y el retorno al inicio. Humanizer, Web Design Guidelines y React Best Practices se aplicaron a textos, foco y estado transitorio. Computer Use comprobó el destino y el foco de **Ver cómo funciona**. [Auditoría y pruebas](HOME_Y_CONFIRM.md)
 
+## Recuperación de QR CoDi · 2026-12-03
+
+Humanizer y Design Taste guiaron el mensaje de disponibilidad de QR en el formulario existente. Se revisó por código que se mantenga la revisión del importe y del concepto antes de emitir. La verificación funcional se hizo con el build y pruebas HTTP y SQL con credenciales ficticias. [Flujo de VARK Pay](VARK_PAY.md)
+
 ## 2026-12-02 · Configuración, equipo y reversión de abonos
 
 Se aplicaron Impeccable, Design Taste Frontend, UX Designer y Humanizer a la interfaz. Se reutilizaron WorkspaceShell, los controles del sistema visual y VARK Confirm. En Chromium se verificaron el reflujo de configuración a 390 px, la aceptación de una invitación a 1280 px y la autorización de una reversión con teclado. Se usaron cuentas y movimientos ficticios.

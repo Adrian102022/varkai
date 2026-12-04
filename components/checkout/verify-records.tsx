@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { financialDate } from "@/components/debts/debt-display";
 import { FinancialMotionStatus } from "@/components/motion/feedback";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -9,27 +9,29 @@ import { SectionCard } from "@/components/ui/section-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { checkoutUrl } from "@/lib/domain/checkout/rules";
 import { debtUrl, mxn } from "@/lib/domain/debts/rules";
+import { paymentDisplayState } from "@/lib/payments/refresh";
 import type { PaymentRequest, readRequest } from "@/lib/payments/requests";
 
 const labels: Record<string, string> = {
-  pending: "Pendiente", processing: "Verificando pago", confirmed: "Confirmado", failed: "Fallido",
-  expired: "Expirado", cancelled: "Cancelado", review: "Requiere revisión",
+  pending: "Esperando pago", processing: "Pago recibido", confirmed: "Pago verificado", failed: "Fallido",
+  expired: "Pago vencido", cancelled: "Cancelado", review: "Error de conciliación",
 };
 const reasons: Record<string, string> = {
   unknown_reference: "Referencia sin solicitud", already_confirmed: "Solicitud ya liquidada",
   request_not_open: "Solicitud cerrada", request_identity: "Identificador de solicitud discrepante o ausente",
   recipient: "Cuenta receptora discrepante o ausente", currency: "Moneda discrepante",
+  concept: "Concepto discrepante",
   amount: "Importe discrepante", payment_time: "Pago fuera de la ventana permitida", balance_changed: "El saldo disponible cambió",
 };
 
-function PaymentState({ request }: { request: PaymentRequest }) {
-  const state = request.state;
-  if (state === "confirmed") return <FinancialMotionStatus state="confirmed" label={request.provider === "local" ? "Confirmado · Simulación local" : "Pago verificado · CoDi"} />;
+function PaymentState({ request, state, announce = false }: { request: PaymentRequest; state: string; announce?: boolean }) {
+  if (state === "confirmed") return <FinancialMotionStatus state="confirmed" announce={announce}
+    label={request.provider === "local" ? "Confirmado · Simulación local" : labels.confirmed} />;
   if (state === "cancelled") return <StatusBadge>Cancelado</StatusBadge>;
   if (state === "processing" || state === "failed" || state === "expired" || state === "review") {
-    return <FinancialMotionStatus state={state} />;
+    return <FinancialMotionStatus state={state} label={labels[state]} announce={announce} />;
   }
-  return <FinancialMotionStatus state="pending" />;
+  return <FinancialMotionStatus state="pending" label={labels.pending} announce={announce} />;
 }
 
 export function CopyReference({ reference }: { reference: string }) {
@@ -68,7 +70,9 @@ export function CopyReference({ reference }: { reference: string }) {
   );
 }
 
-export function VerifyHistory({ rows, business, page, more }: { rows: PaymentRequest[]; business: string; page: number; more: boolean }) {
+export function VerifyHistory({ rows, business, page, more, observedAt }: {
+  rows: PaymentRequest[]; business: string; page: number; more: boolean; observedAt: number;
+}) {
   return (
     <SectionCard>
       {rows.length ? <ul className="divide-y divide-line" aria-label="Historial de pagos">
@@ -79,7 +83,8 @@ export function VerifyHistory({ rows, business, page, more }: { rows: PaymentReq
               <time className="text-xs text-muted" dateTime={request.created_at}>{financialDate(request.created_at)}</time>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="space-y-1 text-right"><p className="font-semibold tabular-nums">{mxn(request.amount)}</p><PaymentState request={request} /></div>
+              <div className="space-y-1 text-right"><p className="font-semibold tabular-nums">{mxn(request.amount)}</p>
+                <PaymentState request={request} state={paymentDisplayState(request.state, observedAt >= Date.parse(request.expires_at))} /></div>
               <Link href={checkoutUrl(business, { pago: request.id })} className="ui-button ui-button-ghost"
                 aria-label={"Ver pago " + request.reference}>Ver pago</Link>
             </div>
@@ -93,11 +98,10 @@ export function VerifyHistory({ rows, business, page, more }: { rows: PaymentReq
   );
 }
 
-function formatPaymentDate(request: PaymentRequest) {
-  const state = request.state;
+function formatPaymentDate(request: PaymentRequest, state: string, expiresAt: string) {
   if (state === "pending") {
     return (
-      <span>Expira el <time dateTime={request.expires_at}>{financialDate(request.expires_at)}</time></span>
+      <span>Vence el <time dateTime={expiresAt}>{financialDate(expiresAt)}</time></span>
     );
   }
   if (state === "confirmed" && request.confirmed_at) {
@@ -112,18 +116,28 @@ function formatPaymentDate(request: PaymentRequest) {
   }
   if (state === "expired") {
     return (
-      <span>Expirado el <time dateTime={request.expires_at}>{financialDate(request.expires_at)}</time></span>
+      <span>Venció el <time dateTime={expiresAt}>{financialDate(expiresAt)}</time></span>
     );
   }
   return null;
 }
 
-export function VerifyReceipt({ business, payment, balance }: {
-  business: string; payment: Awaited<ReturnType<typeof readRequest>>; balance?: string;
+export function VerifyReceipt({ business, payment, balance, deadline, observedAt }: {
+  business: string; payment: Awaited<ReturnType<typeof readRequest>>; balance?: string; deadline: number; observedAt: number;
 }) {
   const request = payment.request.data;
+  const pending = request?.state === "pending";
+  const subscribe = useCallback((notify: () => void) => {
+    const remaining = deadline - Date.now();
+    if (!pending || !Number.isFinite(remaining) || remaining <= 0) return () => {};
+    const timer = window.setTimeout(notify, remaining);
+    return () => window.clearTimeout(timer);
+  }, [pending, deadline]);
+  const expired = useSyncExternalStore(subscribe, () => Date.now() >= deadline, () => observedAt >= deadline);
   if (!request) return null;
-  const paymentDateInfo = formatPaymentDate(request);
+  const state = paymentDisplayState(request.state, expired);
+  const expiresAt = Number.isFinite(deadline) ? new Date(deadline).toISOString() : request.expires_at;
+  const paymentDateInfo = formatPaymentDate(request, state, expiresAt);
   // Un QR admite varios pagos: cualquier evidencia en revisión sobre una solicitud liquidada es dinero a revisar, nunca un ingreso duplicado.
   const extraEvidence = request.state === "confirmed" && (payment.events.data ?? []).some(event => event.outcome === "review");
 
@@ -132,7 +146,7 @@ export function VerifyReceipt({ business, payment, balance }: {
       <SectionCard className="space-y-4 p-4 sm:p-6">
         <header className="space-y-2 rounded-panel bg-subtle p-4">
           <h2 className="text-lg font-semibold tracking-tight">VARK Verify</h2>
-          <PaymentState request={request} />
+          <PaymentState request={request} state={state} announce />
           <p className="text-sm font-medium text-muted">{request.confirmed_at ? "Comprobante interno" : "Solicitud de pago"}</p>
           {request.state === "confirmed" && <p className="text-4xl font-semibold tracking-tight text-action tabular-nums [overflow-wrap:anywhere]">{mxn(request.amount)}</p>}
           {payment.presentation.data && <p className="break-words text-sm font-semibold">{payment.presentation.data.concept}</p>}
@@ -147,7 +161,7 @@ export function VerifyReceipt({ business, payment, balance }: {
         </p>}
         <dl className="grid grid-cols-2 gap-4 rounded-control bg-mist p-4 text-sm">
           <div><dt className="text-muted">Solicitado</dt><dd className="font-semibold tabular-nums">{mxn(request.amount)}</dd></div>
-          <div><dt className="text-muted">Confirmado</dt><dd className="font-semibold tabular-nums">{request.confirmed_at ? mxn(request.amount) : "—"}</dd></div>
+          <div><dt className="text-muted">Confirmado</dt><dd className="font-semibold tabular-nums">{request.state === "confirmed" ? mxn(request.amount) : "—"}</dd></div>
           <div><dt className="text-muted">Venta o servicio</dt><dd className="tabular-nums">{mxn(request.sale_amount)}</dd></div>
           <div><dt className="text-muted">Al adeudo</dt><dd className="tabular-nums">{mxn(request.debt_amount)}</dd></div>
           {balance && <div><dt className="text-muted">Saldo actual del adeudo</dt><dd className="font-semibold tabular-nums">{mxn(balance)}</dd></div>}

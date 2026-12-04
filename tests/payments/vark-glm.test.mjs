@@ -23,14 +23,14 @@ function transport(options = {}) {
     if (path.endsWith("/key")) return Response.json({ data: { ...quota, ...options.quota } });
     if (path.endsWith("/credits")) return Response.json({ data: { total_credits: 5, total_usage: 0 } });
     if (path.endsWith("/endpoints")) return Response.json({ data: { endpoints: [{
-      name: "Tenstorrent | z-ai/glm-5.3-flash-20260826", status: 0, provider_name: "Tenstorrent", tag: "tenstorrent/fp8",
+      name: "Fireworks | z-ai/glm-5.3-flash-20260826", status: 0, provider_name: "Fireworks", tag: "fireworks/flex",
       supported_parameters: ["temperature", "max_tokens", "reasoning", "response_format", "structured_outputs"],
       max_completion_tokens: 512, pricing: { prompt: 0.000000075, completion: 0.00000025 },
     }] } });
     posts.push(JSON.parse(init.body));
     if (options.timeout) throw new DOMException("synthetic deadline", "TimeoutError");
     return Response.json(options.status ? {} : {
-      model: options.model ?? "z-ai/glm-5.3-flash", provider: "Tenstorrent",
+      model: options.model ?? "z-ai/glm-5.3-flash", provider: "Fireworks",
       usage: { cost: 0.00005, prompt_tokens: 400, completion_tokens: 80, completion_tokens_details: { reasoning_tokens: 20 }, is_byok: false },
       choices: [{ finish_reason: options.finish ?? "stop", message: { content: full({ d: "read", i: "balance", customer: "Nando" }) } }],
     }, { status: options.status ?? 200 });
@@ -55,7 +55,7 @@ test("valida contrato y deja shadow sin acceso a herramientas ni escrituras", as
   assert.deepEqual(result.plan, { d: "read", i: "balance", customer: "Nando" });
   assert.equal(result.telemetry.reasoning, 20);
   assert.equal(posts.length, 1);
-  assert.deepEqual(posts[0].provider.only, ["tenstorrent/fp8"]);
+  assert.deepEqual(posts[0].provider.only, ["fireworks/flex"]);
   assert.equal(posts[0].provider.allow_fallbacks, false);
   assert.equal(posts[0].provider.require_parameters, true);
   assert.equal(posts[0].provider.zdr, true);

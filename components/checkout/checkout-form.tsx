@@ -25,7 +25,7 @@ function CheckoutTotal({ total, className }: { total: bigint | null; className: 
   </div>;
 }
 
-export function CheckoutForm({ businessId, draftKey, initialRequest, customers, history, newCustomer, verifyDebts, verifyMode, selectedDebt, assistantDraft }: {
+export function CheckoutForm({ businessId, draftKey, initialRequest, customers, history, newCustomer, verifyDebts, verifyMode, coDiUnavailableReason, selectedDebt, assistantDraft }: {
   businessId: string;
   draftKey: string;
   initialRequest: string;
@@ -34,6 +34,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
   newCustomer: string;
   verifyDebts?: VerifyDebtOption[];
   verifyMode?: VerifyMode;
+  coDiUnavailableReason?: string;
   selectedDebt?: string;
   assistantDraft?: CheckoutDraft | null;
 }) {
@@ -233,7 +234,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
           verifyDebts && verifyMode ? <VerifyDraft business={businessId} mode={verifyMode} initialRequest={initialRequest} lines={lines} debts={verifyDebts}
             customers={customers} preselected={selectedDebt} initialAllocation={assistantDraft?.allocation} initialClient={assistantDraft?.customer}
             storageKey={draftKey + ":pay"} /> :
-            <EmptyState title="Cobros CoDi en preparación" description="Las solicitudes del proveedor se habilitarán en una etapa posterior." />
+            <EmptyState title="QR CoDi no disponible" description={coDiUnavailableReason ?? "Vuelve a abrir Cobros para consultar el estado de CoDi."} />
         ) : (
           <>
             <label className="block text-sm font-semibold">{method === "credit" ? "Cliente" : "Cliente (opcional)"}

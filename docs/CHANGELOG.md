@@ -504,6 +504,128 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Anticipó la carga del procesador PCM, agregó tiempos de conexión y corrigió el cierre de turnos vacíos. Se probó con un micrófono real y se verificó la interrupción de una respuesta.
 
+## 2026-12-02 · Codex · Prompt 023 · Primera conexión real con Pey
+
+- Confirmó Bearer en producción con `GET /transaction/api-key`, HTTP `200` en 598 ms. La segunda consulta de solo lectura devolvió HTTP `200` en 583 ms, con ID de gateway `Hw-DlgV2IAMESwA=`. El estado CoDi de `pruebas` quedó pendiente de un ULID consultable con la API key.
+- Reutilizó el cliente Pey en el diagnóstico, que autentica sin identificadores y devuelve solo metadatos. Centralizó validaciones y comprobó que el receptor descarta `bank.account.updated` firmado con HTTP `204`.
+- Pasaron 13 pruebas del adaptador, 14 del receptor en Supabase Local, TypeScript y lint. El flag de cobros reales siguió apagado. [Resultado y contrato de Pey](PEY_INTEGRATION.md)
+
+## 2026-12-02 · Codex · Prompt 024 · Preparación del primer QR CoDi
+
+- Confirmó la migración QR en Supabase Local, las restricciones de unicidad, RLS y los permisos de las funciones. La configuración y los registros revisados carecían del ULID autorizado de `pruebas`. El estado CoDi por API sigue pendiente.
+- Documentó los requisitos de cuenta, vinculación, webhook, firma, autorización y tope para el piloto. La fase se completó con inspección y pruebas locales, sin emitir un QR ni activar cobros.
+- Pasaron las 13 pruebas del adaptador, las 14 del receptor, la suite SQL de Verify con rollback, TypeScript y lint. [Requisitos y procedimiento](PEY_INTEGRATION.md#procedimiento-para-la-primera-prueba-bancaria)
+
+## 2026-12-02 · Codex · Prompt 025 · Verificación del webhook público
+
+- Confirmó HTTPS y alcance del receptor con un POST ficticio cuya firma inválida devolvió `401 invalid_signature` en 1,487 ms. Pasaron las 14 pruebas locales de firma, eventos QR y push, idempotencia y conciliación.
+- Confirmó que el inspector local de ngrok está habilitado para el túnel probado. Quedan pendientes la revisión de captura y la verificación de una entrega firmada por Pey. [Resultados](CONTEXTO_Y_CONTINUIDAD.md#2026-12-02--codex--prompt-025--verificación-del-webhook-público)
+
+## 2026-12-02 · Codex · Prompt 026 · Validación del receptor de Pey
+
+- Confirmó que Next.js tiene un secreto cargado mediante un POST de prueba que devolvió `401 invalid_signature` en 576 ms. El túnel vigente confirmó `inspect: false`. Queda pendiente verificar la URL registrada y el acuse de una entrega auténtica de Pey.
+- Pasaron las 14 pruebas locales del receptor, los límites de ±300 s del SDK, TypeScript y ESLint. Se usaron secretos ficticios para las firmas de prueba. [Estado del receptor](PEY_INTEGRATION.md#estado-del-receptor-tras-el-registro)
+
+## 2026-12-02 · Codex · Prompt 027 · Verificación final del webhook
+
+- Confirmó `401 invalid_signature` en 691 ms en el POST público sin sesión. La consulta de solo lectura a Supabase Local respondió `200` y el conteo de eventos ajenos a la suite ficticia fue cero.
+- Pasaron las 14 pruebas del receptor y TypeScript. Queda pendiente el acuse de una entrega auténtica de Pey. [Resultados](CONTEXTO_Y_CONTINUIDAD.md#2026-12-02--codex--prompt-027--verificación-final-del-webhook)
+
+## 2026-12-02 · Codex · Prompt 028 · Auditoría de credenciales rotadas
+
+- Pey devolvió `403` con la nueva API key. El receptor público devolvió el `401` esperado para la firma inválida. Quedaron pendientes la autenticación, la coincidencia del secreto con Pey y el cotejo de la URL registrada.
+- Pasaron 14 pruebas locales, TypeScript y ESLint. La revisión de Git no encontró credenciales actuales ni candidatos por patrón. Los valores anteriores quedaron sin comparación exacta. [Resultados](CONTEXTO_Y_CONTINUIDAD.md#2026-12-02--codex--prompt-028--auditoría-de-credenciales-rotadas)
+
+## 2026-12-02 · Codex · Prompt 029 · Diagnóstico del HTTP 403 en Pey
+
+- Reprodujo el `403 Forbidden` con `GET /transaction/api-key` y comprobó que se envió el Bearer de `.env.local` sin diferencias. El cuerpo fue `{"message":"Forbidden"}` y el ID de gateway fue `HxFfOg8cIAMEMWQ=`.
+- El OpenAPI confirma el GET sin identificadores adicionales. La asociación bancaria y el motivo exacto del rechazo siguen pendientes de confirmación con Pey. La integración conservó su implementación. [Resultados](CONTEXTO_Y_CONTINUIDAD.md#2026-12-02--codex--prompt-029--diagnóstico-del-http-403-en-pey)
+
+## 2026-12-02 · Codex · Prompt 031 · Prueba controlada de QR CoDi
+
+- Tras la autorización manual, Pey devolvió `201` al único POST de $0.01 MXN sin `bankAccountId`. Devolvió el IDC `[IDC reservado]`, el contenido del QR y un PNG verificado. La prueba aislada no modificó el emisor, VARK Verify ni Supabase. [Resultado](CONTEXTO_Y_CONTINUIDAD.md#2026-12-02--codex--prompt-031--prueba-controlada-de-qr-codi)
+
+## 2026-12-02 · Codex · Prompt 032 · Validación de proveedores y preparación del piloto
+
+- Cartesia confirmó Sonic 3.6 con Fernanda, Ink-2 e Ink-Whisper con audio ficticio. Supabase Local registró 40.61 créditos y comprobó reserva, liberación e idempotencia. GLM mantuvo shadow sin inferir porque la ruta fijada por el laboratorio no estaba en OpenRouter.
+- Pey autenticó con `200`. El túnel público estaba fuera de línea. Se documentó el diseño de vinculación de la cuenta predeterminada y se comprobó en SQL que omitir el destinatario en el flujo explícito lleva a revisión. Cobros reales permanecieron apagados.
+- Pasaron las pruebas unitarias, las suites locales y el build de Webpack. El benchmark offline conservó dos marcas de altas de cliente que exigen revisión humana y no resuelven fichas ajenas. [Resultados](CONTEXTO_Y_CONTINUIDAD.md#2026-12-02--codex--prompt-032--validación-de-proveedores-y-preparación-del-piloto)
+
+## 2026-12-02 · Codex · Piloto de $0.10 MXN y dominio fijo
+
+- Fijó el tope local en $0.10 MXN con cobros apagados. Pey autenticó con `200` y la URL fija rechazó correctamente una firma inválida. Se detectó captura local activa en ngrok y siguen pendientes la autorización del destinatario y una entrega auténtica.
+- Cartesia sintetizó con Fernanda y el laboratorio de GLM conservó su bloqueo por ruta no disponible. Pasaron 44 pruebas unitarias, 14 del receptor, Verify SQL, TypeScript, ESLint y el build con Webpack. [Resultados](CONTEXTO_Y_CONTINUIDAD.md#2026-12-02--codex--piloto-de-010-mxn-y-dominio-fijo)
+
+## 2026-12-02 · Codex · Prompt 034 · GLM y compuerta del primer cobro CoDi
+
+- Sustituyó la ruta Tenstorrent por Fireworks Flex con el mismo GLM 5.3 Flash. Una inferencia ficticia pasó en shadow por 0.000034175 USD. Pasaron 44 pruebas unitarias, 14 del receptor, Verify SQL, TypeScript y ESLint.
+- Pey autenticó con `200`. Se conservó apagada la emisión porque faltan la vinculación del piloto, el destinatario acreditado y la entrega auténtica. El inspector del túnel sigue activo. [Resultados](CONTEXTO_Y_CONTINUIDAD.md#2026-12-02--codex--prompt-034--glm-y-compuerta-del-primer-cobro-codi)
+
+## 2026-12-02 · Codex · Cuenta CoDi vinculada a la API key
+
+- VARK Pay conserva la cuenta explícita y admite `api_key_default`. La nueva modalidad exige la asociación cotejada por el propietario, omite `bankAccountId` al emitir y registra una versión de la vinculación por solicitud. Verify exige evidencia firmada y coincidencia del cobro antes de aplicar un abono.
+- Se aplicó la migración aditiva `20261202193000_pey_api_key_default_account.sql` en Supabase Local. Pasaron 15 pruebas del adaptador, 15 del receptor y Verify, las suites SQL Pey y Verify, TypeScript, ESLint y el build de producción con Webpack. Turbopack falló al iniciar PostCSS en Windows. Los cobros reales quedaron apagados. [Procedimiento del piloto](PEY_INTEGRATION.md#procedimiento-para-la-primera-prueba-bancaria)
+
+## 2026-12-02 · Codex · Auditoría final del piloto de un centavo
+
+- Verificó el límite local de `0.01` MXN en la acción del servidor y en PostgreSQL con rollback. Pasaron las 15 pruebas del adaptador. Pey autenticó con HTTP 200 y el webhook respondió `400 invalid_headers` al POST vacío por HTTPS.
+- Identificó el candidato a piloto en Supabase Local. Faltan el ID de la API key, la selección formal del negocio, desactivar la captura de ngrok y comprobar el webhook en el portal con una entrega auténtica. Los cobros reales permanecieron apagados.
+
+## 2026-12-02 · Codex · Configuración manual del piloto de un centavo
+
+- Configuró `negocio piloto` como único piloto en `.env.local`, con modalidad `api_key_default`, máximo de `0.01` MXN, vigencia de 360 segundos y cobros apagados. Conservó el dominio fijo del túnel y las credenciales.
+- Dejó documentado el comando de vinculación con el propietario identificado en Supabase Local. La autorización sigue pendiente del ID real de la API key y del GET que requiere el script. El código de Pay y Verify se revisó por lectura. No se ejecutaron pruebas ni solicitudes a Pey y no se iniciaron procesos.
+
+## 2026-12-02 · Codex · Disponibilidad de CoDi en Cobros
+
+- Sustituyó el aviso genérico por el estado de la configuración y la autorización de la cuenta receptora, comprobados desde el servidor antes de mostrar el formulario. Conservó las validaciones de la acción de cobro y agregó el rechazo de una API key usada como su propio identificador.
+- Restauró `PEY_LIVE_PAYMENTS_ENABLED=0`. Una consulta de solo lectura confirmó que `negocio piloto` sigue sin vinculación receptora en Supabase Local. Falta `PEY_API_KEY_ID`. No se ejecutaron pruebas ni solicitudes a Pey.
+
+## 2026-12-03 · Codex · Recuperación de QR CoDi por credenciales
+
+- VARK Pay reserva los QR contra una autorización del propietario y una huella privada del Bearer y el secreto del webhook. El adaptador omite `bankAccountId` en modo predeterminado. Verify exige la firma original y la confirmación autenticada de la transacción por IDC para QR nuevos.
+- Se aplicó la migración aditiva `20261202203000_pey_credential_binding.sql` en Supabase Local. Pasaron 16 pruebas del adaptador, la suite SQL con rollback, 16 pruebas HTTP con Pey simulado, TypeScript, ESLint y Webpack. El piloto quedó apagado a la espera del cotejo y la vinculación del propietario. [Procedimiento](PEY_INTEGRATION.md#procedimiento-para-la-primera-prueba-bancaria)
+
+## 2026-12-03 · Codex · Verificación del POST del Prompt 031
+
+- Contrastó el POST histórico con el adaptador actual y registró el origen de los dos identificadores exigidos por el emisor integrado anterior. Ajustó la prueba de regresión a $0.01 MXN, 360 segundos e imagen en modo predeterminado. Pasaron las 16 pruebas con Pey simulado. El código de producción, el interruptor apagado y los controles de conciliación se conservaron. [Continuidad](CONTEXTO_Y_CONTINUIDAD.md#2026-12-03--codex--verificación-del-post-del-prompt-031)
+
+## 2026-12-03 · Codex · Validación previa al primer pago CoDi de $0.01 MXN
+
+- Confirmó el propietario del piloto, las migraciones vigentes y cero vinculaciones mediante consultas de solo lectura en Supabase Local. El interruptor sigue en `0`. Las 16 pruebas del adaptador con Pey simulado pasaron y la API key autenticó con un `GET` HTTP `200`.
+- Comprobó la ruta pública por el dominio ngrok configurado, con inspección apagada y respuesta `405` al GET. Registró el comando exacto de autorización manual y el cotejo pendiente en el portal. Se editaron solo la continuidad y este historial. [Continuidad](CONTEXTO_Y_CONTINUIDAD.md#2026-12-03--codex--validación-previa-al-primer-pago-codi-de-001-mxn)
+
+
+## 2026-12-03 · Codex · Corrección del UUID del propietario del piloto CoDi
+
+- Corrigió el UUID del propietario del piloto en la continuidad y su comando de autorización. Una consulta de solo lectura verificó el predicado de propiedad con el UUID corregido. Se reprodujo el cuerpo de la RPC con respuestas simuladas.
+
+## 2026-12-03 · Codex · Conciliación del primer pago real de VARK Pay
+
+- Corrigió el rechazo de `bankAccountId: null` en eventos QR firmados y añadió diagnóstico de campos. Implementó la conciliación de respaldo por GET autenticado y la migración local de auditoría e idempotencia. Pasaron 17 pruebas del adaptador, la comprobación de firma y parser, la suite SQL aislada, TypeScript, ESLint y la compilación con Webpack.
+- Concilió la referencia `[referencia reservada]` en Supabase Local con un solo pago de caja por $0.01 MXN. Una segunda pasada dejó la solicitud fuera del respaldo. [Continuidad](CONTEXTO_Y_CONTINUIDAD.md#2026-12-03--codex--conciliación-del-primer-pago-real-de-vark-pay)
+
+## 2026-12-03 · Codex · Webhook, respaldo y estados de Cobros
+
+- Añadió correlación por `varkRequest`, IDC y referencia, y el estado de recepción tras la firma. La confirmación y el registro atómico siguen sujetos a la misma transacción `PAID` consultada con Pey.
+- Añadió reservas con vencimiento y espera de reintentos al respaldo, y conectó los estados de Verify con Cobros. La migración quedó en Supabase Local. Pasaron las pruebas de adaptador, HTTP y pantalla con datos ficticios, SQL, TypeScript, ESLint y Webpack. [Continuidad](CONTEXTO_Y_CONTINUIDAD.md#2026-12-03--codex--webhook-respaldo-y-estados-de-cobros)
+
+## 2026-12-03 · Codex · PR #1 incorporado en el proyecto principal
+
+- Incorporó en `D:\Hackathon` la corrección de vencimientos preparada en `d105f8f`. El commit `8841d3f2` quedó en `codex/pr-1-local`. Pasaron las cuatro pruebas de Intelligence sin servicios.
+
+## 2026-12-03 · Codex · PR #2 incorporado en el proyecto principal
+
+- Incorporó la matriz original de Linux y Windows en el commit `c69b0d8` de `codex/pr-2-local`, sobre el PR #1. Pasaron ESLint, contraste, 24 pruebas sin servicios y Webpack. Turbopack reprodujo el fallo de PostCSS en Windows.
+
+## 2026-12-03 · Codex · PR #6 incorporado en el proyecto principal
+
+- Incorporó Auth y los borradores de privacidad del PR #6 en `0f04654`. Pasaron redirecciones, Auth con JWT, aislamiento SQL, Verify, Pey, TypeScript, ESLint y Webpack.
+
+## 2026-12-03 · Codex · PR #9 incorporado en el proyecto principal
+
+- Incorporó la carga paralela de captura PCM, el cierre de turnos vacíos y la cancelación en `717c4b8`, sobre los PR #1, #2 y #6. Pasaron las pruebas de voz, Intelligence y Auth, ESLint, TypeScript, Webpack y la comprobación HTTP local del procesador PCM.
+
 ## 2026-12-02 · Codex · Operación del negocio
 
 - Añadió configuración del negocio, gestión de equipo con invitaciones y recordatorios automáticos en Acuerdos. Automatizó la expiración de cobros manteniendo el margen de conciliación.
@@ -513,7 +635,7 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Integró configuración del negocio, gestión de equipo, recordatorios en Acuerdos y reversión de abonos manuales con VARK Confirm.
 - Separó la vigencia del QR de la corroboración bancaria. Supabase Cron conserva la ventana CoDi de 24 horas y espera si el respaldo ya tiene una reserva activa.
-- Pasaron 8 suites SQL, 44 pruebas de Node, contraste, TypeScript, ESLint y la compilación con Webpack. El recorrido con datos ficticios verificó la invitación, el borrador editable y la reversión. La referencia 1000148 conservó un único abono verificado.
+- Pasaron 8 suites SQL, 44 pruebas de Node, contraste, TypeScript, ESLint y la compilación con Webpack. El recorrido con datos ficticios verificó la invitación, el borrador editable y la reversión. La referencia [referencia reservada] conservó un único abono verificado.
 
 ## 2026-12-02 · Codex · Evaluación de Intelligence
 
@@ -556,3 +678,12 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Avanzó la rama existente del PR #9 hasta el PR #8. Conservó las preferencias del PR #7 y los cambios anteriores.
 - Detiene el micrófono al agotar el turno, conserva la transcripción final en tránsito y corta la captura antes de reproducir una respuesta manual. Pasaron 101 pruebas de Node, contraste, TypeScript, ESLint y Webpack.
+
+## 2026-12-03 · Codex · Reintento de verificación CoDi desde Cobros
+
+- Conectó el detalle de Cobros con el respaldo autenticado de Verify para solicitudes en «Pago recibido». El reintento usa la misma solicitud y la misma reserva que el proceso periódico.
+- Pasaron 19 pruebas de interfaz y adaptador, 16 del recorrido HTTP, tres suites SQL, ESLint, TypeScript y Webpack. Se comprobó la actualización automática en Chromium. La nueva migración solo se aplicó en el entorno ficticio.
+
+## 2026-12-03 · Codex · Publicación consolidada de VARK AI
+
+- Se validó la versión consolidada con 119 pruebas Node, 16 HTTP con Pey simulado, 13 suites SQL, contraste, TypeScript, ESLint y Webpack. La evaluación sintética obtuvo 149 coincidencias de 150 sin errores críticos. El primer intento HTTP dejó seis eventos ficticios en la base local habitual por la URL incluida al compilar. Se conservaron esos registros y se repitió la suite HTTP con una compilación apuntada al entorno ficticio. La publicación excluye el entorno local y reserva los identificadores de la operación, la cuenta del piloto y el túnel en la documentación. Queda pendiente revisar el Pull Request antes de integrarlo en main.

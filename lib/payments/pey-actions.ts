@@ -38,11 +38,13 @@ export async function createPeyRequest(business: string, _state: { error?: strin
 
   const concept = peyConcept(presentation.data.concept);
   if (!concept) return { error: "Escribe un concepto con letras o números para el QR CoDi." };
-  const reserved = await admin.rpc("begin_pey_qr", {
+  const reserved = await admin.rpc("begin_pey_qr_with_credentials", {
     p_business: business, p_actor: user.id, p_key: request, p_items: items, p_client: client || null,
-    p_debt: debt || null, p_debt_amount: debtAmount, p_notes: notes || null, p_api_key: config.apiKeyId,
+    p_debt: debt || null, p_debt_amount: debtAmount, p_notes: notes || null,
     p_bank_account: config.bankAccountId, p_concept: concept, p_expiration: config.expirationSeconds,
     p_max_amount: config.maxAmount,
+    p_mode: config.receivingMode,
+    p_fingerprint: config.fingerprint,
   }).single<Reservation>();
   if (reserved.error?.code === "PT409") return { error: "Revisa el saldo o la solicitud anterior en el historial." };
   if (reserved.error?.code === "PT422") return { error: "Durante el piloto, cada cobro CoDi admite hasta $" + config.maxAmount + " MXN." };
@@ -59,7 +61,7 @@ export async function createPeyRequest(business: string, _state: { error?: strin
   try {
     result = await createCodiQr({ apiKey: config.apiKey, baseUrl: config.baseUrl, timeoutMs: config.timeoutMs }, {
       amount: reservation.amount, concept: reservation.concept, expiration: reservation.expiration_seconds,
-      numRef: reservation.num_ref, bankAccountId: config.bankAccountId,
+      numRef: reservation.num_ref, bankAccountId: config.bankAccountId ?? undefined,
       metadata: { varkRequest: reservation.request_id },
     });
   } catch (error) {

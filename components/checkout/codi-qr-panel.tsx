@@ -5,7 +5,7 @@ import { FinancialMotionStatus, MotionSpinner } from "@/components/motion/feedba
 import { SectionCard } from "@/components/ui/section-card";
 import { mxn } from "@/lib/domain/debts/rules";
 import { localPaymentLink, payChannels } from "@/lib/payments/presentation";
-import { qrDeadline, remainingLabel } from "@/lib/payments/refresh";
+import { paymentDisplayState, remainingLabel } from "@/lib/payments/refresh";
 import type { PayPresentation, PaymentRequest, QrAttempt } from "@/lib/payments/requests";
 import { CopyReference } from "./verify-records";
 
@@ -142,8 +142,9 @@ function LinkControls({ requestId }: { requestId: string }) {
 }
 
 // El reloj indica la ventana visible. Solo VARK Verify puede confirmar, expirar o conciliar el pago.
-export function PayPanel({ request, attempt, presentation, source }: {
+export function PayPanel({ request, attempt, presentation, source, deadline, observedAt }: {
   request: PaymentRequest; attempt: QrAttempt | null; presentation: PayPresentation | null; source: string | null;
+  deadline: number; observedAt: number;
 }) {
   const now = useSyncExternalStore(subscribe, clock, serverClock);
   const open = request.state === "pending" || request.state === "processing";
@@ -152,10 +153,7 @@ export function PayPanel({ request, attempt, presentation, source }: {
   const channel = presentation?.channel ?? "qr";
   const concept = presentation?.concept ?? attempt?.concept ?? "";
   const amount = mxn(request.amount);
-  const appDeadline = Date.parse(request.expires_at);
-  const providerDeadline = attempt ? qrDeadline(attempt.finished_at, attempt.expiration_seconds) : null;
-  const deadline = providerDeadline === null ? appDeadline : Math.min(appDeadline, providerDeadline);
-  const expired = now !== null && now >= deadline;
+  const expired = (now ?? observedAt) >= deadline;
   const stuck = attempt?.status === "started" && now !== null && now - Date.parse(attempt.started_at) > 60_000;
 
   if (attempt && attempt.status !== "created") {
@@ -172,7 +170,9 @@ export function PayPanel({ request, attempt, presentation, source }: {
     );
   }
 
-  const showQr = channel === "qr" && Boolean(source) && !expired;
+  const state = paymentDisplayState(request.state, expired);
+  const awaiting = state === "pending";
+  const showQr = channel === "qr" && Boolean(source) && awaiting;
   return (
     <SectionCard className="vark-motion-enter ui-elevated p-4 sm:p-6">
       <div className={"grid gap-5 " + (showQr ? "md:grid-cols-[minmax(12rem,16rem)_minmax(0,1fr)] md:items-start" : "")}>
@@ -183,14 +183,15 @@ export function PayPanel({ request, attempt, presentation, source }: {
             <p className="mt-1 text-sm text-on-dark [overflow-wrap:anywhere]">{concept}</p>
           </header>
           {simulated && <p className="ui-alert bg-warning-bg text-warning-ink">Simulación · Sin validez bancaria</p>}
-          <FinancialMotionStatus state={expired ? "expired" : request.state === "processing" ? "processing" : "pending"}
-            label={expired ? "Ventana de pago vencida" : request.state === "processing" ? "Verificando pago" : "Esperando autorización del cliente"} announce />
+          <FinancialMotionStatus state={state === "processing" ? "processing" : awaiting ? "pending" : "expired"}
+            label={state === "processing" ? "Pago recibido" : awaiting ? "Esperando pago" : "Pago vencido"} />
           <dl className="grid gap-3 rounded-control bg-mist p-3 text-sm sm:grid-cols-[auto_1fr]">
             <div><dt className="text-muted">Tiempo restante</dt>
               <dd className="font-semibold tabular-nums" aria-live="off">{now === null ? "—" : expired ? "Vencido" : remainingLabel(deadline, now)}</dd></div>
             <div className="min-w-0"><dt className="text-muted">Referencia</dt><dd><CopyReference reference={request.reference} /></dd></div>
           </dl>
-          {expired ? <p className="text-sm">Si el cliente ya pagó, consulta la evidencia antes de iniciar otro cobro.</p> :
+          {state === "processing" ? <p className="text-sm">Pey notificó la recepción. El pago se mostrará como verificado cuando VARK Verify lo confirme.</p> :
+            expired ? <p className="text-sm">Si el cliente ya pagó, consulta la evidencia antes de iniciar otro cobro.</p> :
             channel === "push" ? <p className="text-sm">Destinatario terminado en <strong>{presentation?.phone_last_four}</strong>. La notificación se simula localmente.</p> :
             channel === "link" ? <LinkControls requestId={request.id} /> :
             !source ? <><FinancialMotionStatus state="review" /><p className="text-sm">Revisa el QR en el portal de Pey antes de volver a cobrar.</p></> : null}

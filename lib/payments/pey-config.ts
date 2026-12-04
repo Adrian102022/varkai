@@ -1,23 +1,39 @@
-// Lectura pura de la configuración del cobro real. Solo se importa desde código de servidor (pey-server.ts).
-// Sin imports para poder probarlo con Node directamente. Mantener en sincronía con lib/integrations/pey/client.ts.
-const peyOfficialBaseUrl = "https://api.pey.mx";
-const peyUlid = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
+// Configuración del cobro real. Solo se importa desde código de servidor.
+import { createHash } from "node:crypto";
+import { Webhook } from "standardwebhooks";
+import { peyBearerToken, peyOfficialBaseUrl, peyUlid, type PeyClientConfig } from "../integrations/pey/client.ts";
 
 type Env = Record<string, string | undefined>;
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export type PeyLiveConfig = {
   apiKey: string;
-  apiKeyId: string;
-  bankAccountId: string;
+  fingerprint: string;
   baseUrl: string;
   pilotBusinessId: string;
   expirationSeconds: number;
   maxAmount: string;
   timeoutMs: number;
-};
+} & ({ receivingMode: "explicit"; bankAccountId: string }
+  | { receivingMode: "api_key_default"; bankAccountId: null });
 
-export type PeyConfigState = { enabled: true; config: PeyLiveConfig } | { enabled: false; reason: string };
+export function readPeyCredentials(env: Env): { client: PeyClientConfig; fingerprint: string }
+  | { reason: "api_key" | "base_url" | "webhook_secret" } {
+  const apiKey = env.PEY_API_KEY?.trim();
+  if (!apiKey || !peyBearerToken.test(apiKey)) return { reason: "api_key" };
+  const baseUrl = (env.PEY_API_BASE_URL?.trim() || peyOfficialBaseUrl).replace(/\/+$/, "");
+  if (baseUrl !== peyOfficialBaseUrl) return { reason: "base_url" };
+  const secret = env.PEY_WEBHOOK_SECRET?.trim();
+  if (!secret) return { reason: "webhook_secret" };
+  try { new Webhook(secret); } catch { return { reason: "webhook_secret" }; }
+  const fingerprint = createHash("sha256").update(JSON.stringify([apiKey, secret])).digest("hex");
+  return { client: { apiKey, baseUrl, timeoutMs: 10_000 }, fingerprint };
+}
+
+type PeyConfigIssue = "provider" | "live_disabled" | "simulation_active" | "api_key" | "base_url"
+  | "receiving_mode" | "bank_account" | "pilot_business" | "webhook_secret" | "expiration" | "max_amount";
+
+export type PeyConfigState = { enabled: true; config: PeyLiveConfig } | { enabled: false; reason: PeyConfigIssue };
 
 // Los pagos reales quedan apagados salvo activación explícita y configuración completa.
 export function readPeyLiveConfig(env: Env): PeyConfigState {
@@ -25,28 +41,28 @@ export function readPeyLiveConfig(env: Env): PeyConfigState {
   if (env.PEY_LIVE_PAYMENTS_ENABLED !== "1") return { enabled: false, reason: "live_disabled" };
   // Una sesión de simulación nunca comparte proceso con pagos reales.
   if (env.VARK_VERIFY_LOCAL === "1") return { enabled: false, reason: "simulation_active" };
-  const apiKey = env.PEY_API_KEY?.trim();
-  const baseUrl = (env.PEY_API_BASE_URL?.trim() || peyOfficialBaseUrl).replace(/\/+$/, "");
-  const apiKeyId = env.PEY_API_KEY_ID?.trim() ?? "";
+  const credentials = readPeyCredentials(env);
+  if ("reason" in credentials) return { enabled: false, reason: credentials.reason };
   const bankAccountId = env.PEY_BANK_ACCOUNT_ID?.trim() ?? "";
+  const receivingMode = env.PEY_RECEIVING_ACCOUNT_MODE?.trim() || "explicit";
   const pilotBusinessId = env.PEY_PILOT_BUSINESS_ID?.trim() ?? "";
-  if (!apiKey || /\s/.test(apiKey)) return { enabled: false, reason: "api_key" };
-  if (baseUrl !== peyOfficialBaseUrl) return { enabled: false, reason: "base_url" };
-  if (!peyUlid.test(apiKeyId)) return { enabled: false, reason: "api_key_id" };
-  if (!peyUlid.test(bankAccountId)) return { enabled: false, reason: "bank_account" };
+  if (receivingMode !== "explicit" && receivingMode !== "api_key_default") return { enabled: false, reason: "receiving_mode" };
+  if (receivingMode === "explicit" ? !peyUlid.test(bankAccountId) : Boolean(bankAccountId)) {
+    return { enabled: false, reason: "bank_account" };
+  }
   if (!uuid.test(pilotBusinessId)) return { enabled: false, reason: "pilot_business" };
-  if (!env.PEY_WEBHOOK_SECRET?.trim()) return { enabled: false, reason: "webhook_secret" };
-  const expirationSeconds = Number(env.PEY_QR_EXPIRATION_SECONDS ?? "900");
-  if (!Number.isInteger(expirationSeconds) || expirationSeconds < 360 || expirationSeconds > 3600) {
+  const expirationSeconds = Number(env.PEY_QR_EXPIRATION_SECONDS?.trim() || "360");
+  if (expirationSeconds !== 360) {
     return { enabled: false, reason: "expiration" };
   }
-  const maxAmount = env.PEY_PILOT_MAX_AMOUNT?.trim() || "50.00";
-  if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(maxAmount) || Number(maxAmount) <= 0) return { enabled: false, reason: "max_amount" };
+  const maxAmount = env.PEY_PILOT_MAX_AMOUNT?.trim() || "0.01";
+  if (maxAmount !== "0.01") return { enabled: false, reason: "max_amount" };
   return {
     enabled: true,
     config: {
-      apiKey, apiKeyId, bankAccountId, baseUrl, pilotBusinessId: pilotBusinessId.toLowerCase(), expirationSeconds,
-      maxAmount, timeoutMs: 10_000,
+      ...credentials.client, fingerprint: credentials.fingerprint, pilotBusinessId: pilotBusinessId.toLowerCase(), expirationSeconds,
+      ...(receivingMode === "explicit" ? { receivingMode, bankAccountId } : { receivingMode, bankAccountId: null }),
+      maxAmount,
     },
   };
 }

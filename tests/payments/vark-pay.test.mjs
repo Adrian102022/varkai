@@ -1,11 +1,12 @@
-import { supabaseTestOrigin } from "../supabase/test-origin.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { createClient } from "@supabase/supabase-js";
+import { supabaseTestOrigin } from "../supabase/test-origin.mjs";
 import { hasLocalPaymentOrigin, localPaymentLink, localQrText, mexicanPhone, parsePayPresentation } from "../../lib/payments/presentation.ts";
 
 const db = supabaseTestOrigin;
+assert.match(db, /^http:\/\/127\.0\.0\.1:\d+$/);
 const serviceKey = process.env.VARK_TEST_SUPABASE_SERVICE_ROLE_KEY;
 const publishableKey = process.env.VARK_TEST_SUPABASE_PUBLISHABLE_KEY;
 const options = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
