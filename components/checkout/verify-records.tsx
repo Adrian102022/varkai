@@ -72,7 +72,7 @@ export function VerifyHistory({ rows, business, page, more }: { rows: PaymentReq
   return (
     <SectionCard>
       {rows.length ? <ul className="divide-y divide-line" aria-label="Historial de pagos">
-        {rows.map(request => <li key={request.id} className="flex min-h-16 flex-wrap items-center justify-between gap-3 p-4 hover:bg-subtle sm:px-6">
+        {rows.map(request => <li key={request.id} className="flex min-h-16 flex-wrap items-center justify-between gap-3 p-4 vark-row hover:bg-subtle sm:px-6">
             <div className="min-w-0">
               <CopyReference reference={request.reference} />
               <p className="text-sm text-muted">{request.customer?.name ?? "Sin cliente"}, {request.provider === "local" ? "Simulación local" : "CoDi Pey"}</p>

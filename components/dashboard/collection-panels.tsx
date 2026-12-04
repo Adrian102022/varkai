@@ -41,7 +41,7 @@ export function DueDebts({ businessId, overdue, upcoming }: {
                     {rows.map((debt) => (
                       <li key={debt.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-start gap-x-2 px-4 py-3 sm:gap-x-4 sm:px-5">
                         <div className="min-w-0">
-                          <Link href={debtUrl(businessId, { folio: debt.id })} className="inline-flex min-h-11 items-center text-sm font-semibold text-action [overflow-wrap:anywhere] hover:underline">{debt.concept}</Link>
+                          <Link href={debtUrl(businessId, { folio: debt.id })} className="inline-flex min-h-11 items-center text-sm font-semibold text-action [overflow-wrap:anywhere] vark-link">{debt.concept}</Link>
                           <p className="flex flex-wrap gap-x-3 text-xs text-muted [overflow-wrap:anywhere]"><span>{debt.client_name}</span><time dateTime={debt.due_date}>{financialDate(debt.due_date)}</time></p>
                           <div className="mt-1.5"><DebtStatus status={debt.status} /></div>
                         </div>
@@ -73,7 +73,7 @@ export function RecentActivity({ businessId, entries }: { businessId: string; en
           : <ul className="vark-motion-stagger divide-y divide-line">
             {entries.map((entry) => (
               <li key={entry.id}>
-                <Link href={debtUrl(businessId, { folio: entry.debtId })} className="vark-motion-lift grid min-h-16 grid-cols-[auto_minmax(0,1fr)_minmax(0,auto)] items-start gap-x-2 px-4 py-3 hover:bg-subtle/65 sm:gap-x-3 sm:px-5">
+                <Link href={debtUrl(businessId, { folio: entry.debtId })} className="vark-row vark-motion-press grid min-h-16 grid-cols-[auto_minmax(0,1fr)_minmax(0,auto)] items-start gap-x-2 px-4 py-3 hover:bg-subtle/65 sm:gap-x-3 sm:px-5">
                   <span aria-hidden="true" className={"grid size-7 place-items-center rounded-full " + (entry.method ? "bg-success-bg text-success-text" : "bg-info-bg text-info-text")}><WorkspaceGlyph name={entry.method ? "abono" : "nuevo"} size={16} /></span>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink [overflow-wrap:anywhere]">{entry.method ? "Abono registrado" : "Nuevo adeudo"}</p>

@@ -139,8 +139,8 @@ export default async function CustomersPage({ searchParams }: {
               </div>
               <ul aria-label="Clientes del negocio" className="divide-y divide-line">
                 {list.data.map((item) => (
-                  <li key={item.id} className={"grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2.5 hover:bg-subtle/50 sm:px-6 " + rowTemplate}>
-                    <Link href={customerUrl(businessId, { ...current, vista: "detalle", cliente: item.id })} className="flex min-h-12 min-w-0 items-center gap-3 rounded-control text-sm font-semibold text-action [overflow-wrap:anywhere] hover:underline">
+                  <li key={item.id} className={"grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2.5 vark-row hover:bg-subtle/50 sm:px-6 " + rowTemplate}>
+                    <Link href={customerUrl(businessId, { ...current, vista: "detalle", cliente: item.id })} className="flex min-h-12 min-w-0 items-center gap-3 rounded-control text-sm font-semibold text-action [overflow-wrap:anywhere] vark-link">
                       <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-mist text-xs text-action">{initials(item.name)}</span>
                       <span className="min-w-0"><span className="sr-only">Ver ficha de </span>{item.name}</span>
                     </Link>

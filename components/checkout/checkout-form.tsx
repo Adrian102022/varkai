@@ -224,7 +224,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
             {(Object.entries(checkoutMethods) as [CheckoutMethod, string][]).map(([value, label]) => (
               <label key={value} className="min-w-0">
                 <input type="radio" name="checkout-mode" value={value} checked={method === value} onChange={() => { setMethod(value); setValidation(""); }} className="peer sr-only" />
-                <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-field px-1 text-center text-sm font-semibold hover:bg-subtle peer-checked:border-action peer-checked:bg-mist peer-checked:text-action peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action">{label}</span>
+                <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-field px-1 text-center text-sm font-semibold vark-row hover:bg-subtle peer-checked:border-action peer-checked:bg-mist peer-checked:text-action peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action">{label}</span>
               </label>
             ))}
           </div>

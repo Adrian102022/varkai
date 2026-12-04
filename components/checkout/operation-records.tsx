@@ -34,7 +34,7 @@ export function OperationHistory({ businessId, operations, debts, previous, next
         <ul className="divide-y divide-line" aria-label="Operaciones registradas">
           {operations.map(operation => (
             <li key={operation.id}>
-              <Link href={checkoutUrl(businessId, { folio: operation.id })} className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] gap-x-3 gap-y-2 px-4 py-4 hover:bg-subtle/70 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,0.8fr)] sm:px-6">
+              <Link href={checkoutUrl(businessId, { folio: operation.id })} className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] gap-x-3 gap-y-2 px-4 py-4 vark-row hover:bg-subtle/70 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,0.8fr)] sm:px-6">
                 <div className="min-w-0 [overflow-wrap:anywhere]">
                   <p className="text-sm font-semibold text-action">{operation.items.slice(0, 2).map(item => item.concept).join(", ")}</p>
                   {operation.items.length > 2 && <p className="text-xs text-muted">Y {operation.items.length - 2} más</p>}

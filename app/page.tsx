@@ -28,7 +28,7 @@ function AccountStatement() {
               <th scope="col" className="pb-2 text-right font-medium">Importe</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="vark-motion-stagger divide-y divide-line">
             {movements.map(item => (
               <tr key={item.customer}>
                 <td className="py-3 pr-3">
@@ -103,7 +103,7 @@ export default function Home() {
             </div>
             <ol className="border-t border-ink">
               {steps.map(({ title, description, modules }, index) => (
-                <li key={title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-b border-line py-6 sm:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-x-8">
+                <li key={title} className="vark-reveal grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-b border-line py-6 sm:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-x-8">
                   <span aria-hidden="true" className="font-display text-3xl leading-none text-action tabular-nums">{index + 1}</span>
                   <h3 className="font-display text-xl leading-snug font-medium">{title}</h3>
                   <div className="col-start-2 mt-2 sm:col-start-3 sm:mt-0">
@@ -121,7 +121,7 @@ export default function Home() {
             <h2 id="asistente-titulo" className="ui-page-title max-w-[16ch]">Habla o escribe para avanzar</h2>
             <p className="mt-3 max-w-prose leading-relaxed text-muted">VARK Intelligence consulta tus registros o prepara una operación. Con VARK Voice puedes dictar la instrucción y revisar el texto.</p>
           </div>
-          <div className="grid gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-2">
+          <div className="vark-reveal grid gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-2">
             <div className="bg-paper p-6 sm:p-8">
               <p className="text-xs text-muted">Instrucción</p>
               <p className="mt-3 font-display text-2xl leading-snug">«¿Quién tiene adeudos vencidos?»</p>
@@ -134,7 +134,7 @@ export default function Home() {
         </section>
 
         <div className="mx-auto max-w-7xl px-4 pb-14 sm:px-8 sm:pb-20">
-          <section aria-labelledby="empezar-titulo" className="flex flex-wrap items-center justify-between gap-6 rounded-panel bg-ink p-6 text-paper sm:p-10">
+          <section aria-labelledby="empezar-titulo" className="vark-reveal flex flex-wrap items-center justify-between gap-6 rounded-panel bg-ink p-6 text-paper sm:p-10">
             <div>
               <h2 id="empezar-titulo" className="ui-page-title">Empieza con tu primer cliente</h2>
               <p className="mt-2 text-on-dark">Crea una cuenta y abre el espacio de tu negocio.</p>
