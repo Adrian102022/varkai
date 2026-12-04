@@ -26,7 +26,7 @@ export function CustomerEditor({
   return (
     <form action={action} aria-busy={pending} className="ui-surface ui-elevated max-w-3xl space-y-5 p-4 sm:p-6">
       <header className="border-b border-line pb-4">
-        <h2 className="text-xl font-semibold tracking-tight">{customer ? "Editar cliente" : "Nuevo cliente"}</h2>
+        <h2 className="font-display text-2xl font-medium">{customer ? "Editar cliente" : "Nuevo cliente"}</h2>
         {customer && <p className="mt-1 text-sm text-muted [overflow-wrap:anywhere]">{customer.name}</p>}
       </header>
       <div>
@@ -80,7 +80,7 @@ export function CustomerDeletion({ businessId, customer, cancel }: {
 
   return (
     <form action={action} aria-busy={pending} className="ui-surface max-w-3xl space-y-4 p-4 sm:p-6">
-      <h2 className="text-lg font-bold tracking-tight [overflow-wrap:anywhere] sm:text-xl">¿Eliminar a {customer.name}?</h2>
+      <h2 className="font-display text-xl font-medium [overflow-wrap:anywhere] sm:text-xl">¿Eliminar a {customer.name}?</h2>
       <p className="ui-alert ui-alert-error">Se eliminará su ficha del directorio. Esta acción es permanente.</p>
       {state.error && <p role="alert" className="ui-alert ui-alert-error">{state.error}</p>}
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">

@@ -54,7 +54,7 @@
   }
 
   .vark-nav-link[aria-current="page"]::after { opacity: 1; }
-  .vark-nav-link[data-nav="desktop"]::after { inset: 25% auto 25% 3px; width: 2px; height: auto; }
+  .vark-nav-link[data-nav="desktop"]::after { display: none; }
   .vark-nav-link[data-nav="mobile"]::after { inset: auto 34% 2px; }
   .vark-nav-pending { position: absolute; inset: auto 35% 2px; height: 2px; border-radius: 2px; background: currentColor; }
 

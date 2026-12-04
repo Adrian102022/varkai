@@ -110,7 +110,7 @@ export default async function CustomersPage({ searchParams }: {
         {!standaloneView && (
         <section className="ui-surface @container min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
-            <h2 className="text-lg font-bold tracking-tight">Directorio</h2>
+            <h2 className="font-display text-xl font-medium">Directorio</h2>
             {list.count !== null && !list.error && (
               <p className="text-sm text-muted">
                 <span className="font-semibold text-ink tabular-nums">{countFormat.format(list.count)}</span> {search ? (list.count === 1 ? "resultado" : "resultados") : (list.count === 1 ? "cliente" : "clientes")}
@@ -142,7 +142,7 @@ export default async function CustomersPage({ searchParams }: {
                   <li key={item.id} className={"grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2.5 hover:bg-subtle/50 sm:px-6 " + rowTemplate}>
                     <Link href={customerUrl(businessId, { ...current, vista: "detalle", cliente: item.id })} className="flex min-h-12 min-w-0 items-center gap-3 rounded-control text-sm font-semibold text-action [overflow-wrap:anywhere] hover:underline">
                       <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-mist text-xs text-action">{initials(item.name)}</span>
-                      <span className="min-w-0"><span className="sr-only">Ver ficha de </span>{item.name} <span aria-hidden="true">→</span></span>
+                      <span className="min-w-0"><span className="sr-only">Ver ficha de </span>{item.name}</span>
                     </Link>
                     <p className="col-start-1 row-start-2 min-w-0 pl-12 text-sm text-muted [overflow-wrap:anywhere] @xl:col-auto @xl:row-auto @xl:pl-0">{item.contact ? <><span className="sr-only">Contacto </span>{item.contact}</> : "Sin contacto"}</p>
                     <p className="col-start-1 pl-12 text-xs text-muted @xl:col-auto @xl:pl-0 @xl:text-sm"><span className="@xl:sr-only">Alta </span><time dateTime={item.created_at}>{date.format(new Date(item.created_at))}</time></p>

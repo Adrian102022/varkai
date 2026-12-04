@@ -43,7 +43,7 @@ export function DebtList({ businessId, rows, context }: { businessId: string; ro
               </div>
               <div className="min-w-0 text-right">
                 <p className="text-xs text-muted @2xl:sr-only">Saldo pendiente</p>
-                <p className="text-base font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]">{mxn(row.pending_amount)}</p>
+                <p className="text-base font-medium tabular-nums [overflow-wrap:anywhere]">{mxn(row.pending_amount)}</p>
               </div>
               <div className="min-w-0 py-1">
                 <DebtStatus status={row.status} />

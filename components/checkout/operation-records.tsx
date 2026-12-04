@@ -29,14 +29,14 @@ export function OperationHistory({ businessId, operations, debts, previous, next
 }) {
   return (
     <SectionCard>
-      <header className="border-b border-line px-4 py-4 sm:px-6"><h2 className="text-lg font-semibold tracking-tight">Operaciones registradas</h2></header>
+      <header className="border-b border-line px-4 py-4 sm:px-6"><h2 className="font-display text-xl font-medium">Operaciones registradas</h2></header>
       {!operations.length ? <div className="p-4 sm:p-6"><EmptyState title="Aún no hay operaciones" action={<Link href={checkoutUrl(businessId)} className="ui-button ui-button-primary">Nuevo cobro</Link>} /></div> : (
         <ul className="divide-y divide-line" aria-label="Operaciones registradas">
           {operations.map(operation => (
             <li key={operation.id}>
               <Link href={checkoutUrl(businessId, { folio: operation.id })} className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] gap-x-3 gap-y-2 px-4 py-4 hover:bg-subtle/70 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,0.8fr)] sm:px-6">
                 <div className="min-w-0 [overflow-wrap:anywhere]">
-                  <p className="text-sm font-semibold text-action">{operation.items.slice(0, 2).map(item => item.concept).join(" · ")}</p>
+                  <p className="text-sm font-semibold text-action">{operation.items.slice(0, 2).map(item => item.concept).join(", ")}</p>
                   {operation.items.length > 2 && <p className="text-xs text-muted">Y {operation.items.length - 2} más</p>}
                   <p className="mt-1 text-xs text-muted">{operation.customer?.name ?? "Sin cliente"}</p>
                 </div>
@@ -69,11 +69,11 @@ export function OperationReceipt({ businessId, operation, debt }: { businessId: 
     <SectionCard className="vark-motion-enter max-w-3xl">
       <header className="space-y-2 border-b border-line p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <h2 className="text-xl font-semibold tracking-tight">Comprobante interno</h2>
+          <h2 className="font-display text-2xl font-medium">Comprobante interno</h2>
           <Settlement operation={operation} debt={debt} />
         </div>
-        <p className="text-sm text-muted"><time dateTime={operation.created_at}>{financialDate(operation.created_at)}</time> · {checkoutMethods[operation.modality]}</p>
-        <p className="text-sm text-muted [overflow-wrap:anywhere]">{operation.customer?.name ?? "Sin cliente"} · Sin validez fiscal</p>
+        <p className="text-sm text-muted"><time dateTime={operation.created_at}>{financialDate(operation.created_at)}</time>, {checkoutMethods[operation.modality]}</p>
+        <p className="text-sm text-muted [overflow-wrap:anywhere]">{operation.customer?.name ?? "Sin cliente"}. Sin validez fiscal</p>
         <p className="text-xs text-muted [overflow-wrap:anywhere]">Folio {operation.id}</p>
       </header>
       <ul className="divide-y divide-line px-4 sm:px-6" aria-label="Conceptos de la operación">
@@ -100,8 +100,8 @@ export function OperationReceipt({ businessId, operation, debt }: { businessId: 
         </p>}
         {operation.debt_id && (
           <div>
-            {debt && <p className="text-sm text-muted">Saldo del adeudo {mxn(debt.pending_amount)} · Vencimiento <time dateTime={debt.due_date}>{financialDate(debt.due_date)}</time></p>}
-            <Link href={debtUrl(businessId, { folio: operation.debt_id })} className="ui-button ui-button-ghost">Ver adeudo y abonos <span aria-hidden="true">→</span></Link>
+            {debt && <p className="text-sm text-muted">Saldo del adeudo {mxn(debt.pending_amount)}, vencimiento <time dateTime={debt.due_date}>{financialDate(debt.due_date)}</time></p>}
+            <Link href={debtUrl(businessId, { folio: operation.debt_id })} className="ui-button ui-button-ghost">Ver adeudo y abonos</Link>
           </div>
         )}
         {operation.notes && <p className="whitespace-pre-wrap rounded-control bg-canvas p-3 text-sm [overflow-wrap:anywhere]">{operation.notes}</p>}

@@ -142,7 +142,7 @@ export function VoiceInput() {
       <div className="flex items-start gap-3 px-1 pt-1 pb-4 sm:px-2">
         <span className="grid size-10 shrink-0 place-items-center rounded-control bg-mint text-ink"><VoiceMotionIndicator decorative state={dictating ? "listening" : "idle"} /></span>
         <div>
-          <h2 id="dictado-titulo" className="text-lg font-semibold tracking-tight">Prueba el dictado</h2>
+          <h2 id="dictado-titulo" className="font-display text-xl font-medium">Prueba el dictado</h2>
           <p className="mt-0.5 text-sm leading-relaxed text-on-dark">Habla en español de México o escribe.</p>
         </div>
       </div>

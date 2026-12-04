@@ -47,7 +47,7 @@ function ReviewCard({ offer, onReview, state }: { offer: Proposal; onReview?: ()
     <section aria-label={operationLabel(offer)} className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-paper p-4">
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">{operationLabel(offer)}</p>
-        <p className="mt-0.5 break-words text-sm">{offer.customer ? offer.customer + " · " : ""}{offer.concept}</p>
+        <p className="mt-0.5 break-words text-sm">{offer.customer ? offer.customer + ", " : ""}{offer.concept}</p>
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         {offer.amount && <p className="text-lg font-semibold tabular-nums text-action [overflow-wrap:anywhere]">{mxn(offer.amount)}</p>}
@@ -270,7 +270,7 @@ export function IntelligencePanel({ business, businessName, draftKey, simulation
       <SectionCard className="ui-elevated min-w-0">
         <form onSubmit={submit} className="space-y-3 p-4 sm:p-6">
           <header className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <h2 className="flex items-center gap-2 font-display text-xl font-medium">
               <span className="rounded-control bg-mist p-2 text-action"><WorkspaceGlyph name="inteligencia" /></span>
               {demo ? "Negocio ficticio" : "Asistente del negocio"}
             </h2>

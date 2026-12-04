@@ -75,7 +75,7 @@ export function VerifyHistory({ rows, business, page, more }: { rows: PaymentReq
         {rows.map(request => <li key={request.id} className="flex min-h-16 flex-wrap items-center justify-between gap-3 p-4 hover:bg-subtle sm:px-6">
             <div className="min-w-0">
               <CopyReference reference={request.reference} />
-              <p className="text-sm text-muted">{request.customer?.name ?? "Sin cliente"} · {request.provider === "local" ? "Simulación local" : "CoDi Pey"}</p>
+              <p className="text-sm text-muted">{request.customer?.name ?? "Sin cliente"}, {request.provider === "local" ? "Simulación local" : "CoDi Pey"}</p>
               <time className="text-xs text-muted" dateTime={request.created_at}>{financialDate(request.created_at)}</time>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -131,10 +131,10 @@ export function VerifyReceipt({ business, payment, balance }: {
     <div className="vark-motion-enter grid gap-4 xl:grid-cols-2">
       <SectionCard className="space-y-4 p-4 sm:p-6">
         <header className="space-y-2 rounded-panel bg-subtle p-4">
-          <h2 className="text-lg font-semibold tracking-tight">VARK Verify</h2>
+          <h2 className="font-display text-xl font-medium">VARK Verify</h2>
           <PaymentState request={request} />
           <p className="text-sm font-medium text-muted">{request.confirmed_at ? "Comprobante interno" : "Solicitud de pago"}</p>
-          {request.state === "confirmed" && <p className="text-4xl font-semibold tracking-tight text-action tabular-nums [overflow-wrap:anywhere]">{mxn(request.amount)}</p>}
+          {request.state === "confirmed" && <p className="text-4xl font-semibold text-action tabular-nums [overflow-wrap:anywhere]">{mxn(request.amount)}</p>}
           {payment.presentation.data && <p className="break-words text-sm font-semibold">{payment.presentation.data.concept}</p>}
           <CopyReference reference={request.reference} />
           <p className="text-sm text-muted">{request.customer?.name ?? "Sin cliente"} · {request.provider === "local" ? "Simulación local" : "CoDi Pey"} · Sin validez fiscal</p>
@@ -168,7 +168,7 @@ export function VerifyReceipt({ business, payment, balance }: {
         <h2 className="text-lg font-semibold">Evidencia de conciliación</h2>
         {payment.events.error ? <p role="alert" className="text-sm">No se pudo cargar la evidencia.</p> : payment.events.data.length ?
           <ul className="space-y-2">{payment.events.data.map(event => <li className="rounded-control bg-canvas p-3 text-sm" key={event.transaction_id}>
-            <p className="font-semibold">{event.outcome === "applied" ? "Aplicado" : "Revisión"} · {event.currency === "MXN" ? mxn(event.amount) : event.amount + " " + event.currency}</p>
+            <p className="font-semibold">{event.outcome === "applied" ? "Aplicado" : "Revisión"}, {event.currency === "MXN" ? mxn(event.amount) : event.amount + " " + event.currency}</p>
             <p className="mt-1 break-all text-muted">Transacción {event.transaction_id}</p>
             <time className="text-muted" dateTime={event.paid_at}>{financialDate(event.paid_at)}</time>
             {event.reason && <p>{reasons[event.reason] ?? event.reason}</p>}
