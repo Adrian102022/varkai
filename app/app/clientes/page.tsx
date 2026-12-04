@@ -1,3 +1,4 @@
+import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BusinessSelector } from "@/components/business-selector";
@@ -80,7 +81,7 @@ export default async function CustomersPage({ searchParams }: {
           description={!standaloneView ? "Busca un contacto y abre su ficha para consultar saldos y movimientos." : undefined}
           actions={standaloneView
             ? <Link href={back} className="ui-button ui-button-secondary"><span aria-hidden="true">←</span> Volver al directorio</Link>
-            : <Link href={newCustomer} className="ui-button ui-button-primary"><span aria-hidden="true">+</span> Nuevo cliente</Link>}
+            : <Link href={newCustomer} className="ui-button ui-button-primary"><WorkspaceGlyph name="nuevo" size={16} /> Nuevo cliente</Link>}
         >
           {memberships.length > 1 && <BusinessSelector memberships={memberships} activeId={businessId} pathname="/app/clientes" />}
         </PageHeader>

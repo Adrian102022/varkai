@@ -1,3 +1,4 @@
+import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AgreementForm } from "@/components/agreements/agreement-form";
@@ -92,7 +93,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
       <div className="flex flex-wrap gap-2">
         <BusinessSelector memberships={membership.data} activeId={business} pathname="/app/acuerdos" />
         {id || creating ? <Link className="ui-button ui-button-secondary" href={overviewUrl}>Volver a acuerdos</Link>
-          : <Link className="ui-button ui-button-primary" href={agreementUrl(business, { vista: "nuevo", cliente: customer, adeudo: debt })}>Nuevo acuerdo</Link>}
+          : <Link className="ui-button ui-button-primary" href={agreementUrl(business, { vista: "nuevo", cliente: customer, adeudo: debt })}><WorkspaceGlyph name="nuevo" size={16} /> Nuevo acuerdo</Link>}
       </div>} />
 
     {error ? <p className="ui-alert ui-alert-error" role="alert">No se pudieron cargar los acuerdos. Recarga la página e inténtalo de nuevo.</p>

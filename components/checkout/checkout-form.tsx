@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -211,7 +212,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
             pendingFocus.current = id;
             setValidation("");
             setRows(current => [...current, { id, ...blank }]);
-          }} className="ui-button ui-button-secondary"><span aria-hidden="true">+</span> Agregar concepto</button>
+          }} className="ui-button ui-button-secondary"><WorkspaceGlyph name="nuevo" size={16} /> Agregar concepto</button>
         </div>
       </SectionCard>
 

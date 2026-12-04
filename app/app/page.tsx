@@ -135,13 +135,13 @@ async function DashboardBody({ supabase, businessId }: { supabase: WorkspaceSess
             {noBalance ? (
               <>
                 <button type="button" disabled aria-describedby="payment-unavailable" className="ui-button ui-button-secondary w-full justify-start px-2 text-left disabled:cursor-not-allowed disabled:opacity-75 sm:px-4">
-                  <span aria-hidden="true" className="w-5 text-center">↓</span> Registrar abono
+                  <WorkspaceGlyph name="abono" /> Registrar abono
                 </button>
                 <p id="payment-unavailable" className="mt-1 px-1 text-xs text-muted">Disponible cuando haya saldo pendiente.</p>
               </>
             ) : (
               <Link href={abonoUrl} className="ui-button ui-button-secondary h-full w-full justify-start px-2 text-left sm:px-4">
-                <span aria-hidden="true" className="w-5 text-center">↓</span> Registrar abono
+                <WorkspaceGlyph name="abono" /> Registrar abono
               </Link>
             )}
           </div>

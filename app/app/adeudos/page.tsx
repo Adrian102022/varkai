@@ -1,3 +1,4 @@
+import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BusinessSelector } from "@/components/business-selector";
@@ -83,7 +84,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
           description={!detailId && customer?.data ? customer.data.name : list ? "Revisa el saldo y los vencimientos de las cuentas por cobrar." : undefined}
           actions={creating || detailId
             ? <Link href={directory} className={secondary}><span aria-hidden="true">←</span> Volver a adeudos</Link>
-            : <Link href={newDebt} className={primary}><span aria-hidden="true" className="text-lg leading-none before:content-['+']" />Nuevo adeudo</Link>}
+            : <Link href={newDebt} className={primary}><WorkspaceGlyph name="nuevo" size={16} /> Nuevo adeudo</Link>}
         >
           {memberships.length > 1 && <BusinessSelector memberships={memberships} activeId={businessId} pathname="/app/adeudos" />}
         </PageHeader>
