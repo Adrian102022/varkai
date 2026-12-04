@@ -9,8 +9,18 @@ import { initialVoice, micOpen, phaseLabels, reduceVoice, type VoiceEvent, type 
 const bars = 24;
 const silenceMs = 6_000;
 type Live = { socket?: WebSocket; context?: AudioContext; stream?: MediaStream; node?: AudioWorkletNode;
-  frame?: number; startedAt: number; timers: number[]; bytes: number; reservation?: string; speechEndedAt?: number; finishedAt?: number };
+  frame?: number; startedAt: number; timers: number[]; bytes: number; reservation?: string; speechEndedAt?: number; finishedAt?: number;
+  closeRequested?: boolean };
 type Metrics = { seconds?: number; sttMs?: number; connectionMs?: number };
+
+function stopCapture(current: Live) {
+  if (current.frame !== undefined) cancelAnimationFrame(current.frame);
+  current.node?.port.close();
+  current.node?.disconnect();
+  current.stream?.getTracks().forEach(track => track.stop());
+  void current.context?.close().catch(() => undefined);
+  current.frame = current.node = current.stream = current.context = undefined;
+}
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -56,24 +66,20 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
   const teardown = useCallback((sendClose: boolean) => {
     const current = live.current;
     attempt.current++;
-    if (current.frame) cancelAnimationFrame(current.frame);
+    live.current = { startedAt: 0, timers: [], bytes: 0 };
     current.timers.forEach(timer => window.clearTimeout(timer));
+    stopCapture(current);
     const socket = current.socket;
     if (sendClose && socket?.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify({ type: "close" }));
+      if (!current.closeRequested) socket.send(JSON.stringify({ type: "close" }));
       window.setTimeout(() => socket.close(), 1500);
     } else socket?.close();
-    current.node?.port.close();
-    current.node?.disconnect();
-    current.stream?.getTracks().forEach(track => track.stop());
-    current.context?.close().catch(() => undefined);
     const seconds = current.bytes / 2 / 16_000;
     const sttMs = current.finishedAt && current.speechEndedAt ? current.finishedAt - current.speechEndedAt : null;
     if (current.reservation) {
       finishListening(business, current.reservation, seconds, sttMs).catch(() => undefined);
       setMetrics(previous => ({ ...previous, seconds: Math.round(seconds * 10) / 10, sttMs: sttMs ?? undefined }));
     }
-    live.current = { startedAt: 0, timers: [], bytes: 0 };
     levels.current.forEach(bar => { if (bar) bar.style.transform = "scaleY(0.08)"; });
   }, [business]);
 
@@ -169,7 +175,8 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
       const maxBytes = ticket.maxSeconds * ticket.sampleRate * 2;
       node.port.onmessage = message => {
         const frame = message.data as ArrayBuffer;
-        if (socket.readyState !== WebSocket.OPEN || current.bytes + frame.byteLength > maxBytes) return;
+        if (live.current !== current || current.closeRequested || socket.readyState !== WebSocket.OPEN ||
+          current.bytes + frame.byteLength > maxBytes) return;
         socket.send(frame);
         current.bytes += frame.byteLength;
       };
@@ -180,6 +187,7 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
       socket.onmessage = message => {
         if (live.current !== current) return;
         const event = parseTurnMessage(message.data);
+        if (current.closeRequested && event.kind !== "final" && event.kind !== "error") return;
         if (event.kind === "connected") {
           if (state.current.phase !== "connecting") return;
           window.clearTimeout(connectTimeout);
@@ -203,7 +211,11 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
       };
       // Control de silencio y duración máxima: el micrófono nunca queda abierto.
       current.timers.push(window.setTimeout(() => {
-        if (micOpen(state.current.phase) && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "close" }));
+        if (live.current !== current || !micOpen(state.current.phase)) return;
+        current.closeRequested = true;
+        stopCapture(current);
+        dispatch({ type: "eager" });
+        if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "close" }));
         current.timers.push(window.setTimeout(() => { if (micOpen(state.current.phase)) dispatch({ type: "silence" }); }, 3000));
       }, ticket.maxSeconds * 1000));
       const data = new Uint8Array(analyser.fftSize);

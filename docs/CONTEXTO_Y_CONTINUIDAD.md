@@ -1121,3 +1121,10 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - El conteo ahora usa una sola RPC con permisos del usuario. RLS conserva el aislamiento. Una prueba con 260 adeudos de la misma ficha, una segunda ficha con saldo y otra liquidada devolvió dos clientes en el negocio autorizado y cero al consultar desde otro usuario.
 - La tarjeta de Intelligence carga junto a los indicadores. Chromium comprobó reflujo a 320, 390, 768, 1024 y 1440 px, cambio de negocio, estado de abono sin saldo y continuidad de Reportes e Intelligence.
 - Se aplicó `20261204024559_conteo_clientes_con_saldo_pr8.sql` solo en Supabase Local. Pasaron 99 pruebas de Node, cinco suites SQL, contraste, TypeScript, ESLint y Webpack. Las 120 solicitudes respondieron HTTP 200. El p95 local fue de 126 ms para la portada y 422 ms para el Resumen autenticado. Esta corrida no volvió a medir CLS ni INP. [Método y muestra](RENDIMIENTO_LOCAL.md)
+
+## 2026-12-03 · Codex · Continuidad del PR #9 de VARK Voice
+
+- El PR #9 original de Se7en19, `67420c5c`, ya estaba incorporado en `717c4b89`. Se compararon los archivos originales de voz y se avanzó `codex/pr-9-local` hasta `29d627e1` directamente en `D:\Hackathon`. Se mantuvieron los nueve PR y las preferencias del PR #7.
+- El límite del turno detiene pistas, procesador y trama de audio antes de esperar el cierre del proveedor. La transcripción final en tránsito puede enviarse una sola vez. Los parciales y las tramas tardías se descartan. La reproducción manual suspende el micrófono y respeta la selección de reproducción automática o manual.
+- Pasaron 101 pruebas de Node con JWT del stack ficticio y proveedores simulados. Se comprobaron cancelación, final vacío, cierre por límite, duplicados, contraste, TypeScript, ESLint y Webpack. El procesador PCM devolvió HTTP 200 y la ruta de Intelligence redirigió sin sesión.
+- Chromium comprobó la interfaz de voz a 320, 390, 768 y 1440 px, el control de revisión editable por teclado y la preferencia manual persistida. Se usaron Humanizer, UI/UX Pro Max, Emil Design Engineering y Computer Use. Queda pendiente repetir el recorrido con micrófono físico y Cartesia en vivo.

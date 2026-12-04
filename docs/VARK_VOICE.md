@@ -99,3 +99,9 @@ El navegador carga el procesador PCM mientras espera el permiso y el ticket de v
 En un equipo Linux se probaron Chromium y Firefox con el micrófono real. El procesador entregó una trama PCM de 3,200 bytes y las pistas quedaron cerradas. El primer bloque estuvo listo en 213 ms en Chromium y 244 ms en Firefox en una muestra por navegador. Esa prueba no envió audio a la red. En Chromium, una respuesta de voz de un negocio ficticio comenzó a los 1,961 ms desde el envío. Se detuvo con el control de VARK Voice y se conservó la opción de reproducirla de nuevo.
 
 Pasaron 21 pruebas de voz y regresión, ESLint y Turbopack con TypeScript. Quedan pendientes Safari y los equipos móviles físicos. WebKit de Playwright no pudo iniciarse por librerías del sistema ausentes.
+
+## 2026-12-03 · Codex · Continuidad del PR #9 de VARK Voice
+
+Al agotar los 15 segundos se detiene la captura de inmediato. El socket conserva un plazo de tres segundos para recibir el final en tránsito. El cierre se envía una sola vez y la transcripción solo se entrega una vez a Intelligence.
+
+Al pulsar «Escuchar respuesta», el panel cierra cualquier captura activa antes de reproducir. La preferencia manual conserva ese botón y evita el inicio automático.

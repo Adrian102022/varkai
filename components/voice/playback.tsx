@@ -71,8 +71,8 @@ const synthesisErrors: Record<string, string> = {
   unavailable: "No se pudo reservar el consumo de voz en el servidor.",
 };
 
-export function ResponseAudio({ id, spoken, error, playback }: {
-  id: string; spoken?: Spoken; error?: string; playback: ReturnType<typeof useVoicePlayback>;
+export function ResponseAudio({ id, spoken, error, playback, onPlay }: {
+  id: string; spoken?: Spoken; error?: string; playback: ReturnType<typeof useVoicePlayback>; onPlay: () => void;
 }) {
   const failure = playback.failure?.id === id ? playback.failure.message : undefined;
   const detail = error && (synthesisErrors[error] ?? "No se pudo sintetizar esta respuesta con Cartesia.");
@@ -81,7 +81,11 @@ export function ResponseAudio({ id, spoken, error, playback }: {
     <div className="space-y-2">
       {spoken && <button type="button" className="ui-button ui-button-ghost" onClick={() => {
         if (playback.playing === id) playback.stop();
-        else { playback.arm(); void playback.play(id, spoken); }
+        else {
+          onPlay();
+          playback.arm();
+          void playback.play(id, spoken);
+        }
       }}>{playback.playing === id ? "Detener respuesta" : "Escuchar respuesta"}</button>}
       {(failure || detail) && <p role="alert" className="ui-alert ui-alert-error">{failure || detail}</p>}
     </div>

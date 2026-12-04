@@ -551,3 +551,8 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Integró el conteo de clientes con saldo en PostgreSQL y alineó la carga de la tarjeta de Intelligence con los indicadores del Resumen.
 - Pasaron 99 pruebas de Node, cinco suites SQL, contraste, TypeScript, ESLint y Webpack. Las 120 solicitudes de carga local respondieron HTTP 200.
+
+## 2026-12-03 · Codex · Continuidad del PR #9 de VARK Voice
+
+- Avanzó la rama existente del PR #9 hasta el PR #8. Conservó las preferencias del PR #7 y los cambios anteriores.
+- Detiene el micrófono al agotar el turno, conserva la transcripción final en tránsito y corta la captura antes de reproducir una respuesta manual. Pasaron 101 pruebas de Node, contraste, TypeScript, ESLint y Webpack.

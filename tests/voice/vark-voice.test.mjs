@@ -2,11 +2,13 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
 import { CartesiaInputError, cartesiaVersion, listSpanishVoices, mintAccessToken, parseTurnMessage, synthesize,
   transcribeRecording, turnsUrl } from "../../lib/voice/cartesia.ts";
 import { readVoiceConfig } from "../../lib/voice/config.ts";
 import { creditsFor, readBudget } from "../../lib/voice/credits.ts";
-import { initialVoice, micOpen, reduceVoice } from "../../lib/voice/session.ts";
+import { initialVoice, micOpen, phaseLabels, reduceVoice } from "../../lib/voice/session.ts";
 import { speechFor, spokenMoney } from "../../lib/voice/speech.ts";
 import { canAuthorize, confirmWarnings, operationLabel } from "../../lib/ai/confirm.ts";
 import { interpretInstruction } from "../../lib/ai/language.ts";
@@ -216,4 +218,97 @@ test("un final vacío cierra el micrófono y una respuesta tardía no reabre el 
   const late = reduceVoice(ended.state, { type: "final", text: "hola tardío" });
   assert.equal(late.submit, undefined);
   assert.equal(late.state, ended.state);
+});
+
+test("al agotar el tiempo se corta el micrófono y se acepta un solo final ya en tránsito", async () => {
+  const timers = new Map();
+  const frames = [];
+  const submitted = [];
+  const phases = [];
+  let stopped = 0;
+  let port;
+  let timer = 0;
+  const channel = { connect: () => channel };
+  class FixtureSocket {
+    static OPEN = 1;
+    static instances = [];
+    readyState = 1;
+    constructor() { FixtureSocket.instances.push(this); }
+    send(frame) { frames.push(frame); }
+    close() {}
+  }
+  const react = {
+    useCallback: callback => callback,
+    useEffect: callback => callback(),
+    useImperativeHandle: () => {},
+    useReducer: (_reducer, initial) => [initial, next => phases.push(next.phase)],
+    useRef: current => ({ current }),
+    useState: initial => [initial, () => {}],
+  };
+  const jsx = (type, props) => ({ type, props });
+  const dependencies = {
+    react, "react/jsx-runtime": { jsx, jsxs: jsx },
+    "@/components/motion/feedback": {},
+    "@/lib/voice/actions": {
+      startListening: async () => ({ url: "ws://fixture.invalid", reservation: "fixture", maxSeconds: 15, sampleRate: 16_000 }),
+      finishListening: async () => {},
+    },
+    "@/lib/voice/cartesia": { parseTurnMessage },
+    "@/lib/voice/session": { initialVoice, micOpen, phaseLabels, reduceVoice },
+  };
+  const code = readFileSync(new URL("../../components/voice/vark-voice.tsx", import.meta.url), "utf8");
+  const exports = {};
+  runInNewContext(ts.transpileModule(code, { compilerOptions: {
+    jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText, {
+    exports, require: name => dependencies[name], performance,
+    window: {
+      matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
+      setTimeout: (callback, delay) => { timers.set(++timer, { callback, delay }); return timer; },
+      clearTimeout: id => timers.delete(id),
+    },
+    navigator: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop: () => stopped++ }] }) } },
+    AudioContext: class {
+      audioWorklet = { addModule: async () => {} };
+      async resume() {}
+      async close() {}
+      createMediaStreamSource() { return channel; }
+      createAnalyser() { return {}; }
+      createGain() { return { gain: {}, connect: channel.connect }; }
+    },
+    AudioWorkletNode: class {
+      constructor() { this.port = port = { close() {} }; }
+      connect() { return channel; }
+      disconnect() {}
+    },
+    WebSocket: FixtureSocket,
+  });
+  const view = exports.VarkVoice({ business: "fixture", onInterrupt() {}, onFinal: async text => submitted.push(text) });
+  const controls = view.props.children[1].props.children;
+  await controls[0].props.onClick();
+  const [socket] = FixtureSocket.instances;
+  const event = (type, transcript) => socket.onmessage({ data: JSON.stringify({ type, turn_id: "t1", transcript }) });
+  event("connected");
+  const frame = new ArrayBuffer(3200);
+  port.onmessage({ data: frame });
+  Array.from(timers.values()).find(({ delay }) => delay === 15_000).callback();
+  assert.equal(stopped, 1, "las pistas se detienen antes de que llegue el final");
+  port.onmessage({ data: frame });
+  assert.deepEqual(frames, [frame, '{"type":"close"}'], "el cierre se envía una vez y el audio tardío se descarta");
+  event("turn.update", "Parcial tardío");
+  assert.equal(phases.at(-1), "transcribing");
+  event("turn.end", "¿Cuánto me debe María?");
+  event("turn.end", "Transcripción duplicada");
+  assert.deepEqual(submitted, ["¿Cuánto me debe María?"]);
+  assert.equal(stopped, 1);
+  assert.equal(frames.length, 2, "el final no repite el cierre del proveedor");
+});
+
+test("la preferencia manual conserva el audio y detiene la captura antes de reproducir", () => {
+  const panel = readFileSync(new URL("../../components/intelligence/panel.tsx", import.meta.url), "utf8");
+  const playback = readFileSync(new URL("../../components/voice/playback.tsx", import.meta.url), "utf8");
+  assert.equal((panel.match(/voice\?\.autoplay !== false/g) ?? []).length, 3);
+  assert.equal((panel.match(/onPlay=\{stopCapture\}/g) ?? []).length, 3);
+  assert.match(panel, /stopCapture = \(\) => voiceControl\.current\?\.suspend\(\)/);
+  assert.match(playback, /onPlay\(\);\s+playback\.arm\(\);\s+void playback\.play\(id, spoken\)/);
 });

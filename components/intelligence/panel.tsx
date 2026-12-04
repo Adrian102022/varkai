@@ -92,6 +92,7 @@ export function IntelligencePanel({ business, businessName, draftKey, simulation
   const playback = useVoicePlayback();
   const [reviewText, setReviewText] = useState(false);
   const voiceControl = useRef<VoiceHandle>(null);
+  const stopCapture = () => voiceControl.current?.suspend();
   const [review, setReview] = useState<{ id: number; result?: Reply }>();
   const [conversations, setConversations] = useState({
     business: { text: undefined as string | undefined, messages: [] as Message[] },
@@ -148,7 +149,7 @@ export function IntelligencePanel({ business, businessName, draftKey, simulation
     if (!demo) prepareConfirmationCue();
     if (voice?.speaks) playback.arm();
     playback.stop();
-    voiceControl.current?.suspend();
+    stopCapture();
     const id = ++serial.current;
     setMessages(previous => [...previous.slice(-7), { id, instruction }]);
     locking.current = true;
@@ -348,7 +349,8 @@ export function IntelligencePanel({ business, businessName, draftKey, simulation
                 <div className="space-y-3">
                   {!message.reply.blocked && <Response reply={message.reply} pending={busy} choose={index === messages.length - 1 ? number => request("Opción " + (number + 1)) : undefined} />}
                   {message.reply.blocked && <CriticalBlock message={message.reply.message} />}
-                  <ResponseAudio id={String(message.id)} spoken={message.audio?.spoken} error={voice?.speaks ? message.audio?.spokenError : undefined} playback={playback} />
+                  <ResponseAudio id={String(message.id)} spoken={message.audio?.spoken} error={voice?.speaks ? message.audio?.spokenError : undefined}
+                    playback={playback} onPlay={stopCapture} />
                   {message.reply.offer && <ReviewCard offer={message.reply.offer}
                     state={message.closed === "cancelled" ? "Cancelada" : message.closed === "correcting" ? "En corrección"
                       : message.confirmation && !message.confirmation.error ? "Autorizada" : "Sin autorizar"}
@@ -356,7 +358,7 @@ export function IntelligencePanel({ business, businessName, draftKey, simulation
                       ? () => { prepareConfirmationCue(); setReview({ id: message.id }); } : undefined} />}
                   {message.confirmation && <Response reply={message.confirmation} pending={busy} />}
                   <ResponseAudio id={message.id + ":confirm"} spoken={message.confirmationAudio?.spoken}
-                    error={voice?.speaks ? message.confirmationAudio?.spokenError : undefined} playback={playback} />
+                    error={voice?.speaks ? message.confirmationAudio?.spokenError : undefined} playback={playback} onPlay={stopCapture} />
                 </div>
               )}
             </article>
@@ -366,7 +368,8 @@ export function IntelligencePanel({ business, businessName, draftKey, simulation
       <VarkConfirm offer={reviewing?.reply?.offer ?? null} business={businessName} simulation={simulation} pending={busy}
         audio={reviewing && <ResponseAudio id={review?.result ? reviewing.id + ":confirm" : String(reviewing.id)}
           spoken={(review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spoken}
-          error={voice?.speaks ? (review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spokenError : undefined} playback={playback} />}
+          error={voice?.speaks ? (review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spokenError : undefined}
+          playback={playback} onPlay={stopCapture} />}
         result={review?.result} onAuthorize={authorize} onCorrect={correct} onCancel={cancel} onClose={() => { setReview(undefined); playback.stop(); }} />
     </div>
   );
