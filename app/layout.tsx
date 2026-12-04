@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
+import { openGraphBase, siteDescription, siteUrl } from "@/lib/site";
 import "./globals.css";
 import "./motion.css";
 
@@ -8,9 +9,20 @@ const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], 
 const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "VARK AI",
-  description: "Clientes, adeudos y abonos para pequeños comercios en México.",
+  metadataBase: siteUrl,
+  title: "VARK AI: cobranza y cobros CoDi para pequeños comercios",
+  description: siteDescription,
+  applicationName: "VARK AI",
+  openGraph: {
+    ...openGraphBase,
+    url: "/",
+    title: "VARK AI: cobranza y cobros CoDi para pequeños comercios",
+    description: siteDescription,
+  },
+  twitter: { card: "summary_large_image" },
 };
+
+export const viewport: Viewport = { themeColor: "#10272c" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

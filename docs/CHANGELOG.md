@@ -517,3 +517,11 @@ npm run build         # ✅ Producción compilada correctamente
 - Inicio usa una sola aparición al desplazar (`.vark-reveal`, con `animation-timeline: view()`) en los pasos, el bloque del asistente y el cierre. Sin soporte, el contenido se ve sin animación.
 - Las filas con hover (`.vark-row`), las pestañas y los enlaces de concepto (`.vark-link`, subrayado que aparece en lugar de saltar) cambian de color con transición de 120 ms. La fila de actividad reciente deja de elevarse y responde a la pulsación con `scale: 0.99`.
 - Todo reutiliza los tokens de `app/motion.css` y queda desactivado con `prefers-reduced-motion: reduce`. Comprobado en Chromium con ambas preferencias.
+
+## 2026-12-04 · Claude (Opus 5.5) · Auditoría SEO rápida
+
+- Skills: claude-seo (`seo`), SEO y Jev SEO. Jev SEO no se ejecutó porque su rastreador solo acepta sitios públicos; la auditoría se hizo sobre el código y el HTML servido en local.
+- Se añadieron `app/robots.ts`, `app/sitemap.ts`, `app/icon.svg`, `app/opengraph-image.tsx`, `public/llms.txt` y `lib/site.ts` (`NEXT_PUBLIC_SITE_URL`, documentado en `.env.example`).
+- `proxy.ts` deja pasar `icon.svg`, `opengraph-image` y `llms.txt`; antes redirigían a iniciar sesión.
+- Metadata: título y descripción de Inicio con hechos de la página, canonical, Open Graph y Twitter por página pública, `theme-color`, `noindex` en recuperar contraseña, actualizar contraseña y configurar negocio. JSON-LD de Organization, WebSite y SoftwareApplication en Inicio, sin ofertas ni calificaciones inventadas.
+- Verificación: `tsc` y lint pasaron; robots, sitemap, ícono, imagen OG y llms.txt responden 200; cada página pública tiene un solo `og:image` y su canonical.

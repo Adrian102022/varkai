@@ -1,6 +1,19 @@
 import Link from "next/link";
 import { Brand } from "@/components/ui/brand";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { siteDescription, siteUrl } from "@/lib/site";
+
+export const metadata = { alternates: { canonical: "/" } };
+
+// Datos estructurados solo con hechos de la página: nombre, descripción, idioma y dominio
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": new URL("/#organizacion", siteUrl).href, name: "VARK AI", url: siteUrl.href, logo: new URL("/icon.svg", siteUrl).href },
+    { "@type": "WebSite", "@id": new URL("/#sitio", siteUrl).href, name: "VARK AI", url: siteUrl.href, inLanguage: "es-MX", publisher: { "@id": new URL("/#organizacion", siteUrl).href } },
+    { "@type": "SoftwareApplication", name: "VARK AI", applicationCategory: "FinanceApplication", operatingSystem: "Web", inLanguage: "es-MX", description: siteDescription, publisher: { "@id": new URL("/#organizacion", siteUrl).href } },
+  ],
+}).replace(/</g, "\\u003c");
 
 const movements = [
   { customer: "Alma Romero", concept: "Pedido de mercancía", amount: "$1,400.00", status: "Parcial", tone: "info" },
@@ -72,6 +85,7 @@ const steps = [
 export default function Home() {
   return (
     <div className="min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <a className="ui-skip-link" href="#inicio">Saltar al contenido</a>
       <header className="border-b border-line bg-paper">
         <div className="mx-auto flex min-h-18 max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
