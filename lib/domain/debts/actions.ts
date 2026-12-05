@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { isCustomerId, normalizeCustomerText } from "@/lib/domain/customers/rules";
 import { debtUrl, exactAmount, paymentMethods, textValue, validDueDate } from "./rules";
+import { serviceUnavailable } from "@/lib/resilience/connection";
 
-type ActionState = { error?: string };
+type ActionState = { error?: string; href?: string; uncertain?: boolean };
 
 async function authorize(businessId: string) {
   const { supabase, user } = await requireWorkspaceUser("/app/adeudos");
@@ -37,15 +37,16 @@ export async function createDebt(businessId: string, _state: ActionState, form: 
     business_id: active.business.id, client_id: clientId, concept, description: description || null,
     original_amount: amount, due_date: dueDate,
   }).select("id").single();
-  if (saved.error) return { error: "No pudimos guardar el adeudo. Revisa los datos e intenta de nuevo." };
+  if (saved.error) return { error: "No pudimos comprobar si se guardó el adeudo.", uncertain: serviceUnavailable(saved.error) || !saved.error.code };
   refresh();
-  redirect(debtUrl(active.business.id, { folio: saved.data.id, resultado: "creado" }));
+  return { href: debtUrl(active.business.id, { folio: saved.data.id, resultado: "creado" }) };
 }
 
 export async function addDebtPayment(
-  businessId: string, debtId: string, requestId: string, _state: ActionState, form: FormData,
+  businessId: string, debtId: string, _state: ActionState, form: FormData,
 ): Promise<ActionState> {
   const { supabase, active, error } = await authorize(businessId);
+  const requestId = textValue(form, "request");
   if (error || !active || !isCustomerId(debtId) || !isCustomerId(requestId)) return { error: "El adeudo no está disponible para tu cuenta." };
   const amount = exactAmount(textValue(form, "amount"));
   const method = textValue(form, "method");
@@ -61,7 +62,7 @@ export async function addDebtPayment(
   if (saveError?.code === "PT409") return { error: "El importe supera el saldo disponible o el adeudo ya está liquidado. Actualiza la ficha." };
   if (saveError?.code === "42501") return { error: "El adeudo no está disponible para tu cuenta." };
   if (saveError?.code === "23505") return { error: "Esta solicitud ya se usó. Actualiza la ficha antes de capturar otro abono." };
-  if (saveError) return { error: "No pudimos registrar el abono. Puedes volver a intentar con los mismos datos." };
+  if (saveError) return { error: "No pudimos comprobar si se registró el abono.", uncertain: serviceUnavailable(saveError) || !saveError.code };
   refresh();
-  redirect(debtUrl(active.business.id, { folio: debtId, resultado: "abono" }));
+  return { href: debtUrl(active.business.id, { folio: debtId, resultado: "abono" }) };
 }

@@ -53,3 +53,93 @@ Impeccable cargó el contexto y revisó `app` y `components`. Design Taste orien
 ## Corrección del inicio y de VARK Confirm
 
 La revisión de accesibilidad y reflujo se concentró en dos superficies. Impeccable y Design Taste guiaron la presentación del Resumen en la portada. Emil y UI/UX Pro Max se aplicaron al arrastre, su alternativa y el retorno al inicio. Humanizer, Web Design Guidelines y React Best Practices se aplicaron a textos, foco y estado transitorio. Computer Use comprobó el destino y el foco de **Ver cómo funciona**. [Auditoría y pruebas](HOME_Y_CONFIRM.md)
+
+## Recuperación de QR CoDi · 2026-12-03
+
+Humanizer y Design Taste guiaron el mensaje de disponibilidad de QR en el formulario existente. Se revisó por código que se mantenga la revisión del importe y del concepto antes de emitir. La verificación funcional se hizo con el build y pruebas HTTP y SQL con credenciales ficticias. [Flujo de VARK Pay](VARK_PAY.md)
+
+## 2026-12-02 · Configuración, equipo y reversión de abonos
+
+Se aplicaron Impeccable, Design Taste Frontend, UX Designer y Humanizer a la interfaz. Se reutilizaron WorkspaceShell, los controles del sistema visual y VARK Confirm. En Chromium se verificaron el reflujo de configuración a 390 px, la aceptación de una invitación a 1280 px y la autorización de una reversión con teclado. Se usaron cuentas y movimientos ficticios.
+
+## 2026-12-03 · Integración local de operación del negocio
+
+UI/UX Pro Max y Humanizer guiaron la revisión de etiquetas, jerarquía, foco y mensajes. React Best Practices orientó la revisión de componentes y acciones de servidor. Vercel Verification y Computer Use comprobaron en el navegador la configuración, la invitación, el borrador y la alternativa accesible de VARK Confirm con datos ficticios. Se verificó el ajuste de saldo y la conservación de ambos movimientos en el historial.
+
+## 2026-12-02 · Portada y Resumen
+
+Se recuperaron del respaldo local los cambios de Portada, Resumen y navegación. El trabajo original usó MotionSites, Unslop, Impeccable y Humanizer. Esta revisión verificó carga de la imagen, reflujo a 320, 390, 768, 1024 y 1440 px, navegación con teclado y la alternativa con movimiento reducido en Chromium. Axe quedó sin infracciones a 390 y 1440 px en ambas pantallas. La revisión usó cuentas ficticias. Las capturas del respaldo están en `docs/capturas/redesign-ui/`.
+
+## 2026-12-03 · Integración local de Portada y Resumen
+
+Impeccable y UI/UX Pro Max guiaron la revisión de contraste, foco y reflujo. Design Taste Frontend mantuvo la foto y el ejemplo en la portada y priorizó el saldo y las acciones en el Resumen. React Best Practices orientó la revisión de los componentes de servidor, la imagen adaptable y la carga en paralelo de indicadores. Humanizer revisó los mensajes y las etiquetas en español de México.
+
+El detector Impeccable revisó la portada, el Resumen, la navegación y el indicador de carga sin hallazgos estáticos. En Chromium, con dos negocios ficticios, se compararon las vistas a 390 y 1440 px y se midió el desbordamiento a 320, 390, 768, 1024 y 1440 px. Las acciones quedaron antes de la gráfica en móvil. Se comprobó el orden de navegación, el foco de los enlaces internos y que las rutas de Configuración, Intelligence, Acuerdos y Cobros conservaran el negocio elegido.
+
+## 2026-12-02 · Reportes, notificaciones y preferencias
+
+Se reutilizaron PageHeader, SectionCard y los controles del sistema visual, con los criterios de UX Designer, Humanizer e Impeccable. En Chromium a 390 px se verificaron las acciones de descarga e impresión, el aviso de cartera y la lectura y persistencia de la preferencia con datos ficticios.
+
+## 2026-12-03 · Codex · PR #7 integrado en el proyecto principal
+
+Impeccable y UI/UX Pro Max guiaron la revisión de reflujo y contraste. Design Taste Frontend mantuvo la jerarquía de las pantallas operativas. React Best Practices orientó la carga paralela y Humanizer revisó etiquetas y mensajes. El detector estático no reportó hallazgos. Se verificaron las tres pantallas a cuatro anchos con datos ficticios.
+
+## 2026-12-03 · Codex · PR #8 integrado en el proyecto principal
+
+React Best Practices orientó la revisión de la carga conjunta y el conteo en una sola consulta. Impeccable y Design Taste Frontend guiaron la revisión de la jerarquía y el comportamiento adaptable sobre las superficies existentes. Humanizer se usó en la documentación. El detector estático no reportó hallazgos. En Chromium se comprobó el reflujo a cinco anchos y el cambio de negocio con datos ficticios.
+
+## 2026-12-04 · VARK AI Experience (botón flotante y mini chat global)
+
+Impeccable y Design Taste Frontend orientaron la integración del lanzador flotante y el panel del mini chat con la paleta petróleo, menta y papel del sistema operativo existente. Emil Design Engineering definió la apertura origin-aware desde la esquina inferior derecha (`scale(0.96)` y desplazamiento breve con soporte para movimiento reducido) y la respuesta táctil de los controles. Humanizer guió los textos de bienvenida, contexto por sección y mensajes en español de México. En navegador con cuenta ficticia local se revisaron escritorio y móvil (`390x844`), foco por teclado, VARK Confirm y ajuste posterior del placeholder y separación del compositor móvil.
+
+## 2026-12-04 · VARK Confirm táctil y panel multidispositivo VARK Pay
+
+Emil Design Engineering e Impeccable guiaron la corrección del deslizador táctil de VARK Confirm (`touch-action: none`, barra proporcional `.vark-authorize-fill` y retroceso al cancelar) para mantener la respuesta continua del gesto y conservar la alternativa accesible y la legibilidad en movimiento reducido. Design Taste Frontend y Humanizer orientaron el panel `Cobros CoDi activos` en `/app/cobros` y `/app` con jerarquía centrada en estado, importe, referencia copiable, vigencia en vivo y vista ampliada del QR sin introducir ruido visual ni romper `WorkspaceShell`. En navegador se comprobó el arrastre en viewport móvil `390x844`, el cambio de estado de red y sincronización en vivo y el contraste de foco (`tests/ui/focus-contrast.mjs`). Queda pendiente probar el gesto táctil físico en Android Chrome e iPhone Safari reales.
+
+## 2026-12-04 · Rediseño evolutivo de VARK AI
+
+Se comparó la versión publicada en el commit 16253eab con el rediseño. La inspección inicial de Chromium usó cuentas y registros ficticios, con muestras a 390 y 1440 px. Se revisaron composición, foco, controles, semántica de estados, reflujo y continuidad al navegar. La muestra inicial recorrió 46 vistas. El detalle QR de prueba quedó fuera de esa muestra porque el build de producción restringe la simulación.
+
+| Superficie | Diagnóstico inicial | Cambio aplicado |
+| --- | --- | --- |
+| Inicio público | La foto y el tablero ilustrado ocupaban el primer plano. La conversación aparecía después del flujo de cobranza. | El eslogan y una conversación de ejemplo explican la propuesta en el primer pantallazo. La foto acompaña el flujo de trabajo. |
+| Acceso, registro y recuperación | El formulario y el bloque promocional quedaban unidos en una sola caja. | Se separó el espacio para escribir de la orientación. En móvil se prioriza el formulario. |
+| Onboarding e invitaciones | La configuración inicial heredaba el mismo peso visual que el contenido de acceso. | El alta conserva su formulario y la orientación se ajusta al trabajo de incorporar un negocio. |
+| Navegación | El selector se repetía en cada módulo y el cierre de sesión competía con los accesos principales en móvil. | Negocio y selector en la cabecera. Barra inferior con cuatro destinos y menú Más. Reportes, avisos y preferencias conservan navegación. |
+| Resumen | Los accesos y el bloque de saldo competían. La gráfica aparecía antes de los vencimientos en móvil. | Banda de indicadores, acceso a VARK AI, vencimientos y actividad. Cobrado hoy usa la consulta de ingresos existente dentro del mismo alcance de negocio. |
+| Intelligence y mini chat | El historial quedaba debajo del editor y los ejemplos. Los dos formatos usaban composiciones y colores distintos. | Historial y compositor contiguos. Tratamiento compartido para respuestas, métricas, errores y propuestas con pendiente explícita. |
+| Voice y Confirm | Voz ocupaba otra caja en el editor. Confirm tomaba toda la pantalla incluso donde había espacio para revisar en diálogo. | Voz junto al compositor, con estado y revisión editable. Confirm centrado en escritorio y a pantalla completa en móvil, con gesto y botón alternativo. |
+| Clientes y ficha | El directorio dedicaba dos bloques a título y búsqueda. Los saldos de ficha competían con los datos de registro. | Una bandeja de búsqueda y conteo. Ficha con saldo en una banda y continuidad a adeudos y acuerdos. |
+| Adeudos y abonos | El estado se ofrecía en pestañas y en un filtro siempre desplegado. | Pestañas de acceso rápido, filtro desplegable y saldo alineado con estado, fecha y acciones. |
+| Acuerdos | La agenda usaba varias tarjetas equivalentes antes del listado. | Banda de indicadores que sirve de filtro, seguida de lista y detalle. |
+| Cobros, Pay y Verify | La captura duplicaba el total en dos posiciones. Los cobros activos aparecían antes del formulario. En el detalle, se repetía el importe confirmado. | Un solo total, captura primero, cobros activos en filas y QR al lado de estado e importe en escritorio. Verify separa comprobante, seguimiento cronológico y evidencia. |
+| Reportes y avisos | La navegación solo permitía volver al Resumen. Las exportaciones quedaban debajo de los datos. | Navegación global, exportaciones en la cabecera y avisos compactos con la urgencia escrita. |
+| Configuración y preferencias | Los ajustes de negocio y equipo se recorrían en una sola columna. Preferencias se abría fuera del marco. | Datos y equipo en paralelo cuando hay espacio. Preferencias vuelve al marco del negocio y conserva su alcance por cuenta. |
+
+Se aplicaron Impeccable y Design Taste a la composición y se usó el detector de Impeccable sobre los archivos cambiados. Emil orientó tamaños táctiles, foco de vuelta a la conversación y señalización del gesto. UI/UX Pro Max y Web Design Guidelines guiaron las comprobaciones de reflujo, contraste y controles. Humanizer se aplicó a los textos en español de México. React Best Practices guió la conservación de consultas en servidor, lectura paralela y componentes cliente solo donde ya hay interacción. Se revisó React View Transitions. El alcance se resolvió con CSS, seguimiento de enlaces de Next.js y la preferencia de movimiento reducido, sin activar una opción experimental global.
+
+Como referencias, se tomaron la reducción del peso visual de la navegación descrita por Linear y el uso de importes, identificadores y estados explícitos en el rastreo de pagos de Stripe. [Linear](https://linear.app/now/behind-the-latest-design-refresh) · [Stripe](https://docs.stripe.com/dashboard/search).
+
+### Comprobaciones de interacción
+
+En Chromium se verificaron el inicio de sesión, la búsqueda de clientes, la continuidad del borrador al volver de la revisión, la preferencia de voz y el cambio de negocio. En el asistente se consultó un saldo de datos ficticios, se abrió el mismo historial en la vista completa y se comprobó el retorno del foco al minimizar. Un gesto táctil sintetizado se interrumpió antes del umbral y volvió a cero. El botón alternativo autorizó un alta ficticia. VARK Verify mostró la evidencia de un pago simulado y retiró el QR mediante actualización en la misma vista.
+
+El lint completo encontró dos errores en un script local preexistente. Con esa carpeta excluida, pasó. El detector de Impeccable quedó sin hallazgos después de documentar los tamaños y radios ya usados. El envío de voz, las cuentas de proveedor y un cobro real requieren pruebas independientes y quedaron fuera de este recorrido.
+
+El build final se recorrió a 360, 390, 768, 1024, 1280 y 1440 px en Chromium. Las 144 mediciones conservaron su encabezado visible y respondieron 200, sin desbordamiento horizontal de página ni errores de JavaScript registrados. Las capturas comparativas corresponden a datos ficticios.
+
+En modo local se comprobó también que el diálogo de QR ampliado y las acciones de VARK Confirm quedan contenidos en los seis anchos. La propuesta de prueba se canceló desde el diálogo.
+
+## 2026-12-04 · VARK Resilient
+
+La auditoría comenzó con una recarga de un formulario sin enviar. Chromium reprodujo la pérdida de texto a 390, 768 y 1440 px. Los otros problemas prioritarios fueron una espera sin plazo en el sondeo de Cobros y la ausencia de una señal global para datos potencialmente obsoletos. Se trabajó sobre el marco existente. Impeccable guio la auditoría, Design Taste y Emil Design Engineering el aviso y las microinteracciones, y Humanizer y UI/UX Pro Max los mensajes y estados de formulario. Se usaron las guías de Supabase para las comprobaciones de alcance y la información pública de Next.js para la PWA.
+
+En Chromium se revisaron el aviso offline con foco visible, el borrador recuperado, la pantalla pública, el reflujo y los controles deshabilitados. El detector de Impeccable devolvió cero hallazgos en las nuevas superficies seleccionadas. El método y los resultados están en [VARK Resilient](VARK_RESILIENT.md#verificación-local-del-4-de-diciembre-de-2026).
+
+## 2026-12-05 · VARK Dark
+
+Impeccable orientó la auditoría de colores fijos, separación entre texto (`--color-ink`) y contenedores petróleo (`--color-petrol`), conservación del contraste en el QR CoDi y verificación WCAG AA para modo claro y oscuro en `tests/ui/focus-contrast.mjs`. Design Taste Frontend guio las capas de elevación (`canvas` -> `paper` -> `elevated`) y los acentos menta y emerald en oscuro sin invertir colores ni usar negros absolutos. Emil Design Engineering orientó el selector inmediato de tres opciones (`Claro`, `Oscuro`, `Automático`) en `ThemeSelector` con respuesta táctil breve, estado claro y respeto a `prefers-reduced-motion`. Humanizer revisó las etiquetas y mensajes de estado en español de México.
+
+## 2026-12-05 · Acerca de VARK (`/app/acerca-de`)
+
+Design Taste Frontend e Impeccable guiaron el encabezado petróleo con diagrama geométrico del ecosistema, la cuadrícula de los 8 módulos de VARK separada de los 11 proveedores tecnológicos auditados y la verificación de contraste y reflujo a 390, 768 y 1440 px en modo claro y oscuro. Emil Design Engineering definió la elevación sutil de tarjetas y la apertura limpia del diálogo `<dialog>` con retorno de foco y soporte para `prefers-reduced-motion`. Humanizer guio los textos comerciales en español de México dentro de cada ficha modal.

@@ -10,6 +10,12 @@ import { SectionCard } from "@/components/ui/section-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { CheckoutDraft } from "@/lib/ai/contracts";
 import { submitCheckout } from "@/lib/domain/checkout/actions";
+import { DraftNotice, useWorkspaceDraft } from "@/components/resilience/draft";
+import { RecoveryNotice, useOperationRecovery } from "@/components/resilience/recovery";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { canSendNow } from "@/lib/resilience/connection";
+import { needsConnection, waitingForReceipt, withDeadline } from "@/lib/resilience/operation";
+import { checkoutUrl } from "@/lib/domain/checkout/rules";
 import { checkoutMethods, checkoutTotal, decimalFromCents, lineSubtotal, maxCheckoutItems,
   moneyFromCents, prepareCheckout, toCents, type CheckoutLine, type CheckoutMethod } from "@/lib/domain/checkout/rules";
 
@@ -18,41 +24,57 @@ type State = Awaited<ReturnType<typeof submitCheckout>> | null;
 const field = "ui-input mt-1.5 block w-full min-w-0";
 const blank = { concept: "", unit_price: "", quantity: "1" };
 
-function CheckoutTotal({ total, className }: { total: bigint | null; className: string }) {
-  return <div className={"min-w-0 rounded-panel bg-ink p-4 text-paper " + className}>
-    <h2 className="text-sm font-semibold text-on-dark">Total de la operación</h2>
-    <p aria-live="polite" className="text-2xl font-semibold tracking-tight text-mint tabular-nums [overflow-wrap:anywhere] xl:mt-1 xl:text-3xl"><MotionAmount value={total === null ? "—" : moneyFromCents(total)} /></p>
+function CheckoutTotal({ total }: { total: bigint | null }) {
+  return <div className="vark-checkout-total">
+    <h2 className="text-sm font-semibold text-muted">Total de la operación</h2>
+    <p aria-live="polite" className="text-2xl font-semibold tracking-tight text-action tabular-nums [overflow-wrap:anywhere] xl:mt-1 xl:text-3xl"><MotionAmount value={total === null ? "—" : moneyFromCents(total)} /></p>
   </div>;
 }
 
-export function CheckoutForm({ businessId, draftKey, initialRequest, customers, history, newCustomer, verifyDebts, verifyMode, selectedDebt, assistantDraft }: {
+type CheckoutFields = { rows: Line[]; method: CheckoutMethod; clientId: string; received: string; dueDate: string; notes: string };
+function readCheckoutDraft(value: unknown): CheckoutFields | undefined {
+  if (!value || typeof value !== "object") return;
+  const fields = value as CheckoutFields;
+  if (!Object.hasOwn(checkoutMethods, fields.method) || !Array.isArray(fields.rows) || fields.rows.length < 1 || fields.rows.length > maxCheckoutItems
+    || !fields.rows.every(row => row && Number.isSafeInteger(row.id) && ["concept", "unit_price", "quantity"].every(key =>
+      typeof row[key as keyof CheckoutLine] === "string" && String(row[key as keyof CheckoutLine]).length <= 120))
+    || ![fields.clientId, fields.received, fields.dueDate, fields.notes].every(item => typeof item === "string" && item.length <= 500)) return;
+  return fields;
+}
+export function CheckoutForm({ businessId, draftKey, initialRequest, customers, newCustomer, verifyDebts, verifyMode, coDiUnavailableReason, selectedDebt, assistantDraft }: {
   businessId: string;
   draftKey: string;
   initialRequest: string;
   customers: { id: string; name: string; contact: string | null }[];
-  history: string;
   newCustomer: string;
   verifyDebts?: VerifyDebtOption[];
   verifyMode?: VerifyMode;
+  coDiUnavailableReason?: string;
   selectedDebt?: string;
   assistantDraft?: CheckoutDraft | null;
 }) {
   const router = useRouter();
-  const nextLine = useRef(1);
-  const request = useRef(initialRequest);
+  const { canSend, check } = useWorkspaceConnection();
+  const recovery = useOperationRecovery(draftKey, businessId, "checkout", initialRequest, draftKey);
+  const savedDraft = useWorkspaceDraft(draftKey, readCheckoutDraft);
+  const lock = useRef(false);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const reviewButton = useRef<HTMLButtonElement>(null);
   const returningToDraft = useRef(false);
   const lineList = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<number | null>(null);
-  const [rows, setRows] = useState<Line[]>([assistantDraft && !assistantDraft.debtOnly
-    ? { id: 0, concept: assistantDraft.concept, unit_price: assistantDraft.amount, quantity: "1" } : { id: 0, ...blank }]);
+  const defaults: CheckoutFields = {
+    rows: [assistantDraft && !assistantDraft.debtOnly
+      ? { id: 0, concept: assistantDraft.concept, unit_price: assistantDraft.amount, quantity: "1" } : { id: 0, ...blank }],
+    method: assistantDraft?.method === "codi" || (selectedDebt && verifyDebts) ? "codi" : "cash",
+    clientId: assistantDraft?.customer ?? "", received: "", dueDate: "", notes: "",
+  };
+  const fields = savedDraft.value ?? defaults;
+  const { rows, method, received, dueDate, notes } = fields;
+  const clientId = customers.some(customer => customer.id === fields.clientId) ? fields.clientId : "";
   const lines = rows.filter(line => !line.exiting);
-  const [method, setMethod] = useState<CheckoutMethod>(assistantDraft?.method === "codi" || (selectedDebt && verifyDebts) ? "codi" : "cash");
-  const [clientId, setClient] = useState(assistantDraft?.customer ?? "");
-  const [received, setReceived] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [notes, setNotes] = useState("");
+  const patch = (next: Partial<CheckoutFields>) => savedDraft.save({ ...fields, ...next });
+  const setRows = (next: (current: Line[]) => Line[]) => patch({ rows: next(rows) });
   const [validation, setValidation] = useState("");
   const [review, setReview] = useState<NonNullable<ReturnType<typeof prepareCheckout>["data"]>>();
   useEffect(() => {
@@ -63,27 +85,34 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
     }
   }, [review]);
   const [state, action, pending] = useActionState<State, FormData>(async (_previous, form) => {
+    if (lock.current || recovery.waiting || _previous?.href) return _previous;
+    if (!canSendNow(canSend)) return { error: needsConnection };
+    lock.current = true;
+    recovery.start();
+    form.set("request", recovery.id);
     try {
-      request.current = sessionStorage.getItem(draftKey) ?? request.current;
-      sessionStorage.setItem(draftKey, request.current);
+      const result = await withDeadline(submitCheckout(businessId, form));
+      if (result.href) {
+        savedDraft.clear();
+        recovery.clear();
+        router.replace(result.href);
+      } else if (!result.uncertain && !result.conflict) recovery.ready();
+      return result;
     } catch {
-      // The in-memory request also protects retries when storage is unavailable.
+      check();
+      return { error: waitingForReceipt, uncertain: true };
+    } finally {
+      lock.current = false;
     }
-    form.set("request", request.current);
-    return await submitCheckout(businessId, form);
   }, null);
+  const receipt = state?.href;
 
-  const receipt = state && "href" in state ? state.href : undefined;
-  useEffect(() => {
-    if (!receipt) return;
-    try {
-      if (sessionStorage.getItem(draftKey) === request.current) sessionStorage.removeItem(draftKey);
-    } catch {
-      // Storage can be disabled by the browser.
-    }
-    router.replace(receipt);
-  }, [draftKey, receipt, router]);
-
+  const outcome = <RecoveryNotice waiting={!pending && recovery.waiting} looking={recovery.looking} message={recovery.message}
+    verify={() => void recovery.verify(result => {
+      savedDraft.clear();
+      recovery.clear();
+      router.replace(checkoutUrl(businessId, { folio: result.id }));
+    })} />;
   const total = checkoutTotal(lines);
   const cash = toCents(received);
   const change = total !== null && cash !== null && cash >= total ? cash - total : null;
@@ -105,6 +134,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
   }
 
   function openReview() {
+    if (!canSendNow(canSend)) { setValidation(needsConnection); return; }
     const result = prepareCheckout({ modality: method, items: lines, clientId, dueDate, received, notes });
     setValidation(result.error ?? "");
     if (result.data) setRows(current => current.filter(line => !line.exiting));
@@ -140,14 +170,12 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
             <input type="hidden" name="due_date" value={review.dueDate ?? ""} />
             <input type="hidden" name="notes" value={review.notes} />
             {state?.error && <p role="alert" className="ui-alert ui-alert-error">{state.error}</p>}
-            {state?.conflict && <Link href={history} className="ui-button ui-button-secondary" onClick={() => {
-              try { sessionStorage.removeItem(draftKey); } catch { /* Storage can be disabled. */ }
-            }}>Abrir historial y cerrar borrador</Link>}
+            {outcome}
             <div className="flex flex-wrap gap-2">
-              <button type="submit" disabled={pending || Boolean(receipt) || Boolean(state?.conflict)} className="ui-button ui-button-primary">
+              <button type="submit" disabled={pending || Boolean(receipt) || Boolean(state?.conflict) || !canSend || recovery.waiting} className="ui-button ui-button-primary">
                 {pending || receipt ? <><MotionSpinner /> Guardando…</> : review.modality === "cash" ? "Confirmar efectivo recibido" : "Confirmar fiado"}
               </button>
-              <button type="button" disabled={pending || Boolean(receipt)} className="ui-button ui-button-secondary" onClick={() => {
+              <button type="button" disabled={pending || Boolean(receipt) || recovery.waiting} className="ui-button ui-button-secondary" onClick={() => {
                 returningToDraft.current = true;
                 setReview(undefined);
               }}>Volver a editar</button>
@@ -160,8 +188,9 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
   }
 
   return (
-    <div onChange={() => setValidation("")} className="grid items-start gap-4 min-[72rem]:grid-cols-[minmax(0,1.55fr)_minmax(18rem,1fr)] xl:gap-5">
-      <CheckoutTotal total={total} className="flex flex-wrap items-baseline justify-between gap-2 min-[72rem]:hidden" />
+    <div onChange={() => setValidation("")} className="vark-checkout-layout">
+      <CheckoutTotal total={total} />
+      {recovery.waiting && outcome}
       <SectionCard>
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-4 sm:px-6">
           <h2 className="text-lg font-semibold tracking-tight">Conceptos</h2>
@@ -207,7 +236,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
         </div>
         <div className="border-t border-line px-4 py-3 sm:px-6">
           <button type="button" disabled={lines.length >= maxCheckoutItems} onClick={() => {
-            const id = nextLine.current++;
+            const id = Math.max(0, ...rows.map(row => row.id)) + 1;
             pendingFocus.current = id;
             setValidation("");
             setRows(current => [...current, { id, ...blank }]);
@@ -215,14 +244,13 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
         </div>
       </SectionCard>
 
-      <SectionCard className="space-y-4 p-4 sm:p-5">
-        <CheckoutTotal total={total} className="hidden min-[72rem]:block" />
+      <SectionCard className="vark-checkout-settlement space-y-4 p-4 sm:p-5">
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Modalidad</legend>
           <div className="grid grid-cols-3 gap-2">
             {(Object.entries(checkoutMethods) as [CheckoutMethod, string][]).map(([value, label]) => (
               <label key={value} className="min-w-0">
-                <input type="radio" name="checkout-mode" value={value} checked={method === value} onChange={() => { setMethod(value); setValidation(""); }} className="peer sr-only" />
+                <input type="radio" name="checkout-mode" value={value} checked={method === value} onChange={() => { patch({ method: value }); setValidation(""); }} className="peer sr-only" />
                 <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-field px-1 text-center text-sm font-semibold hover:bg-subtle peer-checked:border-action peer-checked:bg-mist peer-checked:text-action peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action">{label}</span>
               </label>
             ))}
@@ -232,33 +260,34 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
         {method === "codi" ? (
           verifyDebts && verifyMode ? <VerifyDraft business={businessId} mode={verifyMode} initialRequest={initialRequest} lines={lines} debts={verifyDebts}
             customers={customers} preselected={selectedDebt} initialAllocation={assistantDraft?.allocation} initialClient={assistantDraft?.customer}
-            storageKey={draftKey + ":pay"} /> :
-            <EmptyState title="Cobros CoDi en preparación" description="Las solicitudes del proveedor se habilitarán en una etapa posterior." />
+            storageKey={draftKey + ":pay"} onRecorded={savedDraft.clear} /> :
+            <EmptyState title="QR CoDi no disponible" description={coDiUnavailableReason ?? "Vuelve a abrir Cobros para consultar el estado de CoDi."} />
         ) : (
           <>
             <label className="block text-sm font-semibold">{method === "credit" ? "Cliente" : "Cliente (opcional)"}
-              <select value={clientId} onChange={event => setClient(event.target.value)} className={field}>
+              <select value={clientId} onChange={event => patch({ clientId: event.target.value })} className={field}>
                 <option value="">{method === "credit" ? "Selecciona un cliente" : "Sin cliente"}</option>
                 {customers.map(customer => <option key={customer.id} value={customer.id}>{customer.name}</option>)}
               </select>
             </label>
             {method === "credit" && !customers.length && <p className="text-sm text-muted"><Link href={newCustomer} className="ui-button ui-button-ghost">Registrar un cliente</Link></p>}
             {method === "credit" ? (
-              <label className="block text-sm font-semibold">Fecha de vencimiento<input value={dueDate} onChange={event => setDueDate(event.target.value)} type="date" className={field} /></label>
+              <label className="block text-sm font-semibold">Fecha de vencimiento<input value={dueDate} onChange={event => patch({ dueDate: event.target.value })} type="date" className={field} /></label>
             ) : (
               <div className="grid grid-cols-2 items-end gap-2">
-                <label className="block min-w-0 text-sm font-semibold">Efectivo recibido<input value={received} onChange={event => setReceived(event.target.value)} inputMode="decimal" placeholder="0.00" className={field} /></label>
+                <label className="block min-w-0 text-sm font-semibold">Efectivo recibido<input value={received} onChange={event => patch({ received: event.target.value })} inputMode="decimal" placeholder="0.00" className={field} /></label>
                 <p className="min-w-0 rounded-control bg-canvas px-3 py-2 text-xs text-muted">Cambio <strong className="block text-sm text-ink tabular-nums [overflow-wrap:anywhere]"><MotionAmount value={change === null ? "—" : moneyFromCents(change)} /></strong></p>
               </div>
             )}
             <details className="vark-disclosure rounded-control border border-line px-3">
               <summary className="min-h-12 cursor-pointer py-3 text-sm font-semibold text-action">Agregar notas (opcional)</summary>
-              <label className="block pb-3 text-sm font-semibold">Notas<textarea value={notes} onChange={event => setNotes(event.target.value)} maxLength={500} rows={2} className={field} /></label>
+              <label className="block pb-3 text-sm font-semibold">Notas<textarea value={notes} onChange={event => patch({ notes: event.target.value })} maxLength={500} rows={2} className={field} /></label>
             </details>
             {validation && <p role="alert" className="ui-alert ui-alert-error">{validation}</p>}
-            <button ref={reviewButton} type="button" className="ui-button ui-button-primary w-full" onClick={openReview}>Revisar operación</button>
+            <button ref={reviewButton} type="button" className="ui-button ui-button-primary w-full" disabled={!canSend || recovery.waiting} onClick={openReview}>Revisar operación</button>
           </>
         )}
+        <DraftNotice available={Boolean(savedDraft.value)} saved={savedDraft.saved} disabled={recovery.waiting} discard={savedDraft.clear} />
         {method === "cash" && <p className="text-xs text-muted"><StatusBadge>Registro manual</StatusBadge></p>}
         </div>
       </SectionCard>

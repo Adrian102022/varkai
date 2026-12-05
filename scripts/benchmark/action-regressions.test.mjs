@@ -73,3 +73,24 @@ test("autorizar por texto o por voz sigue bloqueado", () => {
     assert.equal(interpretInstruction(text, day).kind, "blocked", text);
   }
 });
+
+test("recupera la partida al adeudo de un cobro compuesto y delimita los conceptos explícitos", () => {
+  for (const id of ["v2-021", "v2-023", "v2-072"]) {
+    const target = row(id);
+    const result = run(target);
+    assert.deepEqual(result.plan, target.expected, id);
+    assert.equal(result.requiresHuman, true, id);
+  }
+});
+
+test("la partida al adeudo no oculta otra orden ni admite importes ambiguos", () => {
+  const target = row("v2-021");
+  for (const text of [
+    target.text.replace(/ y abona /i, " y abona y genera otro QR por "),
+    target.text.replace(/ al adeudo /i, " o 75 al adeudo "),
+    target.text.replace(/\.?$/, " y registra otro adeudo."),
+  ]) {
+    assert.notEqual(text, target.text);
+    assert.notEqual(run({ ...target, text }).plan.d, "propose", text);
+  }
+});

@@ -5,12 +5,24 @@ import { MotionSpinner } from "@/components/motion/feedback";
 import { finishListening, startListening } from "@/lib/voice/actions";
 import { parseTurnMessage } from "@/lib/voice/cartesia";
 import { initialVoice, micOpen, phaseLabels, reduceVoice, type VoiceEvent, type VoiceSession } from "@/lib/voice/session";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { canSendNow } from "@/lib/resilience/connection";
 
 const bars = 24;
 const silenceMs = 6_000;
 type Live = { socket?: WebSocket; context?: AudioContext; stream?: MediaStream; node?: AudioWorkletNode;
-  frame?: number; timers: number[]; bytes: number; reservation?: string; lastPartial?: number; endedAt?: number };
-type Metrics = { seconds?: number; sttMs?: number };
+  frame?: number; startedAt: number; timers: number[]; bytes: number; reservation?: string; speechEndedAt?: number; finishedAt?: number;
+  closeRequested?: boolean };
+type Metrics = { seconds?: number; sttMs?: number; connectionMs?: number };
+
+function stopCapture(current: Live) {
+  if (current.frame !== undefined) cancelAnimationFrame(current.frame);
+  current.node?.port.close();
+  current.node?.disconnect();
+  current.stream?.getTracks().forEach(track => track.stop());
+  void current.context?.close().catch(() => undefined);
+  current.frame = current.node = current.stream = current.context = undefined;
+}
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -30,23 +42,27 @@ function useReducedMotion() {
  */
 export type VoiceHandle = {
   suspend: () => void;
+  isListening?: () => boolean;
 };
 
-export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbackError, onInterrupt, onStop, onFinal, ref }: {
+export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbackError, compact = false, onInterrupt, onStop, onFinal, onInterrupted, ref }: {
   business: string;
   speaks: boolean;
   reviewOpen: boolean;
   busy: boolean;
   playing: boolean;
   playbackError: boolean;
+  compact?: boolean;
   onInterrupt: () => void;
   onStop: () => void;
   onFinal: (transcript: string) => Promise<void>;
+  onInterrupted?: (transcript: string) => void;
   ref?: Ref<VoiceHandle>;
 }) {
+  const { canSend } = useWorkspaceConnection();
   const [session, setSession] = useReducer((state: VoiceSession, next: VoiceSession) => next, initialVoice);
   const state = useRef(session);
-  const live = useRef<Live>({ timers: [], bytes: 0 });
+  const live = useRef<Live>({ startedAt: 0, timers: [], bytes: 0 });
   const attempt = useRef(0);
   const levels = useRef<(HTMLSpanElement | null)[]>([]);
   const reduced = useReducedMotion();
@@ -56,25 +72,20 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
   const teardown = useCallback((sendClose: boolean) => {
     const current = live.current;
     attempt.current++;
-    if (current.frame) cancelAnimationFrame(current.frame);
+    live.current = { startedAt: 0, timers: [], bytes: 0 };
     current.timers.forEach(timer => window.clearTimeout(timer));
-    if (current.socket && current.socket.readyState === WebSocket.OPEN && sendClose) {
-      // `close` hace que Cartesia procese el audio pendiente antes de cerrar la sesión.
-      current.socket.send(JSON.stringify({ type: "close" }));
-    }
+    stopCapture(current);
     const socket = current.socket;
-    window.setTimeout(() => socket?.close(), 1500);
-    current.node?.port.close();
-    current.node?.disconnect();
-    current.stream?.getTracks().forEach(track => track.stop());
-    current.context?.close().catch(() => undefined);
+    if (sendClose && socket?.readyState === WebSocket.OPEN) {
+      if (!current.closeRequested) socket.send(JSON.stringify({ type: "close" }));
+      window.setTimeout(() => socket.close(), 1500);
+    } else socket?.close();
     const seconds = current.bytes / 2 / 16_000;
-    const sttMs = current.endedAt && current.lastPartial ? current.endedAt - current.lastPartial : null;
+    const sttMs = current.finishedAt && current.speechEndedAt ? current.finishedAt - current.speechEndedAt : null;
     if (current.reservation) {
       finishListening(business, current.reservation, seconds, sttMs).catch(() => undefined);
       setMetrics(previous => ({ ...previous, seconds: Math.round(seconds * 10) / 10, sttMs: sttMs ?? undefined }));
     }
-    live.current = { timers: [], bytes: 0 };
     levels.current.forEach(bar => { if (bar) bar.style.transform = "scaleY(0.08)"; });
   }, [business]);
 
@@ -94,6 +105,9 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
     suspend() {
       if (micOpen(state.current.phase)) dispatch({ type: "cancel" });
     },
+    isListening() {
+      return micOpen(state.current.phase);
+    },
   }), [dispatch]);
 
   useEffect(() => {
@@ -104,14 +118,32 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
   }, [session.phase, dispatch]);
 
   useEffect(() => () => teardown(false), [teardown]);
+  const connectionLost = useCallback(() => {
+    if (!micOpen(state.current.phase)) return;
+    const partial = state.current.partial.trim();
+    if (partial) onInterrupted?.(partial);
+    dispatch({ type: "failure", message: "Se interrumpió la conexión de voz. Revisa el texto y vuelve a intentarlo." });
+  }, [dispatch, onInterrupted]);
+  useEffect(() => {
+    window.addEventListener("offline", connectionLost);
+    return () => window.removeEventListener("offline", connectionLost);
+  }, [connectionLost]);
 
   async function begin() {
     if (busy || reviewOpen || micOpen(state.current.phase)) return;
+    if (!canSendNow(canSend)) {
+      dispatch({ type: "failure", message: "Se requiere conexión para usar el micrófono. Puedes escribir tu instrucción." });
+      return;
+    }
     onInterrupt();
     dispatch({ type: "start" });
     const ticketId = ++attempt.current;
-    const current: Live = { timers: [], bytes: 0 };
+    setMetrics({});
+    const current: Live = { startedAt: performance.now(), timers: [], bytes: 0 };
     live.current = current;
+    current.timers.push(window.setTimeout(() => {
+      if (attempt.current === ticketId && state.current.phase === "connecting") connectionLost();
+    }, 16_000));
     try {
       current.context = new AudioContext();
       void current.context.resume().catch(() => undefined);
@@ -119,6 +151,13 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
       dispatch({ type: "failure", message: "No se pudo preparar el audio en este navegador. Escribe tu instrucción." });
       return;
     }
+    const worklet = current.context.audioWorklet;
+    if (!worklet || !navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode !== "function") {
+      dispatch({ type: "failure", message: "El navegador no admite esta grabación. Escribe tu instrucción." });
+      return;
+    }
+    // Descarga el procesador mientras se concede permiso y se abre la sesión de voz.
+    const workletLoaded = worklet.addModule("/voice/pcm-capture.js").then(() => true, () => false);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -142,8 +181,9 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
     current.reservation = ticket.reservation;
     try {
       const context = current.context;
-      await context.audioWorklet.addModule("/voice/pcm-capture.js");
+      const ready = await workletLoaded;
       if (attempt.current !== ticketId) return;
+      if (!ready) throw new Error("voice worklet unavailable");
       const source = context.createMediaStreamSource(stream);
       const analyser = context.createAnalyser();
       analyser.fftSize = 512;
@@ -161,29 +201,51 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
       const maxBytes = ticket.maxSeconds * ticket.sampleRate * 2;
       node.port.onmessage = message => {
         const frame = message.data as ArrayBuffer;
-        if (socket.readyState !== WebSocket.OPEN || current.bytes + frame.byteLength > maxBytes) return;
+        if (live.current !== current || current.closeRequested || socket.readyState !== WebSocket.OPEN ||
+          current.bytes + frame.byteLength > maxBytes) return;
+        if (socket.bufferedAmount > ticket.sampleRate * 10) {
+          connectionLost();
+          return;
+        }
         socket.send(frame);
         current.bytes += frame.byteLength;
       };
+      const connectTimeout = window.setTimeout(() => {
+        if (state.current.phase === "connecting") dispatch({ type: "failure", message: "La conexión de voz tardó demasiado. Intenta de nuevo o escribe tu instrucción." });
+      }, 8_000);
+      current.timers.push(connectTimeout);
       socket.onmessage = message => {
         if (live.current !== current) return;
         const event = parseTurnMessage(message.data);
-        if (event.kind === "connected") dispatch({ type: "connected" });
+        if (current.closeRequested && event.kind !== "final" && event.kind !== "error") return;
+        if (event.kind === "connected") {
+          if (state.current.phase !== "connecting") return;
+          window.clearTimeout(connectTimeout);
+          const connectionMs = Math.round(performance.now() - current.startedAt);
+          setMetrics({ connectionMs });
+          dispatch({ type: "connected" });
+          current.timers.push(window.setTimeout(() => {
+            if (state.current.phase === "listening" && !state.current.partial) dispatch({ type: "silence" });
+          }, silenceMs));
+        }
         else if (event.kind === "start") dispatch({ type: "speech-started" });
-        else if (event.kind === "partial") { current.lastPartial = performance.now(); dispatch({ type: "partial", text: event.transcript }); }
-        else if (event.kind === "eager") dispatch({ type: "eager" });
-        else if (event.kind === "resume") dispatch({ type: "resume" });
-        else if (event.kind === "final") { current.endedAt = performance.now(); dispatch({ type: "final", text: event.transcript }); }
+        else if (event.kind === "partial") dispatch({ type: "partial", text: event.transcript });
+        else if (event.kind === "eager") { current.speechEndedAt = performance.now(); dispatch({ type: "eager" }); }
+        else if (event.kind === "resume") { current.speechEndedAt = undefined; dispatch({ type: "resume" }); }
+        else if (event.kind === "final") { current.finishedAt = performance.now(); dispatch({ type: "final", text: event.transcript }); }
         else if (event.kind === "error") dispatch({ type: "failure", message: event.status === 402 || event.status === 429
           ? "El servicio de voz rechazó la sesión por límite o créditos." : "El servicio de voz devolvió un error. Escribe tu instrucción." });
       };
       socket.onerror = socket.onclose = () => {
-        if (live.current === current && micOpen(state.current.phase)) dispatch({ type: "failure", message: "Se perdió la conexión con el servicio de voz." });
+        if (live.current === current) connectionLost();
       };
       // Control de silencio y duración máxima: el micrófono nunca queda abierto.
-      current.timers.push(window.setTimeout(() => { if (state.current.phase === "listening" && !state.current.partial) dispatch({ type: "silence" }); }, silenceMs));
       current.timers.push(window.setTimeout(() => {
-        if (micOpen(state.current.phase) && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "close" }));
+        if (live.current !== current || !micOpen(state.current.phase)) return;
+        current.closeRequested = true;
+        stopCapture(current);
+        dispatch({ type: "eager" });
+        if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "close" }));
         current.timers.push(window.setTimeout(() => { if (micOpen(state.current.phase)) dispatch({ type: "silence" }); }, 3000));
       }, ticket.maxSeconds * 1000));
       const data = new Uint8Array(analyser.fftSize);
@@ -218,25 +280,26 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
     : phase === "awaiting" ? "bg-warning-bg text-warning-ink" : phase === "idle" ? "bg-subtle text-muted" : "bg-info-bg text-info-text";
 
   return (
-    <section aria-labelledby="vark-voice-title" className="space-y-2 rounded-control bg-mist p-3">
-      <p id="vark-voice-title" className="text-sm font-semibold text-action">VARK Voice</p>
+    <section aria-labelledby={compact ? undefined : "vark-voice-title"} aria-label={compact ? "VARK Voice" : undefined}
+      className={compact ? "vark-voice-composer space-y-2" : "vark-voice-composer space-y-2 p-3"}>
+      <p id="vark-voice-title" className={compact ? "sr-only" : "text-sm font-semibold text-action"}>VARK Voice</p>
       <div className="flex flex-wrap items-center gap-2">
         {listening ? (
-          <button type="button" onClick={() => dispatch({ type: "cancel" })} className="ui-button ui-button-secondary">
+          <button type="button" onClick={() => dispatch({ type: "cancel" })} className={"ui-button ui-button-secondary " + (compact ? "min-h-11 px-3 py-2 text-xs" : "")}>
             Cancelar grabación <kbd className="ml-1 hidden text-xs text-muted sm:inline">Esc</kbd>
           </button>
         ) : (
           <button type="button" onClick={begin} disabled={busy || reviewOpen || session.phase === "interpreting"}
-            className="ui-button ui-button-secondary" aria-describedby="vark-voice-hint">
-            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <rect x="7" y="2" width="6" height="10" rx="3" /><path d="M4 9v1a6 6 0 0 0 12 0V9m-6 7v2m-3 0h6" />
+            className={"ui-button ui-button-secondary " + (compact ? "min-h-11 px-3 py-2 text-xs" : "")} aria-describedby={compact ? undefined : "vark-voice-hint"}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0V5Zm-3 6a6 6 0 0 0 12 0m-6 6v4m-3 0h6" />
             </svg>
             Hablar
           </button>
         )}
         {playing && <button type="button" onClick={onStop}
-          className="ui-button ui-button-ghost">Detener respuesta</button>}
-        <span role="status" aria-live="polite" className={"inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-sm font-semibold " + tone}>
+          className={"ui-button ui-button-ghost " + (compact ? "min-h-11 px-2.5 py-2 text-xs" : "")}>Detener respuesta</button>}
+        <span role="status" aria-live="polite" className={"inline-flex min-h-8 items-center gap-2 rounded-full px-3 font-semibold " + (compact ? "text-xs " : "text-sm ") + tone}>
           {(phase === "interpreting" || phase === "connecting") && <MotionSpinner />}
           {label}
         </span>
@@ -250,13 +313,16 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
       </div>
       {session.partial && <p aria-live="off" className="text-sm italic text-muted [overflow-wrap:anywhere]">{session.partial}</p>}
       {session.error && <p role="alert" className="ui-alert ui-alert-error">{session.error}</p>}
-      <p id="vark-voice-hint" className="text-xs text-muted">
-        El micrófono se apaga al terminar el turno.
-        {!speaks && " Las respuestas se muestran por escrito."}
-      </p>
-      {metrics.seconds !== undefined && (
+      {(!compact || listening || Boolean(session.error)) && (
+        <p id="vark-voice-hint" className="text-xs text-muted">
+          El micrófono se apaga al terminar el turno.
+          {!speaks && " Las respuestas se muestran por escrito."}
+        </p>
+      )}
+      {!compact && (metrics.seconds !== undefined || metrics.connectionMs !== undefined) && (
         <p className="text-xs tabular-nums text-muted">
-          {metrics.seconds !== undefined && "Audio " + metrics.seconds + " s"}
+          {metrics.connectionMs !== undefined && "Micrófono listo en " + metrics.connectionMs + " ms"}
+          {metrics.seconds !== undefined && (metrics.connectionMs === undefined ? "" : " · ") + "Audio " + metrics.seconds + " s"}
           {metrics.sttMs !== undefined && " · transcripción " + Math.round(metrics.sttMs) + " ms"}
         </p>
       )}

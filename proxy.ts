@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { supabaseConfig } from "@/lib/db/supabase/env";
+import { requestDeadline, serviceUnavailable } from "@/lib/resilience/connection";
 
-const publicRoutes = ["/", "/registro", "/iniciar-sesion", "/recuperar-contrasena", "/verificar", "/auth/confirm", "/auth/confirm/error"];
+const publicRoutes = ["/", "/registro", "/iniciar-sesion", "/recuperar-contrasena", "/verificar", "/auth/confirm", "/auth/confirm/error", "/voice/pcm-capture.js", "/manifest.webmanifest", "/vark-sw.js", "/vark-offline.html", "/vark-offline.js", "/vark-192.png", "/vark-512.png"];
 
 export async function proxy(request: NextRequest) {
   const url = request.nextUrl;
@@ -22,6 +23,9 @@ export async function proxy(request: NextRequest) {
   const authHeaders = new Headers();
 
   const supabase = createServerClient(supabaseUrl, key, {
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.any(
+      [request.signal, ...(init?.signal ? [init.signal] : []), AbortSignal.timeout(requestDeadline)],
+    ) }) },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {
@@ -41,6 +45,14 @@ export async function proxy(request: NextRequest) {
 
   // Verificar usuario
   const { data: { user }, error } = await supabase.auth.getUser();
+  if (serviceUnavailable(error)) {
+    if (request.headers.has("next-action") || request.headers.get("rsc") === "1") {
+      return new NextResponse(null, { status: 503, headers: { "Cache-Control": "no-store" } });
+    }
+    return NextResponse.rewrite(new URL("/vark-offline.html", request.url), {
+      status: 503, headers: { "Cache-Control": "no-store" },
+    });
+  }
 
   // Estas acciones validan la sesión y devuelven la redirección al cliente de Next.js.
   const workspaceAction = (path === "/app/clientes" || path === "/app/adeudos")

@@ -2,18 +2,18 @@ export function DashboardSkeleton() {
   return (
     <>
       <p role="status" className="sr-only">Cargando resumen de cobranza…</p>
-      <section aria-hidden="true" className="grid gap-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <div className="ui-surface min-h-43 space-y-3 bg-ink p-4 sm:p-5">
-          <div className="vark-motion-skeleton h-3 w-2/5 rounded-full bg-on-dark/30" />
-          <div className="vark-motion-skeleton h-8 w-2/3 rounded-control bg-on-dark/30" />
-          <div className="vark-motion-skeleton h-4 w-1/2 rounded-full bg-on-dark/20" />
+      <div className="vark-ledger-metrics" aria-hidden="true">
+        {Array.from({ length: 4 }, (_, index) => <div key={index}>
+          <div className="vark-motion-skeleton h-4 w-24 max-w-full rounded-full bg-line" />
+          <div className="vark-motion-skeleton mt-2 h-8 w-3/4 rounded-control bg-line" />
+        </div>)}
+      </div>
+      <div aria-hidden="true" className="vark-overview-strip">
+        <div className="vark-overview-assistant min-h-20 rounded-panel bg-ink">
+          <div className="vark-motion-skeleton h-8 w-48 rounded-control bg-on-dark/30" />
         </div>
-        <div className="ui-surface min-h-40 space-y-3 p-4 sm:p-5">
-          <div className="vark-motion-skeleton h-4 w-2/3 rounded-control bg-field/25" />
-          <div className="vark-motion-skeleton h-3 rounded-full bg-subtle" />
-          <div className="vark-motion-skeleton h-4 w-2/5 rounded-control bg-field/25" />
-        </div>
-      </section>
+        <div className="vark-motion-skeleton min-h-16 rounded-panel bg-line" />
+      </div>
     </>
   );
 }

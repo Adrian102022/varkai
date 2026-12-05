@@ -1,40 +1,31 @@
 # Sistema visual de VARK AI
 
-El espacio de trabajo permite consultar cuánto queda por cobrar, encontrar una ficha y registrar un movimiento. El petróleo identifica la navegación y destaca importes en Resumen y en la revisión. Las listas se leen sobre papel y sus datos se reorganizan en filas apiladas para móvil.
+La interfaz de trabajo usa fondos claros y reserva el petróleo para momentos enfocados, como VARK Confirm y el acceso al asistente. El símbolo de tres barras, la menta y la tipografía de portada mantienen la identidad. Este documento describe el sistema vigente y admite cambios que mejoren las tareas del comercio. [Evolución visual](DESIGN_ENGINEERING.md).
 
-## Colores y superficies
+## Fundamentos
 
-Los tokens viven en `app/globals.css`. Usa el rol del color de manera consistente.
+| Decisión | Aplicación |
+| --- | --- |
+| Superficies | Tema claro por defecto en sistemas claros y modo oscuro nativo (`Claro`, `Oscuro` y `Automático`) con fondo oscuro verdoso `#0c1412`, tarjetas en `#121d1a`, superficie elevada en `#182723`, navegación en `#17372f` y divisiones `#263c35`. Los momentos enfocados (`VARK Confirm`, acceso al asistente y vistas previas) mantienen el color petróleo `#102f2b` / `#102822`. |
+| Color | Verde primario `#0b6046` en claro y emerald-menta `#3cd49a` con texto `#071c15` en oscuro. Menta `#bdebd0` para énfasis y controles del asistente. Verde, azul, ámbar y rojo conservan contraste WCAG AA >= 4.5:1 en ambos temas. |
+| Tipografía | Georgia para títulos editoriales. Pila local del sistema en el panel, títulos fluidos entre 28 y 42 px, controles entre 13 y 16 px y cifras tabulares para importes. |
+| Forma | Controles de 9 px y paneles de 14 px. Las sombras se reservan para elementos flotantes. |
+| Espaciado | Márgenes fluidos de 16 a 48 px. La composición cambia según el contenido y el ancho disponible. |
+| Iconos | Usa el trazo de WorkspaceGlyph para navegación y acciones. Conserva las tres barras de Brand y las etiquetas de las acciones. |
 
-| Rol | Token | Color | Uso |
-| --- | --- | --- | --- |
-| Fondo de trabajo | `canvas` | `#F4F1E9` | Páginas y separación entre secciones |
-| Papel | `paper` | `#FFFDF7` | Formularios, listas, tarjetas y barra superior |
-| Azul petróleo | `ink` | `#143238` | Texto, navegación e importes destacados |
-| Azul petróleo secundario | `nav` | `#234249` | Respuesta al pasar sobre la navegación |
-| Verde de acción | `action` | `#075941` | Botón principal y enlaces accionables |
-| Menta | `mint` | `#B9E8CB` | Selección, importes y foco sobre petróleo |
-| Verde tenue | `mist` | `#E4EFE3` | Agenda, voz y acciones seleccionadas |
-| Papel cálido | `receipt` | `#F4E9D6` | Ejemplo de dictado y revisión de captura |
-| Texto secundario | `muted` | `#4C615F` | Fechas, ayudas y títulos de columna |
-| Borde | `line` y `field` | `#D6DED4` y `#73857C` | Separadores y límites de controles |
+Los tokens viven en [globals.css](../app/globals.css). Las transiciones y señales visuales viven en [motion.css](../app/motion.css).
 
-Los estados usan un fondo tenue con texto legible. Verde indica pagado o éxito, azul indica parcial o información, ámbar indica advertencia y rojo indica vencido o error, según el contexto. El texto del estado siempre acompaña al color.
+## Patrones
 
-## Tipografía, espacio y controles
+| Superficie | Patrón vigente |
+| --- | --- |
+| Navegación | WorkspaceShell, selector compartido y navegación lateral desde 1024 px. Debajo, barra inferior y menú Más. |
+| Formularios y filtros | Botones e inputs compartidos. Búsqueda junto al listado. Opciones secundarias en un detalle desplegable. Las pantallas de acceso usan AuthFrame. |
+| Listas y tablas | Divisiones por fila, acciones con texto y columnas según espacio. En móvil se priorizan concepto, estado e importe. |
+| Conversación | Historial, compositor y consultas rápidas. Las respuestas de texto fluyen en el historial. Las métricas usan un bloque común y las propuestas tienen estado visible. |
+| Resumen | Una banda con saldo, cobrado hoy, clientes con saldo y abonos. La gráfica explica los recuentos por estado y las filas muestran vencimientos y actividad. |
+| Cobros | Total visible antes de revisar. QR con zona blanca, estado y referencia. Verify conserva el historial y la evidencia. |
+| VARK Confirm | Diálogo centrado en escritorio y panel de pantalla completa en móvil. Las acciones de revisión y autorización conservan su posición. El botón es alternativa al gesto. |
+| Accesibilidad | Objetivo WCAG 2.2 AA. Foco con contraste en papel y petróleo, lectores de pantalla, reflujo sin desplazamiento de página lateral y movimiento reducido. |
 
-- La marca usa tres barras y el nombre VARK AI. El inicio y el panel de contexto de acceso usan Georgia. Las tareas del comercio usan tipografía del sistema con títulos de 28 a 42 px, campos de 16 px e importes tabulares.
-- Los controles tienen radio de 10 px y altura mínima de 48 px en acciones principales. Los paneles tienen radio de 16 px. La sombra se aplica a las superficies con interacción prioritaria.
-- `ui-button-primary` destaca la acción principal. `ui-button-secondary` indica una alternativa, `ui-button-ghost` un acceso secundario y `ui-button-danger` una confirmación destructiva. `ui-input` mantiene campos de 16 px con borde visible. Las alertas anuncian el resultado sin depender solo de su color.
-- Los contornos de teclado usan verde oscuro sobre las superficies claras y menta sobre azul petróleo. Las páginas privadas tienen un enlace para saltar al contenido y la navegación señala la sección activa con `aria-current`.
-
-## Patrones de pantalla
-
-- `WorkspaceShell` reúne Resumen, Clientes, Adeudos, Acuerdos, Asistente y Cobros bajo el negocio activo. `PageHeader` agrupa título, contexto y acciones. `DebtDistribution` representa los recuentos vigentes, vencidos y pagados junto al saldo total.
-- Las listas mantienen visibles la entidad, la cifra, la fecha y el estado cuando corresponde. Los importes se alinean a la derecha en escritorio. Los formularios, filtros y estados vacíos usan los mismos controles y superficies. El mensaje de un estado vacío indica qué hacer cuando hay una acción disponible.
-- El acceso y la configuración inicial comparten marca, campos y alertas. La portada presenta un Resumen ficticio y explica el recorrido de cobranza. El dictado vive en VARK Intelligence.
-- VARK Confirm organiza la revisión en un resumen principal, una ficha de datos y un pie con acciones. Autorizar requiere completar el gesto o elegir y activar el botón alternativo. [Portada y Confirm](HOME_Y_CONFIRM.md)
-
-## Movimiento
-
-Usa entradas de 200 ms con 6 px de desplazamiento y reserva el escalonado para las cuatro primeras métricas o filas destacadas. La estructura de navegación queda sin animación de entrada. Los importes usan énfasis de opacidad sobre la cifra exacta. Los estados financieros conservan etiquetas y símbolos cuando el usuario reduce el movimiento. [VARK Motion System](VARK_MOTION_SYSTEM.md)
+Los cambios de composición, densidad, color o interacción deben responder al recorrido. Conserva la semántica de los estados, el negocio activo y las validaciones que protegen la operación.

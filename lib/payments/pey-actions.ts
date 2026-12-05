@@ -38,11 +38,13 @@ export async function createPeyRequest(business: string, _state: { error?: strin
 
   const concept = peyConcept(presentation.data.concept);
   if (!concept) return { error: "Escribe un concepto con letras o números para el QR CoDi." };
-  const reserved = await admin.rpc("begin_pey_qr", {
+  const reserved = await admin.rpc("begin_pey_qr_with_credentials", {
     p_business: business, p_actor: user.id, p_key: request, p_items: items, p_client: client || null,
-    p_debt: debt || null, p_debt_amount: debtAmount, p_notes: notes || null, p_api_key: config.apiKeyId,
+    p_debt: debt || null, p_debt_amount: debtAmount, p_notes: notes || null,
     p_bank_account: config.bankAccountId, p_concept: concept, p_expiration: config.expirationSeconds,
     p_max_amount: config.maxAmount,
+    p_mode: config.receivingMode,
+    p_fingerprint: config.fingerprint,
   }).single<Reservation>();
   if (reserved.error?.code === "PT409") return { error: "Revisa el saldo o la solicitud anterior en el historial." };
   if (reserved.error?.code === "PT422") return { error: "Durante el piloto, cada cobro CoDi admite hasta $" + config.maxAmount + " MXN." };
@@ -53,13 +55,13 @@ export async function createPeyRequest(business: string, _state: { error?: strin
   }
   const href = checkoutUrl(business, { pago: reservation.request_id });
   // Un reintento del mismo formulario nunca vuelve a llamar a Pey.
-  if (!reservation.claimed) return { href };
+  if (!reservation.claimed) return { href, qrStatus: reservation.status };
 
   let result: CreateQrResult;
   try {
     result = await createCodiQr({ apiKey: config.apiKey, baseUrl: config.baseUrl, timeoutMs: config.timeoutMs }, {
       amount: reservation.amount, concept: reservation.concept, expiration: reservation.expiration_seconds,
-      numRef: reservation.num_ref, bankAccountId: config.bankAccountId,
+      numRef: reservation.num_ref, bankAccountId: config.bankAccountId ?? undefined,
       metadata: { varkRequest: reservation.request_id },
     });
   } catch (error) {
@@ -80,9 +82,9 @@ export async function createPeyRequest(business: string, _state: { error?: strin
   // Reintentar el guardado es seguro: la función no sobrescribe un resultado previo.
   for (let attempt = 0; attempt < 2; attempt++) {
     const saved = await admin.rpc("finish_pey_qr", finish);
-    if (!saved.error) return { href };
+    if (!saved.error) return { href, qrStatus: finish.p_status };
   }
   // El intento queda en "started" y la pantalla lo presenta para revisión. Sin secretos en el log.
   console.error("[pey] No se guardó el resultado del QR", { request: reservation.request_id, outcome: result.kind });
-  return { href };
+  return { href, qrStatus: finish.p_status };
 }

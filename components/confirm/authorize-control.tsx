@@ -1,19 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 const requiredTravel = 0.9;
+const verticalTolerancePx = 56;
 
-type Drag = { pointer: number; origin: number; travel: number };
+type Drag = {
+  pointerId: number;
+  originX: number;
+  travel: number;
+  latestOffset: number;
+};
 
 export function AuthorizeControl({ amount, onAuthorize }: { amount?: string; onAuthorize: () => void }) {
   const track = useRef<HTMLDivElement>(null);
-  const activeDrag = useRef<Drag>(null);
+  const handleRef = useRef<HTMLDivElement>(null);
+  const activeDrag = useRef<Drag | null>(null);
+  const cleanupListeners = useRef<(() => void) | null>(null);
   const dispatched = useRef(false);
   const alternateHelp = useRef<HTMLParagraphElement>(null);
   const alternateButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
   const [offset, setOffset] = useState(0);
+  const [progress, setProgress] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [alternate, setAlternate] = useState(false);
 
@@ -25,43 +34,105 @@ export function AuthorizeControl({ amount, onAuthorize }: { amount?: string; onA
     }
   }, [alternate]);
 
+  const stopListeners = useCallback(() => {
+    cleanupListeners.current?.();
+    cleanupListeners.current = null;
+  }, []);
+
+  useEffect(() => () => stopListeners(), [stopListeners]);
+
   function authorize() {
     if (dispatched.current) return;
     dispatched.current = true;
     onAuthorize();
   }
 
-  function begin(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0 || activeDrag.current || !track.current) return;
-    const handle = event.currentTarget;
-    const travel = track.current.clientWidth - handle.offsetWidth - handle.offsetLeft * 2;
-    if (travel <= 0) return;
-    handle.setPointerCapture(event.pointerId);
-    activeDrag.current = { pointer: event.pointerId, origin: event.clientX, travel };
-    setDragging(true);
-  }
-
-  function move(event: PointerEvent<HTMLDivElement>) {
-    const drag = activeDrag.current;
-    if (!drag || drag.pointer !== event.pointerId) return;
-    setOffset(Math.min(drag.travel, Math.max(0, event.clientX - drag.origin)));
-  }
-
-  function reset(event: PointerEvent<HTMLDivElement>) {
-    if (activeDrag.current?.pointer !== event.pointerId) return;
+  function cancelDrag() {
+    stopListeners();
     activeDrag.current = null;
     setDragging(false);
     setOffset(0);
+    setProgress(0);
   }
 
-  function release(event: PointerEvent<HTMLDivElement>) {
-    const drag = activeDrag.current;
-    if (!drag || drag.pointer !== event.pointerId) return;
-    const bounds = track.current?.getBoundingClientRect();
-    const withinTrack = bounds && event.clientX <= bounds.right && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
-    const complete = withinTrack && event.clientX - drag.origin >= drag.travel * requiredTravel;
-    reset(event);
-    if (complete) authorize();
+  function begin(event: ReactPointerEvent<HTMLDivElement>) {
+    if (dispatched.current || !event.isPrimary || activeDrag.current || !track.current) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    const handle = event.currentTarget;
+    const travel = track.current.clientWidth - handle.offsetWidth - handle.offsetLeft * 2;
+    if (travel <= 0) return;
+
+    const drag: Drag = {
+      pointerId: event.pointerId,
+      originX: event.clientX,
+      travel,
+      latestOffset: 0,
+    };
+    activeDrag.current = drag;
+    setDragging(true);
+    setOffset(0);
+    setProgress(0);
+
+    try {
+      handle.setPointerCapture(event.pointerId);
+    } catch {
+      /* Window-level listeners continue tracking even if pointer capture is unavailable. */
+    }
+
+    const onWindowMove = (moveEvent: PointerEvent) => {
+      if (activeDrag.current?.pointerId !== moveEvent.pointerId) return;
+      const next = Math.min(drag.travel, Math.max(0, moveEvent.clientX - drag.originX));
+      drag.latestOffset = next;
+      setOffset(next);
+      setProgress(drag.travel > 0 ? next / drag.travel : 0);
+    };
+
+    const onWindowUp = (upEvent: PointerEvent) => {
+      if (activeDrag.current?.pointerId !== upEvent.pointerId) return;
+      const finalOffset = Math.min(drag.travel, Math.max(0, upEvent.clientX - drag.originX));
+      const bounds = track.current?.getBoundingClientRect();
+      const withinVerticalBand = Boolean(
+        bounds && upEvent.clientY >= bounds.top - verticalTolerancePx && upEvent.clientY <= bounds.bottom + verticalTolerancePx,
+      );
+      const ratio = drag.travel > 0 ? finalOffset / drag.travel : 0;
+      const complete = withinVerticalBand && ratio >= requiredTravel;
+
+      stopListeners();
+      activeDrag.current = null;
+      setDragging(false);
+
+      if (handleRef.current?.hasPointerCapture?.(upEvent.pointerId)) {
+        try {
+          handleRef.current.releasePointerCapture(upEvent.pointerId);
+        } catch {
+          /* Ignore release errors after pointerup. */
+        }
+      }
+
+      if (complete) {
+        setOffset(drag.travel);
+        setProgress(1);
+        authorize();
+      } else {
+        setOffset(0);
+        setProgress(0);
+      }
+    };
+
+    const onWindowCancel = (cancelEvent: PointerEvent) => {
+      if (activeDrag.current?.pointerId !== cancelEvent.pointerId) return;
+      cancelDrag();
+    };
+
+    window.addEventListener("pointermove", onWindowMove);
+    window.addEventListener("pointerup", onWindowUp);
+    window.addEventListener("pointercancel", onWindowCancel);
+    cleanupListeners.current = () => {
+      window.removeEventListener("pointermove", onWindowMove);
+      window.removeEventListener("pointerup", onWindowUp);
+      window.removeEventListener("pointercancel", onWindowCancel);
+    };
   }
 
   if (alternate) {
@@ -82,10 +153,17 @@ export function AuthorizeControl({ amount, onAuthorize }: { amount?: string; onA
   return (
     <div>
       <div ref={track} aria-hidden="true" data-dragging={dragging} className="vark-authorize-track">
-        <span className="vark-authorize-label">Desliza para autorizar</span>
-        <div className="vark-authorize-handle" style={{ transform: `translateX(${offset}px)` }}
-          onPointerDown={begin} onPointerMove={move} onPointerUp={release} onPointerCancel={reset} onLostPointerCapture={reset}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <div className="vark-authorize-fill" style={{ transform: `scaleX(${progress})` }} />
+        <span className="vark-authorize-label">
+          {progress >= requiredTravel ? "Suelta para autorizar" : "Desliza para autorizar"}
+        </span>
+        <div
+          ref={handleRef}
+          className="vark-authorize-handle"
+          style={{ transform: `translateX(${offset}px)` }}
+          onPointerDown={begin}
+        >
+          <svg aria-hidden="true" className="pointer-events-none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 12h15m-6-6 6 6-6 6" />
           </svg>
         </div>

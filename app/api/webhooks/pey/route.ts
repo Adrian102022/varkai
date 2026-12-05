@@ -68,8 +68,7 @@ export async function POST(request: Request) {
   const result = parsePaymentEvent(body);
   if (result.kind !== "payment") {
     if (result.kind === "ignored") return new Response(null, { status: 204 });
-    // Evento firmado pero incompleto: Pey conserva el payload en Webhook Logs; aquí solo el identificador de entrega.
-    console.warn("[pey] Webhook firmado sin los campos indispensables", { delivery: id });
+    console.warn(`[pey] Webhook firmado rechazado field=${result.field} delivery=${id}`);
     return reject(400, "invalid_payload");
   }
 
@@ -78,6 +77,8 @@ export async function POST(request: Request) {
     if (!admin) return reject(503, "webhook_unavailable");
 
     const { data, error } = await reconcileAuthenticatedPey(admin, id, result.event);
+    if (!error && data === "identity_mismatch") return reject(400, "identity_mismatch");
+    if (!error && data === "verification_unavailable") return reject(503, "verification_unavailable");
     if (error || (data !== "queued" && data !== "duplicate")) return reject(503, "persistence_unavailable");
     return Response.json({ status: data });
   } catch {

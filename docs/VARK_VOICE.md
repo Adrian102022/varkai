@@ -91,3 +91,45 @@ En `/app/inteligencia`, **Probar demo de voz** aparece al usar el entorno de des
 6. Comparar los créditos registrados con el panel de uso de Cartesia.
 
 Fuentes: [Access token](https://docs.cartesia.ai/api-reference/auth/access-token), [STT turnos](https://docs.cartesia.ai/api-reference/stt/turns/websocket), [STT por lotes](https://docs.cartesia.ai/api-reference/stt/transcribe), [TTS](https://docs.cartesia.ai/api-reference/tts/bytes), [Voces](https://docs.cartesia.ai/api-reference/voices/list), [Modelos STT](https://docs.cartesia.ai/build-with-cartesia/stt-models/latest), [Modelos TTS](https://docs.cartesia.ai/build-with-cartesia/tts-models/latest), [Precios](https://docs.cartesia.ai/pricing).
+
+## 2026-12-02 · Captura y cierre de turnos
+
+El navegador carga el procesador PCM mientras espera el permiso y el ticket de voz. VARK mide el tiempo desde el clic hasta que Cartesia confirma la conexión y la espera entre el fin de habla y la transcripción final cuando el proveedor emite esos eventos. Un final vacío cierra las pistas sin enviar una instrucción. Cancelar corta el socket y el proceso de captura.
+
+En un equipo Linux se probaron Chromium y Firefox con el micrófono real. El procesador entregó una trama PCM de 3,200 bytes y las pistas quedaron cerradas. El primer bloque estuvo listo en 213 ms en Chromium y 244 ms en Firefox en una muestra por navegador. Esa prueba no envió audio a la red. En Chromium, una respuesta de voz de un negocio ficticio comenzó a los 1,961 ms desde el envío. Se detuvo con el control de VARK Voice y se conservó la opción de reproducirla de nuevo.
+
+Pasaron 21 pruebas de voz y regresión, ESLint y Turbopack con TypeScript. Quedan pendientes Safari y los equipos móviles físicos. WebKit de Playwright no pudo iniciarse por librerías del sistema ausentes.
+
+## 2026-12-03 · Codex · Continuidad del PR #9 de VARK Voice
+
+Al agotar los 15 segundos se detiene la captura de inmediato. El socket conserva un plazo de tres segundos para recibir el final en tránsito. El cierre se envía una sola vez y la transcripción solo se entrega una vez a Intelligence.
+
+Al pulsar «Escuchar respuesta», el panel cierra cualquier captura activa antes de reproducir. La preferencia manual conserva ese botón y evita el inicio automático.
+
+## 2026-12-05 · Migración de TTS a ElevenLabs (manteniendo Cartesia STT)
+
+Se mantuvo Cartesia únicamente para reconocimiento de voz en tiempo real (`ink-2` vía WebSocket y `ink-whisper` en lote) y el flujo de VARK Intelligence con GLM 5.3 Flash. La síntesis de voz (Text-to-Speech) migró a ElevenLabs mediante el cliente de servidor `lib/voice/elevenlabs.ts` y el endpoint autenticado `POST /api/voice/tts`.
+
+| Proveedor | Uso | Modelo / Voz |
+| --- | --- | --- |
+| Cartesia | Reconocimiento de voz (STT) | `ink-2` (turnos) / `ink-whisper` |
+| ElevenLabs | Síntesis de voz (TTS) | Voz `Diana` (`LgkUduUnNELIv0NBU2rV`) · modelo `eleven_multilingual_v2` · formato `mp3_44100_128` |
+
+## 2026-12-05 · Eliminación del límite mensual artificial de 1,000 créditos
+
+Se eliminó el presupuesto mensual interno (`VARK_VOICE_CREDIT_BUDGET` / `1,000` créditos) mediante la migración incremental `supabase/migrations/20261205031000_vark_voice_remove_monthly_budget.sql`. ElevenLabs y Cartesia aplican directamente la cuota real de cada cuenta.
+
+- `vark_ai_private.voice_usage` permanece activo únicamente como telemetría de observabilidad (`provider`, `model`, `characters_sent`, `provider_characters`, `status`, `error_code`, latencias) junto con los límites por minuto (12 solicitudes TTS y 6 STT por usuario/minuto).
+- El manejo de errores en `components/voice/playback.tsx` distingue cuota agotada real en ElevenLabs (`credits`), límite temporal (`rate_limit` / `rate`), clave inválida (`unauthorized`), fallos de conexión o proveedor y servicio no disponible, conservando siempre la respuesta escrita en Intelligence.
+
+## 2026-12-05 · Biblioteca de audios pregrabados (VARK Voice Phrase Library)
+
+Se agregó el catálogo centralizado [phrases.ts](../lib/voice/phrases.ts), la validación en disco [phrase-files.ts](../lib/voice/phrase-files.ts) y el generador idempotente `npm run voice:phrases` ([generate-phrase-library.mjs](../scripts/voice/generate-phrase-library.mjs)).
+
+| ID | Texto | Archivo | Condición de uso |
+| --- | --- | --- | --- |
+| `scope_outside_vark` | «Esa solicitud queda fuera de VARK AI. Aquí verás tus consultas y las respuestas del asistente.» | `/audio/vark-voice/phrases/scope_outside_vark.mp3` | Solo ante rechazos realmente fuera de alcance. |
+| `codi_qr_generated` | «Se generó el QR.» | `/audio/vark-voice/phrases/codi_qr_generated.mp3` | Solo cuando el proveedor confirmó `qrStatus === "created"` tras VARK Confirm. |
+| `payment_confirmed` | «Pago confirmado.» | `/audio/vark-voice/phrases/payment_confirmed.mp3` | Solo cuando VARK Verify confirmó el pago real (`state === "confirmed"` y proveedor real). |
+
+El backend envía `audioPhraseId` en `Reply` y `withSpeech` / `speak()` cargan el MP3 estático sin llamar a ElevenLabs. Si el archivo falta en disco, el flujo cae automáticamente a ElevenLabs TTS.

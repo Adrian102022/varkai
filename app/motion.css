@@ -1,19 +1,21 @@
 @layer base {
   :root {
     --motion-instant: 80ms;
-    --motion-fast: 120ms;
-    --motion-normal: 200ms;
-    --motion-smooth: 300ms;
-    --motion-emphasis: 500ms;
-    --motion-stagger: 36ms;
+    --motion-fast: 100ms;
+    --motion-content: 120ms;
+    --motion-normal: 160ms;
+    --motion-smooth: 180ms;
+    --motion-emphasis: 200ms;
+    --motion-stagger: 16ms;
     --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --motion-travel: 6px;
+    --motion-travel: 4px;
   }
 
   @media (prefers-reduced-motion: reduce) {
     :root {
       --motion-instant: 0ms;
       --motion-fast: 0ms;
+      --motion-content: 0ms;
       --motion-normal: 0ms;
       --motion-smooth: 0ms;
       --motion-emphasis: 0ms;
@@ -40,7 +42,7 @@
 
   .vark-nav-link {
     position: relative;
-    transition: background-color var(--motion-normal) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+    transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
   }
 
   .vark-nav-link::after {
@@ -53,8 +55,7 @@
     content: "";
   }
 
-  .vark-nav-link[aria-current="page"]::after { opacity: 1; }
-  .vark-nav-link[data-nav="desktop"]::after { inset: 25% auto 25% 3px; width: 2px; height: auto; }
+  .vark-nav-link[data-nav="mobile"][aria-current="page"]::after { opacity: 1; }
   .vark-nav-link[data-nav="mobile"]::after { inset: auto 34% 2px; }
   .vark-nav-pending { position: absolute; inset: auto 35% 2px; height: 2px; border-radius: 2px; background: currentColor; }
 
@@ -79,10 +80,24 @@
       animation: vark-enter var(--motion-normal) var(--motion-ease) backwards;
     }
 
-    .vark-motion-page { animation: vark-fade var(--motion-normal) var(--motion-ease) backwards; }
-    .vark-hero-preview { animation: vark-enter var(--motion-smooth) var(--motion-ease) var(--motion-stagger) backwards; }
+    .vark-fab {
+      transition: background-color var(--motion-fast) var(--motion-ease), scale var(--motion-instant) var(--motion-ease), translate var(--motion-fast) var(--motion-ease);
+    }
+
+    .vark-fab:active:not(:disabled) { scale: 0.97; }
+
+    .vark-workspace-popover { animation: vark-fade var(--motion-fast) var(--motion-ease); }
+
+    .vark-mini-chat {
+      transform-origin: bottom right;
+      animation: vark-popover-enter var(--motion-normal) var(--motion-ease) backwards;
+    }
+
+    .vark-content-enter { animation: vark-content-reveal var(--motion-content) var(--motion-ease); }
+    .vark-public-preview { animation: vark-enter var(--motion-smooth) var(--motion-ease) backwards; }
     .vark-confirm-summary { animation: vark-enter var(--motion-normal) var(--motion-ease) backwards; }
-    .vark-authorize-track[data-dragging="false"] .vark-authorize-handle {
+    .vark-authorize-track[data-dragging="false"] .vark-authorize-handle,
+    .vark-authorize-track[data-dragging="false"] .vark-authorize-fill {
       transition: transform var(--motion-normal) var(--motion-ease);
     }
     .vark-authorize-label { transition: opacity var(--motion-fast) var(--motion-ease); }
@@ -98,20 +113,8 @@
 
     .vark-motion-stagger > :nth-child(2) { --motion-order: 1; }
     .vark-motion-stagger > :nth-child(3) { --motion-order: 2; }
-    .vark-motion-stagger > :nth-child(4) { --motion-order: 3; }
-    .vark-motion-stagger > :nth-child(n+5) { animation: none; }
+    .vark-motion-stagger > :nth-child(n+4) { animation: none; }
 
-    .vark-nav-link[aria-current="page"]::after {
-      animation: vark-nav-indicator var(--motion-normal) var(--motion-ease);
-    }
-
-    .vark-nav-link[data-nav="desktop"][aria-current="page"]::after {
-      animation-name: vark-nav-marker;
-    }
-
-    .vark-mobile-nav { scroll-behavior: smooth; }
-    .vark-nav-pending { animation: vark-nav-indicator var(--motion-emphasis) var(--motion-ease); }
-    .vark-nav-link [data-motion-icon] { transition: translate var(--motion-fast) var(--motion-ease); }
 
     .vark-motion-skeleton { animation: vark-pulse 1.2s ease-in-out 3; }
     .vark-spinner { animation: vark-spin 850ms linear infinite; }
@@ -157,8 +160,11 @@
 
   .vark-motion-exit { animation: vark-exit max(1ms, var(--motion-fast)) var(--motion-ease) forwards; }
 
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .vark-fab:hover:not(:disabled) { translate: 0 -1px; }
+  }
+
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .vark-nav-link:hover [data-motion-icon] { translate: 2px 0; }
     .vark-motion-lift { transition: translate var(--motion-fast) var(--motion-ease); }
     .vark-motion-lift:hover { translate: 0 -1px; }
   }
@@ -174,6 +180,11 @@
   to { opacity: 1; translate: none; }
 }
 
+@keyframes vark-popover-enter {
+  from { opacity: 0.75; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @keyframes vark-exit {
   to { opacity: 0; translate: 0 calc(var(--motion-travel) / -2); }
 }
@@ -181,9 +192,12 @@
 @keyframes vark-fade { from { opacity: 0.78; } to { opacity: 1; } }
 @keyframes vark-chart { from { scale: 0.94 1; opacity: 0.8; } to { scale: 1; opacity: 1; } }
 @keyframes vark-value { from { opacity: 0.65; } to { opacity: 1; } }
-@keyframes vark-nav-indicator { from { scale: 0.35 1; } to { scale: 1; } }
-@keyframes vark-nav-marker { from { scale: 1 0.35; } to { scale: 1; } }
+@keyframes vark-content-reveal { from { opacity: 0.94; } to { opacity: 1; } }
 @keyframes vark-spin { to { rotate: 1turn; } }
 @keyframes vark-pulse { 50% { opacity: 0.5; } }
 @keyframes vark-wave { from { scale: 1 0.55; } to { scale: 1 1; } }
 @keyframes vark-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+[data-vark-connection="unstable"] :is(.vark-content-enter, .vark-motion-stagger > *, .vark-motion-chart) {
+  animation: none;
+}

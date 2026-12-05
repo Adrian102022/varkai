@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Reply } from "@/lib/ai/contracts";
-import { openShadow } from "@/lib/ai/openrouter.server.mjs";
+import { glmPrimaryStatus, openShadow } from "@/lib/ai/openrouter.server.mjs";
 import { interpretSemantics } from "@/lib/ai/semantic-interpreter.mjs";
 import { isLoopbackRequest } from "@/lib/payments/providers";
 
@@ -22,7 +22,8 @@ let running = false;
 type Stage = "initial" | "need_customer" | "selected";
 
 export async function voiceDemoEnabled() {
-  return process.env.NODE_ENV === "development" && process.env.VARK_AI_MODE === "shadow"
+  return !glmPrimaryStatus(process.env).enabled
+    && process.env.NODE_ENV === "development" && process.env.VARK_AI_MODE === "shadow"
     && process.env.NEXT_PUBLIC_SUPABASE_URL === "http://127.0.0.1:54321"
     && !process.env.VARK_DEV_TUNNEL_HOST?.trim() && await isLoopbackRequest();
 }
