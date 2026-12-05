@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BusinessSelector } from "@/components/business-selector";
 import { DebtList, DebtStatus, debtStatusLabels, financeInput, financeLink, financialDate } from "@/components/debts/debt-display";
 import { ReversalForm } from "@/components/debts/reversal-form";
 import { FinancialForm } from "@/components/debts/financial-form";
@@ -11,7 +10,8 @@ import { RecordHeading } from "@/components/ui/record-heading";
 import { SectionCard } from "@/components/ui/section-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { WorkspaceUnavailable } from "@/components/workspace-header";
-import { WorkspaceShell } from "@/components/workspace-shell";
+import { WorkspaceTab } from "@/components/motion/navigation-progress";
+import { WorkspaceContent } from "@/components/workspace-content";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { agreementUrl } from "@/lib/domain/agreements/rules";
 import { customerUrl, isCustomerId, normalizeCustomerText } from "@/lib/domain/customers/rules";
@@ -79,7 +79,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
   const detail = detailId ? { ...listContext, folio: detailId } : listContext;
 
   return (
-    <WorkspaceShell activePage="adeudos" businessId={businessId} businessName={active.business.name}>
+    <WorkspaceContent>
       <div className="space-y-5 sm:space-y-6">
         <PageHeader
           title={detailId ? "Detalle del adeudo" : creating ? "Nuevo adeudo" : "Adeudos"}
@@ -87,15 +87,13 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
           actions={creating || detailId
             ? <Link href={directory} className={secondary}><span aria-hidden="true">←</span> Volver a adeudos</Link>
             : <Link href={newDebt} className={primary}><span aria-hidden="true" className="text-lg leading-none before:content-['+']" />Nuevo adeudo</Link>}
-        >
-          {memberships.length > 1 && <BusinessSelector memberships={memberships} activeId={businessId} pathname="/app/adeudos" />}
-        </PageHeader>
+         />
 
         {(params.resultado === "creado" || params.resultado === "abono") && <p role="status" className="ui-alert ui-alert-success">{params.resultado === "creado" ? "Adeudo registrado." : "Abono registrado."}</p>}
         {error && <p role="alert" className="ui-alert ui-alert-error">No pudimos cargar los adeudos. Revisa tu conexión y vuelve a cargar la página.</p>}
 
         {creating && !error && clients && (clients.options.length ? (
-          <FinancialForm perform={createDebt.bind(null, businessId)} label="Guardar adeudo" cancel={directory}>
+          <FinancialForm key={businessId} business={businessId} perform={createDebt.bind(null, businessId)} label="Guardar adeudo" cancel={directory}>
             <legend className="mb-3 text-lg font-semibold tracking-tight">Datos del adeudo</legend>
             <label className="block text-sm font-semibold">Cliente
               <select name="client" required defaultValue={customerId ?? ""} className={financeInput}>
@@ -125,7 +123,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
                   <Link href={agreementUrl(businessId, { adeudo: debt.id })} className={secondary}>Ver acuerdos</Link>
                 </div>}
               />
-              <div className="rounded-panel bg-mist p-4 sm:p-5">
+              <div className="vark-record-summary">
                 <dl className="grid grid-cols-2 items-start gap-3 sm:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))]">
                   <div className="min-w-0"><dt className="text-sm font-medium text-muted">Saldo pendiente</dt><dd className="mt-1 text-xl font-semibold tracking-tight text-action tabular-nums [overflow-wrap:anywhere] sm:text-2xl">{mxn(debt.pending_amount)}</dd></div>
                   <div className="min-w-0"><dt className="text-sm text-muted">Vencimiento</dt><dd className={"mt-1 font-semibold " + (debt.status === "vencido" ? "text-danger-text" : "")}><time dateTime={debt.due_date}>{financialDate(debt.due_date)}</time></dd></div>
@@ -139,7 +137,8 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
               </div>
             </SectionCard>
             {debt.status !== "pagado" && params.vista === "abono" && (
-              <FinancialForm perform={addDebtPayment.bind(null, businessId, debt.id, crypto.randomUUID())} label="Confirmar abono" cancel={debtUrl(businessId, detail)}>
+              <FinancialForm key={debt.id} business={businessId} payment={{ debt: debt.id, request: crypto.randomUUID() }}
+                perform={addDebtPayment.bind(null, businessId, debt.id)} label="Confirmar abono" cancel={debtUrl(businessId, detail)}>
                 <legend className="mb-3 text-lg font-bold tracking-tight sm:text-xl">Registrar abono</legend>
                 <p id="payment-limit" className="text-sm text-muted">Puedes abonar hasta <strong className="font-semibold text-ink tabular-nums">{mxn(debt.pending_amount)}</strong>.</p>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -199,25 +198,28 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
         {list && (
           <section className="ui-surface min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
-              <h2 className="text-lg font-bold tracking-tight">Registro de adeudos</h2>
+              <h2 className="text-lg font-semibold tracking-tight">Cuentas por cobrar</h2>
               {list.count !== null && !list.error && (
                 <p className="text-sm text-muted"><span className="font-semibold text-ink tabular-nums">{countFormat.format(list.count)}</span> {list.count === 1 ? "adeudo" : "adeudos"}</p>
               )}
             </div>
             {clients && !clients.error && !customer?.error && (
-              <div className="space-y-3 border-b border-line bg-subtle p-4 sm:px-6">
+              <div className="space-y-2 border-b border-line px-4 pb-3 sm:px-6">
                 <nav aria-label="Estado del adeudo" className="ui-workspace-tabs">
                   {[["", "Todos"], ["vigentes", "Vigentes"], ["vencido", "Vencidos"], ["pagado", "Liquidados"]].map(([value, label]) =>
-                    <Link key={value} aria-current={status === value ? "page" : undefined} href={debtUrl(businessId, { ...searchScope, estado: value })}>{label}</Link>
+                    <WorkspaceTab key={value} aria-current={status === value ? "page" : undefined} href={debtUrl(businessId, { ...searchScope, estado: value })}>{label}</WorkspaceTab>
                   )}
                 </nav>
-                <form method="get" action="/app/adeudos" role="search" className="grid grid-cols-2 items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_auto]">
+                <details className="vark-disclosure" open={Boolean(search || customerId || (status && !["vigentes", "vencido", "pagado"].includes(status)))}>
+                  <summary className="vark-filter-summary">Buscar y filtrar</summary>
+                  <form method="get" action="/app/adeudos" role="search" className="grid grid-cols-2 items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_auto]">
                   <input type="hidden" name="negocio" value={businessId} />
                   <label className="col-span-2 block min-w-0 text-sm font-semibold md:col-auto">Buscar por concepto<input type="search" name="q" defaultValue={search} key={search} placeholder="Ej. Pedido de mercancía…" className={financeInput} /></label>
                   <label className="block min-w-0 text-sm font-semibold">Estado<select name="estado" defaultValue={status} key={status} className={financeInput}><option value="">Todos</option><option value="vigentes">Pendientes y parciales</option>{Object.entries(debtStatusLabels).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
                   <label className="block min-w-0 text-sm font-semibold">Cliente<select name="cliente" defaultValue={customerId ?? ""} key={customerId ?? "todos"} className={financeInput}><option value="">Todos</option>{clients.options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                   <button className={secondary + " col-span-2 md:col-auto"} type="submit">Aplicar filtros</button>
-                </form>
+                  </form>
+                </details>
                 <ActiveFilters items={activeFilters} clear={activeFilters.length > 1 ? debtUrl(businessId) : undefined} />
               </div>
             )}
@@ -242,6 +244,6 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
           </section>
         )}
       </div>
-    </WorkspaceShell>
+    </WorkspaceContent>
   );
 }

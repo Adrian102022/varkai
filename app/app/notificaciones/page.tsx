@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
+import { WorkspaceContent } from "@/components/workspace-content";
 import { WorkspaceUnavailable } from "@/components/workspace-header";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { agreementUrl, dateLabel } from "@/lib/domain/agreements/rules";
@@ -28,17 +29,16 @@ export default async function NotificationsPage({ searchParams }: {
     listDebts(supabase, business, { status: "vencido", size: 10 }),
     listAgreements(supabase, business, { mode: "today", size: 10 }),
   ]);
-  return <main className="mx-auto max-w-3xl space-y-5 p-4 pb-24 sm:p-8 sm:pb-24">
-    <Link className="ui-button ui-button-ghost" href={"/app?" + new URLSearchParams({ negocio: business })}>Volver a Resumen</Link>
-    <PageHeader title="Notificaciones de cobranza" description={active.business.name} />
+  return <WorkspaceContent>
+    <PageHeader title="Notificaciones de cobranza" description="Adeudos vencidos y cuotas que requieren atención hoy." />
     {debts.error || agreements.error ? <p role="alert" className="ui-alert ui-alert-error">No pudimos cargar los avisos del negocio.</p>
-      : debts.data.length || agreements.data.length ? <SectionCard className="p-4 sm:p-6">
-        <ul className="divide-y divide-line">{agreements.data.map(item => <li className="py-3" key={item.id}>
-          <p className="text-sm text-muted">Cuota pendiente hoy</p>
+      : debts.data.length || agreements.data.length ? <SectionCard className="max-w-4xl px-4 py-2 sm:px-6">
+        <ul className="divide-y divide-line">{agreements.data.map(item => <li className="vark-notice py-3" key={item.id}>
+          <p className="text-xs font-semibold text-warning-ink">Cuota pendiente hoy</p>
           <Link className="ui-button ui-button-ghost justify-start px-0 [overflow-wrap:anywhere]"
             href={agreementUrl(business, { acuerdo: item.id })}>{item.client_name} · {item.concept}</Link>
         </li>)}{debts.data.map(item => <li className="py-3" key={item.id}>
-          <p className="text-sm text-muted">Adeudo vencido el {dateLabel(item.due_date)} · {mxn(item.pending_amount)}</p>
+          <p className="text-xs font-semibold text-error-text">Adeudo vencido el {dateLabel(item.due_date)} · {mxn(item.pending_amount)}</p>
           <Link className="ui-button ui-button-ghost justify-start px-0 [overflow-wrap:anywhere]"
             href={debtUrl(business, { folio: item.id })}>{item.client_name} · {item.concept}</Link>
         </li>)}</ul>
@@ -47,5 +47,5 @@ export default async function NotificationsPage({ searchParams }: {
           {(debts.count ?? 0) > 10 && <Link className="ui-button ui-button-secondary" href={debtUrl(business, { estado: "vencido" })}>Ver adeudos vencidos</Link>}
         </div>
       </SectionCard> : <SectionCard className="p-4 sm:p-6"><EmptyState title="No hay avisos pendientes" /></SectionCard>}
-  </main>;
+  </WorkspaceContent>;
 }

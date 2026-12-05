@@ -17,6 +17,7 @@
     "eval:action2": "node scripts/benchmark/action-eval2.mjs --offline",
     "test:voice": "node --test tests/voice/vark-voice.test.mjs scripts/benchmark/action-regressions.test.mjs",
     "voice:voices": "node --env-file=.env.local scripts/voice/list-voices.mjs",
+    "voice:phrases": "node --env-file=.env.local scripts/voice/generate-phrase-library.mjs",
     "voice:demo": "node scripts/voice/glm-demo.mjs"
   },
   "dependencies": {

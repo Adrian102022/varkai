@@ -9,11 +9,15 @@ import { SectionCard } from "@/components/ui/section-card";
 import { cancelOffer, confirmOffer, requestReversalReview } from "@/lib/ai/actions";
 import type { Proposal, Reply } from "@/lib/ai/contracts";
 import { mxn } from "@/lib/domain/debts/rules";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { canSendNow } from "@/lib/resilience/connection";
+import { needsConnection, waitingForReceipt, withDeadline } from "@/lib/resilience/operation";
 
 export function ReversalForm({ business, name, debt, payment, amount, available, cancel }: {
   business: string; name: string; debt: string; payment: string; amount: string; available: boolean; cancel: string;
 }) {
   const router = useRouter();
+  const { canSend, check } = useWorkspaceConnection();
   const button = useRef<HTMLButtonElement>(null);
   const locked = useRef(false);
   const [pending, start] = useTransition();
@@ -24,13 +28,14 @@ export function ReversalForm({ business, name, debt, payment, amount, available,
   function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (locked.current) return;
+    if (!canSendNow(canSend)) { setError(needsConnection); return; }
     prepareConfirmationCue();
     const form = new FormData(event.currentTarget);
     locked.current = true;
     setError("");
     start(async () => {
       try {
-        const { reply, scope } = await requestReversalReview(business, debt, payment, form);
+        const { reply, scope } = await withDeadline(requestReversalReview(business, debt, payment, form));
         if (reply.offer && scope) {
           setResult(undefined);
           setReview({ scope, offer: reply.offer });
@@ -51,18 +56,19 @@ export function ReversalForm({ business, name, debt, payment, amount, available,
   }
 
   function finish(authorize: boolean) {
-    if (!review || locked.current) return;
+    if (!review || locked.current || !canSendNow(canSend)) return;
     locked.current = true;
     start(async () => {
       try {
-        if (authorize) setResult(await confirmOffer(business, review.scope, review.offer.id, review.offer.digest));
+        if (authorize) setResult(await withDeadline(confirmOffer(business, review.scope, review.offer.id, review.offer.digest)));
         else {
           const reply = await cancelOffer(business, review.scope, review.offer.id);
           if (reply.error) setError(reply.message);
           close();
         }
       } catch {
-        setResult({ error: true, message: "No se recibió respuesta. Revisa el historial antes de volver a intentar." });
+        check();
+        setResult({ error: true, message: waitingForReceipt });
       } finally {
         locked.current = false;
       }
@@ -77,7 +83,7 @@ export function ReversalForm({ business, name, debt, payment, amount, available,
       </label>
       {error && <p role="alert" className="ui-alert ui-alert-error">{error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button ref={button} type="submit" className="ui-button ui-button-primary" disabled={pending}>
+        <button ref={button} type="submit" className="ui-button ui-button-primary" disabled={pending || !canSend}>
           {pending ? "Preparando…" : "Revisar reversión"}
         </button>
         <Link href={cancel} className="ui-button ui-button-ghost">Cancelar</Link>

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/db/supabase/client";
 import { paymentRefreshMs } from "@/lib/payments/refresh";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { canSendNow } from "@/lib/resilience/connection";
 
 type SyncState = "synced" | "reconnecting" | "offline";
 
@@ -17,29 +19,32 @@ export function PaymentSyncObserver({
   showStatus?: boolean;
 }) {
   const router = useRouter();
+  const { canSend, phase } = useWorkspaceConnection();
   const [status, setStatus] = useState<SyncState>(() =>
     typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "synced",
   );
   const fingerprintRef = useRef(initialFingerprint);
   const activeRef = useRef(true);
-  const inFlightRef = useRef(false);
+  const inFlightRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     fingerprintRef.current = initialFingerprint;
   }, [initialFingerprint]);
 
   const checkActive = useCallback(async () => {
-    if (!activeRef.current || inFlightRef.current) return;
+    if (!activeRef.current || inFlightRef.current || !canSendNow(canSend) || document.hidden) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       setStatus("offline");
       return;
     }
-    inFlightRef.current = true;
+    const controller = new AbortController();
+    inFlightRef.current = controller;
     try {
       const response = await fetch("/api/pay/active?negocio=" + encodeURIComponent(business), {
         cache: "no-store",
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
       });
-      if (!activeRef.current) return;
+      if (!activeRef.current || controller.signal.aborted) return;
       if (response.status === 401 || response.status === 404) {
         return;
       }
@@ -48,20 +53,20 @@ export function PaymentSyncObserver({
         return;
       }
       const data = (await response.json()) as { fingerprint?: unknown };
-      if (!activeRef.current) return;
+      if (!activeRef.current || controller.signal.aborted) return;
       setStatus("synced");
       if (typeof data.fingerprint === "string" && data.fingerprint !== fingerprintRef.current) {
         fingerprintRef.current = data.fingerprint;
         startTransition(() => router.refresh());
       }
     } catch {
-      if (activeRef.current) {
+      if (activeRef.current && !controller.signal.aborted) {
         setStatus(typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "reconnecting");
       }
     } finally {
-      inFlightRef.current = false;
+      if (inFlightRef.current === controller) inFlightRef.current = null;
     }
-  }, [business, router]);
+  }, [business, canSend, router]);
 
   useEffect(() => {
     activeRef.current = true;
@@ -93,7 +98,7 @@ export function PaymentSyncObserver({
       if (document.visibilityState === "visible") {
         void checkActive();
       }
-    }, paymentRefreshMs);
+    }, phase === "unstable" ? paymentRefreshMs * 2 : paymentRefreshMs);
 
     const handleVisible = () => {
       if (document.visibilityState === "visible") {
@@ -104,7 +109,7 @@ export function PaymentSyncObserver({
       setStatus("reconnecting");
       void checkActive();
     };
-    const handleOffline = () => setStatus("offline");
+    const handleOffline = () => { inFlightRef.current?.abort(); setStatus("offline"); };
     const handleManualSync = () => { void checkActive(); };
 
     window.addEventListener("focus", handleManualSync);
@@ -115,6 +120,8 @@ export function PaymentSyncObserver({
 
     return () => {
       activeRef.current = false;
+      inFlightRef.current?.abort();
+      inFlightRef.current = null;
       window.clearInterval(timer);
       window.removeEventListener("focus", handleManualSync);
       window.removeEventListener("online", handleOnline);
@@ -123,9 +130,9 @@ export function PaymentSyncObserver({
       document.removeEventListener("visibilitychange", handleVisible);
       realtimeCleanup?.();
     };
-  }, [business, checkActive]);
+  }, [business, checkActive, phase]);
 
-  if (!showStatus && status === "synced") return null;
+  if (!canSend || (!showStatus && status === "synced")) return null;
 
   return (
     <div
@@ -160,10 +167,18 @@ export function PaymentSyncObserver({
 
 export function PaymentDetailRealtimeBridge({ business, paymentId }: { business: string; paymentId: string }) {
   const router = useRouter();
+  const { canSend } = useWorkspaceConnection();
 
   useEffect(() => {
     let cleanup: (() => void) | null = null;
-    const refresh = () => startTransition(() => router.refresh());
+    let timer: number | undefined;
+    const refresh = () => {
+      if (!canSendNow(canSend) || document.hidden || timer !== undefined) return;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        if (canSendNow(canSend) && !document.hidden) startTransition(() => router.refresh());
+      }, 350);
+    };
 
     try {
       const supabase = createClient();
@@ -190,18 +205,11 @@ export function PaymentDetailRealtimeBridge({ business, paymentId }: { business:
       // PaymentAutoRefresh mantiene el respaldo periódico cuando Realtime no está disponible.
     }
 
-    const onVisible = () => {
-      if (document.visibilityState === "visible") refresh();
-    };
-    window.addEventListener("online", refresh);
-    document.addEventListener("visibilitychange", onVisible);
-
     return () => {
-      window.removeEventListener("online", refresh);
-      document.removeEventListener("visibilitychange", onVisible);
+      window.clearTimeout(timer);
       cleanup?.();
     };
-  }, [business, paymentId, router]);
+  }, [business, canSend, paymentId, router]);
 
   return null;
 }

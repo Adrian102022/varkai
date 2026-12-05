@@ -7,18 +7,17 @@ import { agreementUrl, cents, decimal, divideSchedule, frequencies, maxInstallme
 import { prepareAgreement, prepareAgreementPayment } from "@/lib/domain/agreements/prepare";
 import { listAgreements, readAgreement, readAgreementZone, readInstallments } from "@/lib/domain/agreements/store";
 import { createSupabaseAdmin } from "@/lib/db/supabase/admin";
-import { readCustomer } from "@/lib/domain/customers/store";
 import { checkoutUrl } from "@/lib/domain/checkout/rules";
 import { customerUrl, isCustomerId } from "@/lib/domain/customers/rules";
 import { debtUrl, paymentMethods, textValue } from "@/lib/domain/debts/rules";
 import { readDebt, readReversiblePayment } from "@/lib/domain/debts/store";
 import { issueCodiQrForConfirmedDraft } from "@/lib/payments/codi-issue";
-import { localVerifyEnabled } from "@/lib/payments/providers";
 import { readAiCheckoutDraft } from "./checkout";
 import type { AssistantContext, OfferKind, Prepared, Reply, Slots } from "./contracts";
 import { parseAssistantContext } from "./context";
-import { appendConversationTurns, composeGroundedGlmReply, interpretWithGlmBrain } from "./glm-brain";
-import { maxInstruction, mexicoDay, operations, resolveContextualFollowup, type Operation } from "./language";
+import { domainRefusal } from "./domain";
+import { interpretWithGlmBrain } from "./glm-brain";
+import { maxInstruction, mexicoDay } from "./language";
 import { classifyRisk, offerRisk } from "./risk";
 import { runTool } from "./tools";
 
@@ -28,7 +27,7 @@ const baseError: Reply = { error: true, message: "No pude completar la solicitud
 const blockedReply: Reply = { blocked: true, message: "VARK bloqueó esta instrucción. No ejecuta operaciones prohibidas, cambios de privilegios " +
   "ni autorizaciones por texto o voz. Las operaciones se autorizan solo desde VARK Confirm." };
 const outOfScope: Reply = { error: true, reopen: true, message: "La conversación cambió de negocio o venció. Abre una conversación nueva." };
-const workspacePaths = new Set(["/app", "/app/clientes", "/app/adeudos", "/app/acuerdos", "/app/cobros", "/app/inteligencia", "/app/negocio"]);
+const workspacePaths = new Set(["/app", "/app/clientes", "/app/adeudos", "/app/acuerdos", "/app/cobros", "/app/inteligencia", "/app/negocio", "/app/acerca-de"]);
 
 async function authorize(business: string) {
   const { supabase, user } = await requireWorkspaceUser("/app/inteligencia", AbortSignal.timeout(12_000));
@@ -69,104 +68,61 @@ export async function interpretTurn(business: string, scope: string, instruction
   const routeContext = parseAssistantContext(context);
   const { supabase, user, active } = await authorize(business);
   if (!active) return outOfScope;
-  const server = createSupabaseAdmin();
-  if (!server) return { error: true, message: "Intelligence requiere la configuración administrativa de Supabase en el servidor." };
-  const started = await supabase.rpc("ai_take_turn", { p_business: business, p_scope: scope });
-  if (started.error?.code === "PT429") return { error: true, message: "Llegaste al límite de consultas. Espera un minuto e intenta de nuevo." };
-  if (started.error?.code === "PT409") return outOfScope;
-  const turn = started.data as Turn | null;
-  if (started.error || !turn || turn.actor !== user.id || !isCustomerId(turn.session)) return baseError;
-  const zone = await readAgreementZone(supabase, business);
-  const day = mexicoDay(new Date(), zone.data?.agreement_time_zone);
-  const simulation = localVerifyEnabled();
-  const activeCustomerRes = turn.slots.customer
-    ? await readCustomer(supabase, business, turn.slots.customer)
-    : null;
-  const activeCustomerName = activeCustomerRes?.data?.name
-    ?? turn.slots.pending?.customer
-    ?? turn.slots.review?.customer;
+  const reserved = await supabase.rpc("ai_reserve_turn", { p_business: business, p_scope: scope });
+  if (reserved.error?.code === "PT429") return { error: true, message: "Llegaste al límite de consultas. Espera un minuto e intenta de nuevo." };
+  if (reserved.error?.code === "PT409" || reserved.error?.code === "42501") return outOfScope;
+  const contextTurn = reserved.data as Turn | null;
+  if (reserved.error || !contextTurn || contextTurn.actor !== user.id || !isCustomerId(contextTurn.session)) return baseError;
 
-  let brainResult;
   try {
-    brainResult = await interpretWithGlmBrain({
-      instruction,
-      day,
-      section: routeContext?.section,
-      activeCustomerName,
-      slots: turn.slots,
-      simulation,
+    const zone = await readAgreementZone(supabase, business);
+    const day = mexicoDay(new Date(), zone.data?.agreement_time_zone);
+    const { plan, scope: classification, telemetry, budgetExhausted } = await interpretWithGlmBrain({
+      instruction, day, section: routeContext?.section, slots: contextTurn.slots,
     });
-    if (brainResult.budgetExhausted) {
-      await server.rpc("ai_complete_turn", {
-        p_business: business,
-        p_actor: user.id,
-        p_session: turn.session,
-        p_scope: scope,
-        p_turn: turn.turn,
-        p_slots: turn.slots,
-        p_kind: null,
-        p_payload: null,
-      });
-      console.info("[intelligence] glm unavailable", brainResult.telemetry);
-      return {
-        error: true,
-        message: "El servicio inteligente alcanzó su límite autorizado y no está disponible por ahora. No se realizó ninguna operación.",
-      };
+    if (budgetExhausted) return {
+      error: true,
+      message: "El servicio inteligente alcanzó su límite autorizado. Vuelve a intentar más tarde.",
+    };
+    console.info("[intelligence] clasificación", {
+      scope: classification,
+      op: plan.kind === "intent" ? plan.intent.operation : plan.kind,
+      ...telemetry,
+    });
+    if (classification === "out_of_scope") {
+      return plan.kind === "blocked"
+        ? blockedReply
+        : { message: domainRefusal(routeContext?.section), audioPhraseId: "scope_outside_vark" };
     }
-    if (brainResult.telemetry.mode === "fallback" && (turn.slots.selection || brainResult.plan.kind === "unsupported")) {
-      brainResult = {
-        ...brainResult,
-        plan: resolveContextualFollowup(instruction, day, turn.slots),
-      };
-    }
-  } catch {
-    return { error: true, message: "El intérprete no está disponible. Tu instrucción no se ejecutó." };
-  }
+    if (plan.kind === "reply") return { message: plan.message };
 
-  const plan = brainResult.plan;
-  const readOnlyOps = new Set<Operation>(operations.filter(op => !["customers", "debt", "payment", "checkout", "agreementPromise", "agreementPlan", "agreementChange"].includes(op)));
+    const server = createSupabaseAdmin();
+    if (!server) return { error: true, message: "Intelligence requiere la configuración administrativa de Supabase en el servidor." };
+    const started = await server.rpc("ai_begin_classified_turn", {
+      p_business: business, p_scope: scope, p_actor: user.id, p_session: contextTurn.session,
+      p_turn: contextTurn.turn, p_slots: contextTurn.slots,
+    });
+    if (started.error?.code === "PT409" || started.error?.code === "42501") return outOfScope;
+    const turn = started.data as Turn | null;
+    if (started.error || !turn || turn.actor !== user.id || turn.session !== contextTurn.session) return baseError;
 
-  try {
-    const { reply: rawReply, slots, prepared } = await runTool(
-      { supabase, business, day, slots: turn.slots, section: routeContext?.section },
-      plan,
-    );
+    const { reply, slots, prepared } = await runTool({ supabase, business, day, slots: turn.slots, section: routeContext?.section }, plan);
     if (prepared && offerRisk[prepared.kind] !== classifyRisk(plan, turn.slots)) return baseError;
-
-    let reply = rawReply;
-    if (!prepared && !rawReply.error && !rawReply.blocked && !rawReply.choose
-      && plan.kind === "intent" && readOnlyOps.has(plan.intent.operation)
-      && brainResult.telemetry.mode === "glm") {
-      const composed = await composeGroundedGlmReply({
-        instruction,
-        reply: rawReply,
-        turns: turn.slots.turns ?? [],
-        simulation,
-        hasPendingDraft: Boolean(slots.pending || slots.review),
-      });
-      reply = { ...rawReply, message: composed.message };
-    }
-
-    const opTag = plan.kind === "intent" ? plan.intent.operation : plan.kind;
-    const nextSlots = appendConversationTurns(slots, instruction, reply.message, opTag);
+    const priorTurns = plan.kind === "cancel" ? [] : (Array.isArray(slots.turns) ? slots.turns : []);
+    const activeOp = plan.kind === "intent"
+      ? plan.intent.operation
+      : slots.pending?.operation ?? slots.review?.operation;
+    const nextTurns = plan.kind === "cancel"
+      ? []
+      : [...priorTurns, { u: instruction.trim().slice(0, 140), a: reply.message.slice(0, 140), ...(activeOp ? { op: activeOp } : {}) }].slice(-4);
+    const nextSlots: Slots = { ...slots, ...(nextTurns.length ? { turns: nextTurns } : {}) };
+    if (!nextTurns.length) delete nextSlots.turns;
     const saved = await server.rpc("ai_complete_turn", {
       p_business: business, p_actor: user.id, p_session: turn.session, p_scope: scope,
       p_turn: turn.turn, p_slots: nextSlots, p_kind: prepared?.kind ?? null, p_payload: prepared?.payload ?? null,
     });
     if (saved.error?.code === "PT409") return outOfScope;
     if (saved.error) return baseError;
-    console.info("[intelligence] glm turn", {
-      mode: brainResult.telemetry.mode,
-      op: opTag,
-      ms: brainResult.telemetry.ms ?? null,
-      cost: brainResult.telemetry.cost ?? null,
-      prompt: brainResult.telemetry.prompt ?? null,
-      output: brainResult.telemetry.output ?? null,
-      retries: brainResult.telemetry.retries ?? 0,
-      ...(brainResult.telemetry.error ? { fallbackReason: brainResult.telemetry.error } : {}),
-    });
-    // Riesgo crítico: operaciones prohibidas, privilegios y autorizaciones por texto o voz. Sin forma de continuar.
-    if (classifyRisk(plan, turn.slots) === "critical" && plan.kind === "blocked") return blockedReply;
     if (!prepared) return reply;
     const offer = proposalFrom(prepared, saved.data);
     return offer ? { ...reply, offer } : baseError;
@@ -319,6 +275,7 @@ export async function confirmOffer(business: string, scope: string, offer: strin
         message: "Solicitud CoDi confirmada. Abriendo código QR…" + again,
         redirectTo: issued.href,
         link: { href: issued.href, label: "Ver QR CoDi" },
+        ...(issued.qrStatus === "created" ? { audioPhraseId: "codi_qr_generated" as const } : {}),
       };
     }
     default: return baseError;

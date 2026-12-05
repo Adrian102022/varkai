@@ -2,13 +2,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AgreementForm } from "@/components/agreements/agreement-form";
 import { AgreementReminder } from "@/components/agreements/reminder";
-import { BusinessSelector } from "@/components/business-selector";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { WorkspaceUnavailable } from "@/components/workspace-header";
-import { WorkspaceShell } from "@/components/workspace-shell";
+import { WorkspaceContent } from "@/components/workspace-content";
 import { mexicoDay } from "@/lib/ai/language";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { agreementUrl, cents, dateLabel, decimal, events, origins, states, whatsappNumber } from "@/lib/domain/agreements/rules";
@@ -87,11 +86,10 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
   const error = zone.error || totals?.error || list?.error || detail?.error || options?.error || selectedDebt?.error || installments?.error || history?.error || contact?.error;
   const debts = selectedDebt?.data && cents(selectedDebt.data.pending_amount) > BigInt(0) ? [selectedDebt.data] : options?.data ?? [];
 
-  return <WorkspaceShell activePage="acuerdos" businessName={name} businessId={business}>
+  return <WorkspaceContent>
     <PageHeader title={creating ? "Nuevo acuerdo" : record ? "Detalle del acuerdo" : "Acuerdos de pago"}
       description={!creating && !record ? "Consulta compromisos, próximas cuotas y pagos vencidos." : undefined} actions={
       <div className="flex flex-wrap gap-2">
-        <BusinessSelector memberships={membership.data} activeId={business} pathname="/app/acuerdos" />
         {id || creating ? <Link className="ui-button ui-button-secondary" href={overviewUrl}>Volver a acuerdos</Link>
           : <Link className="ui-button ui-button-primary" href={agreementUrl(business, { vista: "nuevo", cliente: customer, adeudo: debt })}>Nuevo acuerdo</Link>}
       </div>} />
@@ -169,16 +167,16 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
             Ver todos los recordatorios
           </Link>}
         </SectionCard>}
-        {totals?.data && <SectionCard className="space-y-4 bg-mist p-4 sm:p-6">
+        {totals?.data && <SectionCard className="space-y-3 p-4 sm:p-5">
           <div className="flex flex-wrap items-end justify-between gap-2"><h2 className="text-lg font-semibold">Agenda de cobranza</h2>
             <p className="text-sm text-muted">Comprometido pendiente <strong className="ml-1 text-lg text-action tabular-nums">{mxn(totals.data.outstanding)}</strong></p></div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">{summary.map(key => <Link key={key}
-            className={"flex min-h-12 flex-col rounded-control border p-2.5 text-sm " + (mode === key ? "border-action bg-ink text-paper" : "border-line bg-paper hover:border-action")}
+          <div className="vark-agreement-metrics">{summary.map(key => <Link key={key}
+            className="vark-agreement-metric"
             aria-current={mode === key ? "true" : undefined} href={agreementUrl(business, { ...scope, estado: key })}>
-            <span className="text-lg font-semibold tabular-nums">{totals.data?.[key]}</span><span className={mode === key ? "text-on-dark" : "text-muted"}>{filters[key]}</span></Link>)}</div>
+            <span className="text-lg font-semibold tabular-nums">{totals.data?.[key]}</span><span className="text-muted">{filters[key]}</span></Link>)}</div>
         </SectionCard>}
         <SectionCard className="space-y-4 p-4 sm:p-6">
-          <h2 className="text-lg font-semibold">Acuerdos</h2>
+          <h2 className="sr-only">Lista de acuerdos</h2>
           <form action="/app/acuerdos" className="grid items-end gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]" role="search">
             <input type="hidden" name="negocio" value={business} />
             {customer && <input type="hidden" name="cliente" value={customer} />}{debt && <input type="hidden" name="adeudo" value={debt} />}
@@ -189,7 +187,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
             <button type="submit" className="ui-button ui-button-secondary">Filtrar</button>
           </form>
           {(q || mode || customer || debt) && <Link href={overviewUrl} className="ui-button ui-button-ghost">Limpiar filtros</Link>}
-          {list?.data?.length ? <ul aria-label="Acuerdos del negocio" className="divide-y divide-line border-y border-line">{list.data.map(item =>
+          {list?.data?.length ? <ul aria-label="Acuerdos del negocio" className="vark-record-list divide-y divide-line border-y border-line">{list.data.map(item =>
             <li className="grid min-w-0 gap-3 py-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] md:items-center" key={item.id}>
               <div className="min-w-0">
                 <h3 className="font-semibold [overflow-wrap:anywhere]">{item.client_name}</h3>
@@ -210,5 +208,5 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
           </div>}
         </SectionCard>
       </>}
-  </WorkspaceShell>;
+  </WorkspaceContent>;
 }

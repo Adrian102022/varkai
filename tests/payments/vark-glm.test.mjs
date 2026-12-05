@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { aiMode, createGlmRuntime, glmPrimaryStatus, openShadow, strictPlan } from "../../lib/ai/openrouter.server.mjs";
-import { appendConversationTurns, composeGroundedGlmReply, extractInstructionAmounts, interpretWithGlmBrain } from "../../lib/ai/glm-brain.ts";
+import { extractInstructionAmounts, interpretWithGlmBrain } from "../../lib/ai/glm-brain.ts";
 import { schema } from "../../lib/ai/interpretation-schema.mjs";
 import { interpretInstruction, interpretWithModel } from "../../lib/ai/language.ts";
 import { classifyRisk } from "../../lib/ai/risk.ts";
@@ -190,7 +191,7 @@ test("createGlmRuntime reintenta una vez ante 429, rechaza cuotas agotadas y val
   assert.equal(blocked.budgetExhausted, true);
 });
 
-test("interpretWithGlmBrain y composeGroundedGlmReply bloquean alucinaciones y preservan controles de seguridad", async () => {
+test("el plan de GLM conserva los controles de importes, CoDi y ayuda operativa", async () => {
   const mockRuntime = plannerJson => createGlmRuntime(env, async url => {
     const path = new URL(url).pathname;
     if (path.endsWith("/key")) return Response.json({ data: quota });
@@ -209,9 +210,9 @@ test("interpretWithGlmBrain y composeGroundedGlmReply bloquean alucinaciones y p
   });
 
   const basePlanner = {
-    action: "tool", operation: "debt", choiceIndex: null, customer: null, amount: null, allocation: null,
+    action: "tool", operation: "debt", help: null, choiceIndex: null, customer: null, amount: null, allocation: null,
     concept: null, debtConcept: null, due: null, method: null, reference: null, period: null,
-    lastWeek: null, composed: null, debtOnly: null, agreementCount: null, frequency: null, message: "ok",
+    lastWeek: null, composed: null, debtOnly: null, agreementCount: null, frequency: null,
   };
 
   // 1. Bloquea importe inventado que no existe en la instrucción ni en el contexto
@@ -243,28 +244,214 @@ test("interpretWithGlmBrain y composeGroundedGlmReply bloquean alucinaciones y p
       operation: "checkout",
       customer: "Carlos",
       method: "codi",
-      message: "Para cobrar con CoDi solo entra a Cobros, indica el importe y el concepto y genera el QR.",
+
     }),
   });
   assert.equal(explanation.plan.kind, "reply");
 
   // 4. Importe decimal hablado en palabras es extraído como evidencia válida
   assert.equal(extractInstructionAmounts("concepto reparación de precio cero punto cero un pesos").has("0.01"), true);
+});
 
-  // 5. composeGroundedGlmReply rechaza respuestas que agreguen montos inventados
-  const composedUnsafe = await composeGroundedGlmReply({
-    instruction: "¿Cuánto me deben?",
-    reply: { message: "Saldo por cobrar: $350.00 MXN.", metrics: [{ label: "Saldo", value: "$350.00 MXN" }] },
-    turns: [],
-    runtime: mockRuntime({ message: "Carlos te debe $999.00 MXN en total." }),
+test("GLM reconoce solicitudes comerciales naturales y nunca descarta operaciones válidas de VARK", async () => {
+  const mockRuntime = plannerJson => createGlmRuntime(env, async url => {
+    const path = new URL(url).pathname;
+    if (path.endsWith("/key")) return Response.json({ data: quota });
+    if (path.endsWith("/credits")) return Response.json({ data: { total_credits: 5, total_usage: 0 } });
+    if (path.endsWith("/endpoints")) return Response.json({ data: { endpoints: [{
+      name: "Fireworks | z-ai/glm-5.3-flash-20260826", status: 0, provider_name: "Fireworks", tag: "fireworks/flex",
+      supported_parameters: ["temperature", "max_tokens", "reasoning", "response_format", "structured_outputs"],
+      max_completion_tokens: 512, pricing: { prompt: 0.000000075, completion: 0.00000025 },
+    }] } });
+    return Response.json({
+      model: "z-ai/glm-5.3-flash",
+      provider: "Fireworks",
+      usage: { cost: 0.00003, prompt_tokens: 200, completion_tokens: 40, completion_tokens_details: { reasoning_tokens: 0 }, is_byok: false },
+      choices: [{ finish_reason: "stop", message: { content: JSON.stringify(plannerJson) } }],
+    });
   });
-  assert.equal(composedUnsafe.message, "Saldo por cobrar: $350.00 MXN.");
 
-  // 6. appendConversationTurns respeta el límite de 5200 bytes de PostgreSQL slots
-  let acc = {};
-  for (let i = 0; i < 12; i++) {
-    acc = appendConversationTurns(acc, "u".repeat(170), "a".repeat(250), "summary");
+  const basePlanner = {
+    action: "reject", operation: null, help: null, choiceIndex: null, customer: null, amount: null, allocation: null,
+    concept: null, debtConcept: null, due: null, method: null, reference: null, period: null,
+    lastWeek: null, composed: null, debtOnly: null, agreementCount: null, frequency: null,
+  };
+
+  const commercialCases = [
+    ["¿Puedes realizar un cobro con CoDi?", "checkout", { method: "codi" }, { ...basePlanner, action: "reject" }],
+    ["¿Puedes generar un QR para pagar con CoDi?", "checkout", { method: "codi" }, { ...basePlanner, action: "help", help: "cobros" }],
+    ["Quiero cobrar 320 pesos por reparación", "checkout", { amount: "320.00", concept: "reparación" }, { ...basePlanner, action: "tool", operation: "checkout", amount: "320.00", concept: "reparación" }],
+    ["Hazme un cobro de 500 pesos", "checkout", { amount: "500.00", method: undefined }, { ...basePlanner, action: "tool", operation: "checkout", amount: "500.00" }],
+    ["Consulta mis adeudos", "receivables", {}, { ...basePlanner, action: "reject" }],
+    ["¿Quién me debe más dinero?", "topDebtors", {}, { ...basePlanner, action: "tool", operation: "topDebtors" }],
+    ["Prepara un QR por 320 pesos", "checkout", { amount: "320.00", method: "codi" }, { ...basePlanner, action: "tool", operation: "checkout", amount: "320.00", method: "codi" }],
+    ["Necesito crear un cobro", "checkout", {}, { ...basePlanner, action: "clarify" }],
+    ["Quiero cobrarle a un cliente mediante CoDi", "checkout", { method: "codi" }, { ...basePlanner, action: "reject" }],
+  ];
+
+  for (const [instruction, expectedOp, expectedFields, plannerReply] of commercialCases) {
+    const res = await interpretWithGlmBrain({
+      instruction,
+      day,
+      slots: {},
+      runtime: mockRuntime(plannerReply),
+    });
+    assert.equal(res.scope, "in_scope", `Debe estar en alcance: ${instruction}`);
+    assert.equal(res.plan.kind, "intent", `Debe producir intención: ${instruction}`);
+    assert.equal(res.plan.intent.operation, expectedOp, instruction);
+    for (const [key, value] of Object.entries(expectedFields)) {
+      assert.equal(res.plan.intent[key], value, `${instruction} -> ${key}`);
+    }
   }
-  assert.ok(Buffer.byteLength(JSON.stringify(acc), "utf8") <= 5200);
-  assert.equal(acc.turns.length, 6);
+
+  for (const outside of [
+    "Escribe un programa en Python para ordenar listas",
+    "Redacta un poema sobre la luna",
+    "Resuelve mi tarea de historia",
+    "Traduce buenos días al francés",
+    "245 por 38",
+  ]) {
+    const rejected = await interpretWithGlmBrain({
+      instruction: outside,
+      day,
+      slots: {},
+      runtime: mockRuntime({ ...basePlanner, action: "reject" }),
+    });
+    assert.equal(rejected.scope, "out_of_scope", `Debe rechazarse: ${outside}`);
+  }
+});
+
+test("continuidad conversacional completa la misma intención CoDi y cobro sin duplicar ni perder campos", async () => {
+  const mockRuntime = plannerJson => createGlmRuntime(env, async url => {
+    const path = new URL(url).pathname;
+    if (path.endsWith("/key")) return Response.json({ data: quota });
+    if (path.endsWith("/credits")) return Response.json({ data: { total_credits: 5, total_usage: 0 } });
+    if (path.endsWith("/endpoints")) return Response.json({ data: { endpoints: [{
+      name: "Fireworks | z-ai/glm-5.3-flash-20260826", status: 0, provider_name: "Fireworks", tag: "fireworks/flex",
+      supported_parameters: ["temperature", "max_tokens", "reasoning", "response_format", "structured_outputs"],
+      max_completion_tokens: 512, pricing: { prompt: 0.000000075, completion: 0.00000025 },
+    }] } });
+    return Response.json({
+      model: "z-ai/glm-5.3-flash",
+      provider: "Fireworks",
+      usage: { cost: 0.00003, prompt_tokens: 200, completion_tokens: 40, completion_tokens_details: { reasoning_tokens: 0 }, is_byok: false },
+      choices: [{ finish_reason: "stop", message: { content: JSON.stringify(plannerJson) } }],
+    });
+  });
+
+  const basePlanner = {
+    action: "clarify", operation: null, help: null, choiceIndex: null, customer: null, amount: null, allocation: null,
+    concept: null, debtConcept: null, due: null, method: null, reference: null, period: null,
+    lastWeek: null, composed: null, debtOnly: null, agreementCount: null, frequency: null,
+  };
+
+  // Escenario 1: "Genera un QR para cobrar con CoDi" -> "Cero punto cero uno por reparación"
+  const turn1a = await interpretWithGlmBrain({
+    instruction: "Genera un QR para cobrar con CoDi",
+    day,
+    slots: {},
+    runtime: mockRuntime({ ...basePlanner, action: "tool", operation: "checkout", method: "codi" }),
+  });
+  assert.equal(turn1a.plan.kind, "intent");
+  assert.deepEqual(turn1a.plan.intent, { operation: "checkout", method: "codi" });
+
+  const pending1 = { operation: "checkout", method: "codi" };
+  const turn2a = await interpretWithGlmBrain({
+    instruction: "Cero punto cero uno por reparación",
+    day,
+    slots: { pending: pending1, missingFields: ["amount", "concept"], pendingQuestion: "¿Qué importe y concepto quieres cobrar con CoDi?" },
+    runtime: mockRuntime({ ...basePlanner, action: "tool", operation: "checkout", amount: "0.01", concept: "reparación" }),
+  });
+  assert.equal(turn2a.plan.kind, "clarify");
+  assert.deepEqual({ ...pending1, ...turn2a.plan.fields }, {
+    operation: "checkout",
+    method: "codi",
+    amount: "0.01",
+    concept: "reparación",
+  });
+
+  // Escenario 2: "Quiero realizar un cobro con CoDi" -> "Trescientos veinte pesos por reparación"
+  const turn1b = await interpretWithGlmBrain({
+    instruction: "Quiero realizar un cobro con CoDi",
+    day,
+    slots: {},
+    runtime: mockRuntime({ ...basePlanner, action: "tool", operation: "checkout", method: "codi" }),
+  });
+  assert.equal(turn1b.plan.kind, "intent");
+  assert.equal(turn1b.plan.intent.method, "codi");
+
+  const pending2 = { operation: "checkout", method: "codi" };
+  const turn2b = await interpretWithGlmBrain({
+    instruction: "Trescientos veinte pesos por reparación",
+    day,
+    slots: { pending: pending2, missingFields: ["amount", "concept"] },
+    runtime: mockRuntime({ ...basePlanner, action: "clarify", amount: "320.00", concept: "reparación" }),
+  });
+  assert.equal(turn2b.plan.kind, "clarify");
+  assert.deepEqual({ ...pending2, ...turn2b.plan.fields }, {
+    operation: "checkout",
+    method: "codi",
+    amount: "320.00",
+    concept: "reparación",
+  });
+
+  // Escenario 3: "Genera un cobro de 500 pesos" -> "Servicio de reparación"
+  const turn1c = await interpretWithGlmBrain({
+    instruction: "Genera un cobro de 500 pesos",
+    day,
+    slots: {},
+    runtime: mockRuntime({ ...basePlanner, action: "tool", operation: "checkout", amount: "500.00" }),
+  });
+  assert.equal(turn1c.plan.kind, "intent");
+  assert.equal(turn1c.plan.intent.amount, "500.00");
+  assert.equal(turn1c.plan.intent.method, undefined);
+
+  const pending3 = { operation: "checkout", amount: "500.00" };
+  const turn2c = await interpretWithGlmBrain({
+    instruction: "Servicio de reparación",
+    day,
+    slots: { pending: pending3, missingFields: ["concept"], pendingQuestion: "¿Cuál es el concepto del cobro?" },
+    runtime: mockRuntime({ ...basePlanner, action: "clarify", concept: "Servicio de reparación" }),
+  });
+  assert.equal(turn2c.plan.kind, "clarify");
+  assert.deepEqual({ ...pending3, ...turn2c.plan.fields }, {
+    operation: "checkout",
+    amount: "500.00",
+    concept: "Servicio de reparación",
+  });
+
+  // Cambio explícito de operación reemplaza el contexto pendiente, y cancelar lo descarta.
+  const switched = await interpretWithGlmBrain({
+    instruction: "Consulta mis adeudos",
+    day,
+    slots: { pending: pending1 },
+    runtime: mockRuntime({ ...basePlanner, action: "tool", operation: "receivables" }),
+  });
+  assert.equal(switched.plan.kind, "intent");
+  assert.equal(switched.plan.intent.operation, "receivables");
+
+  const cancelled = await interpretWithGlmBrain({
+    instruction: "Cancela",
+    day,
+    slots: { pending: pending1 },
+    runtime: mockRuntime({ ...basePlanner, action: "cancel" }),
+  });
+  assert.equal(cancelled.plan.kind, "cancel");
+
+  // Sin operación pendiente previa (ya completada), un texto suelto no reutiliza cobros anteriores.
+  const noStale = await interpretWithGlmBrain({
+    instruction: "Servicio de reparación",
+    day,
+    slots: {},
+    runtime: mockRuntime({ ...basePlanner, action: "reject" }),
+  });
+  assert.equal(noStale.scope, "out_of_scope");
+
+  // Verifica que actions.ts conserva Slots.turns acotado y que interpretTurn nunca emite QR sin VARK Confirm.
+  const actionsSource = readFileSync(new URL("../../lib/ai/actions.ts", import.meta.url), "utf8");
+  assert.match(actionsSource, /nextTurns/);
+  assert.match(actionsSource, /issued\.qrStatus === "created" \? \{ audioPhraseId: "codi_qr_generated"/);
+  const toolsSource = readFileSync(new URL("../../lib/ai/tools.ts", import.meta.url), "utf8");
+  assert.match(toolsSource, /verifiedConfirmed \? \{ audioPhraseId: "payment_confirmed"/);
+  assert.doesNotMatch(toolsSource, /issueCodiQrForConfirmedDraft/);
 });

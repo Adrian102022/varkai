@@ -32,7 +32,7 @@ export async function createFirstBusiness(
   return { message: "No pudimos crear tu negocio. Intenta de nuevo." };
 }
 
-export type BusinessOperationState = { error?: string; message?: string };
+export type BusinessOperationState = { error?: string; message?: string; href?: string };
 
 export async function saveBusinessSettings(
   business: string, _previous: BusinessOperationState, form: FormData,

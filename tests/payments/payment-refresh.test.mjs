@@ -22,6 +22,8 @@ function setup(props, replies) {
     "react/jsx-runtime": { jsx, jsxs: jsx },
     "next/navigation": { useRouter: () => ({ refresh: () => refreshed++ }) },
     "@/lib/payments/refresh": rules,
+    "@/components/resilience/workspace-resilience": { useWorkspaceConnection: () => ({ phase: "online", canSend: true }) },
+    "@/lib/resilience/connection": { canSendNow: Boolean },
     react: {
       useCallback: callback => callback,
       useRef: initial => slots[index++] ??= { current: initial },

@@ -1,92 +1,73 @@
 ---
 name: VARK AI
-description: Libreta de cobranza digital para pequeños comercios mexicanos
+description: Espacio de cobranza y operación para pequeños comercios mexicanos
 colors:
-  canvas: "#f4f1e9"
-  paper: "#fffdf7"
-  ink: "#143238"
-  nav: "#234249"
-  action: "#075941"
-  mint: "#b9e8cb"
-  mist: "#e4efe3"
-  subtle: "#eef1e9"
-  receipt: "#f4e9d6"
-  muted: "#4c615f"
-  line: "#d6ded4"
-  field: "#73857c"
+  canvas: "#f5f7f3"
+  paper: "#ffffff"
+  ink: "#102f2b"
+  nav: "#234940"
+  action: "#0b6046"
+  mint: "#bdebd0"
+  mist: "#e4f2e8"
+  subtle: "#edf2ed"
+  receipt: "#f5eee0"
+  muted: "#49605a"
+  line: "#dce4dd"
+  field: "#718278"
   focus: "#1d705f"
 typography:
   body:
     fontFamily: 'system-ui, "Segoe UI", sans-serif'
     fontSize: "1rem"
-  compact-control:
+  launcher-caption:
+    fontSize: "0.7rem"
+  caption:
     fontSize: "0.75rem"
+  compact-control:
+    fontSize: "0.8rem"
   control:
     fontSize: "0.875rem"
+  conversation-heading:
+    fontSize: "1.1rem"
+  metric-small:
+    fontSize: "1.2rem"
+  report-amount:
+    fontSize: "1.4rem"
+  metric:
+    fontSize: "2rem"
+  workspace-heading-small:
+    fontSize: "1.75rem"
+  workspace-heading:
+    fontSize: "2.65rem"
   display-small:
     fontFamily: 'Georgia, "Times New Roman", serif'
     fontSize: "2.75rem"
   display-large:
     fontFamily: 'Georgia, "Times New Roman", serif'
     fontSize: "5.5rem"
-  wordmark:
-    fontSize: "1.1rem"
-  metric:
-    fontSize: "1.35rem"
-  metric-emphasis:
-    fontSize: "1.8rem"
-  workspace-heading-small:
-    fontSize: "1.75rem"
-  workspace-heading-large:
-    fontSize: "2.65rem"
-  auth-heading:
-    fontSize: "2rem"
 rounded:
-  control: "0.625rem"
-  panel: "1rem"
-  navigation-indicator: "2px"
-components:
-  button-primary:
-    backgroundColor: "{colors.action}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.control}"
-  panel:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
+  compact: "0.45rem"
+  control: "0.5625rem"
+  panel: "0.875rem"
+  message-tail: "0.25rem"
+  indicator: "2px"
 ---
 
 # VARK AI
 
-## Overview
-
-La portada combina una escena de mostrador con una vista de cobranza de ejemplo. En el panel, cada pantalla se compone alrededor de una tarea del comercio. El petróleo distingue el saldo pendiente y el importe en revisión. Las listas y la navegación lateral usan papel cálido, divisiones finas y una alineación estable de cifras. [Tokens en CSS](app/globals.css) · [Sistema visual](docs/DESIGN_SYSTEM.md)
-
-## Colors
-
-Usa `action` para la acción primaria y `mint` para selección y cifras sobre petróleo. Usa `receipt` para un ejemplo o una revisión de captura. Cada estado financiero conserva una etiqueta. El foco es verde en papel y menta sobre petróleo.
-
-## Typography
-
-Georgia se usa en el titular público y en el panel de contexto de acceso. La pila del sistema cubre el trabajo cotidiano. Los títulos de página se ajustan entre 28 y 42 px, las entradas conservan 16 px y los importes usan cifras tabulares. Las dos familias son locales.
+La portada pone una consulta de ejemplo junto al eslogan. El panel de trabajo usa una base clara, superficies blancas y contraste de petróleo y menta para las acciones del asistente y la revisión financiera. Las tres barras siguen identificando la marca. Georgia aporta carácter al espacio público y la tipografía del sistema mantiene legibles los datos de trabajo.
 
 ## Layout
 
-El nombre del negocio va en la cabecera del espacio de trabajo. La navegación tiene dos filas por debajo de 24 rem, una fila con iconos en tamaños intermedios y una barra lateral desde 64 rem. En móvil, las acciones de Resumen siguen al saldo y preceden a la gráfica. La gráfica queda junto al saldo desde 48 rem y muestra un recuento para cada estado. Los listados se apilan según su ancho. En Intelligence, el editor precede a los atajos y a la conversación.
+- La barra superior identifica el negocio y reúne el selector. La navegación lateral agrupa las tareas y la administración. En móvil, la barra inferior acerca Resumen, Cobros, Clientes y VARK AI. El resto queda en Más.
+- Resumen reúne indicadores en una banda. Después aparecen el acceso a VARK AI, las acciones frecuentes, los cobros activos cuando los hay, los vencimientos y la actividad.
+- Intelligence da prioridad al historial visual y deja el compositor junto al último turno. Mini chat e Intelligence comparten los mismos estilos para solicitudes, respuestas, lecturas y propuestas.
+- Cobros separa la captura, el seguimiento y el historial. Una solicitud con QR permite comparar importe y estado antes de escanear. Verify identifica el comprobante, su trazabilidad y la evidencia.
 
-## Elevation & Depth
+## Componentes y movimiento
 
-Separa grupos por espacio y borde. Reserva la sombra suave de `ui-elevated` para formularios, composición y revisión.
+Los controles usan foco visible, rótulos explícitos y objetivos táctiles de al menos 44 px para las acciones principales. Los importes se alinean con cifras tabulares. Los estados conservan etiquetas. El movimiento indica apertura, progreso y resultado. [Sistema de diseño](docs/DESIGN_SYSTEM.md) y [VARK Motion System](docs/VARK_MOTION_SYSTEM.md).
 
-## Shapes
+## Evolución
 
-Los controles tienen 10 px de radio y los paneles 16 px. Las acciones principales conservan 48 px de alto y muestran un contorno al recibir foco por teclado.
-
-## Components
-
-Reutiliza `WorkspaceShell`, `PageHeader`, `SectionCard`, `EmptyState` y los controles `ui-*`. Para cambiar entre capturas e historiales usa enlaces con `aria-current`. VARK Confirm usa el petróleo para presentar la operación a pantalla completa. Las advertencias y cifras se agrupan en papel. El pie ofrece deslizamiento y alternativa con botón. [VARK Motion System](docs/VARK_MOTION_SYSTEM.md)
-
-## Do's and Don'ts
-
-- Da prioridad al siguiente paso del comerciante y deja visibles los estados financieros.
-- Reserva la decoración para superficies donde aporte información. Mantén el panel enfocado en las tareas del negocio.
+La documentación visual describe el sistema vigente, pero no prohíbe futuras mejoras. Puedes reorganizar layouts, cambiar jerarquías, evolucionar la identidad y sustituir componentes si la tarea lo necesita. Registra el motivo y valida el resultado. La autorización, el aislamiento y la evidencia de pago siguen sujetos a los contratos técnicos del proyecto. [Historial de decisiones](docs/DESIGN_ENGINEERING.md).

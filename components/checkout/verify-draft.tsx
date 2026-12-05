@@ -6,6 +6,12 @@ import { checkoutTotal, moneyFromCents, toCents, type CheckoutLine } from "@/lib
 import { createLocalRequest } from "@/lib/payments/actions";
 import { createPeyRequest } from "@/lib/payments/pey-actions";
 import { mxn } from "@/lib/domain/debts/rules";
+import { checkoutUrl } from "@/lib/domain/checkout/rules";
+import { DraftNotice, useWorkspaceDraft } from "@/components/resilience/draft";
+import { RecoveryNotice, useOperationRecovery } from "@/components/resilience/recovery";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { canSendNow } from "@/lib/resilience/connection";
+import { needsConnection, waitingForReceipt, withDeadline } from "@/lib/resilience/operation";
 import { mexicanPhone, normalizePublicConcept, payChannels, publicConceptLimit, type PayChannel } from "@/lib/payments/presentation";
 
 export type VerifyDebtOption = { id: string; concept: string; client_name: string; pending_amount: string };
@@ -13,31 +19,59 @@ const zero = BigInt(0);
 
 export type VerifyMode = "local" | "pey";
 
-export function VerifyDraft({ business, mode, initialRequest, lines, debts, customers, preselected, storageKey, initialAllocation, initialClient }: {
+type CodiDraft = { debtId: string; amount: string; client: string; notes: string; channel: PayChannel; concept: string };
+function readCodiDraft(value: unknown): CodiDraft | undefined {
+  if (!value || typeof value !== "object") return;
+  const draft = value as CodiDraft;
+  if (!Object.hasOwn(payChannels, draft.channel) || ![draft.debtId, draft.amount, draft.client, draft.notes, draft.concept]
+    .every(field => typeof field === "string" && field.length <= 500)) return;
+  return draft;
+}
+
+export function VerifyDraft({ business, mode, initialRequest, lines, debts, customers, preselected, storageKey, initialAllocation, initialClient, onRecorded }: {
   business: string; mode: VerifyMode; initialRequest: string; lines: CheckoutLine[]; debts: VerifyDebtOption[];
   customers: {id: string; name: string; contact: string | null}[]; preselected?: string; storageKey: string;
-  initialAllocation?: string; initialClient?: string;
+  initialAllocation?: string; initialClient?: string; onRecorded: () => void;
 }) {
   const live = mode === "pey";
-  const [debtId, setDebtId] = useState(preselected ?? "");
-  const [amount, setAmount] = useState(initialAllocation ?? "");
-  const [client, setClient] = useState(initialClient ?? "");
-  const [notes, setNotes] = useState("");
-  const [channel, setChannel] = useState<PayChannel>("qr");
-  const [concept, setConcept] = useState("Cobro CoDi");
+  const { canSend, check } = useWorkspaceConnection();
+  const recovery = useOperationRecovery(storageKey, business, "codi", initialRequest, storageKey);
+  const saved = useWorkspaceDraft(storageKey, readCodiDraft);
+  const lock = useRef(false);
+  const fields = saved.value ?? {
+    debtId: preselected ?? "", amount: initialAllocation ?? "", client: initialClient ?? "", notes: "", channel: "qr" as const, concept: "Cobro CoDi",
+  };
+  const { amount, notes, channel, concept } = fields;
+  const debtId = debts.some(item => item.id === fields.debtId) ? fields.debtId : "";
+  const client = customers.some(item => item.id === fields.client) ? fields.client : "";
+  const patch = (next: Partial<CodiDraft>) => saved.save({ ...fields, ...next });
   const [phone, setPhone] = useState("");
-  const request = useRef(initialRequest);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
-  const [review, setReview] = useState<{ items: string; total: string; breakdown: string; request: string }>();
-  const [state, submit, pending] = useActionState<{ error?: string; href?: string }, FormData>((live ? createPeyRequest : createLocalRequest).bind(null, business), {});
-  const href = state.href;
-  useEffect(() => {
-    if (!href) return;
-    try {
-      if (sessionStorage.getItem(storageKey) === request.current) sessionStorage.removeItem(storageKey);
-    } catch { /* El navegador puede bloquear sessionStorage. */ }
+  const [review, setReview] = useState<{ items: string; total: string; breakdown: string }>();
+  function recorded(href: string) {
+    recovery.clear();
+    saved.clear();
+    onRecorded();
     window.location.assign(href);
-  }, [href, storageKey]);
+  }
+  const [state, submit, pending] = useActionState<{ error?: string; href?: string }, FormData>(async (previous, form) => {
+    if (lock.current || recovery.waiting || previous.href) return previous;
+    if (!canSendNow(canSend)) return { error: needsConnection };
+    lock.current = true;
+    recovery.start();
+    form.set("request", recovery.id);
+    try {
+      const result = await withDeadline((live ? createPeyRequest : createLocalRequest)(business, previous, form));
+      if (result.href) recorded(result.href);
+      return result;
+    } catch {
+      check();
+      return { error: waitingForReceipt };
+    } finally {
+      lock.current = false;
+    }
+  }, {});
+  const href = state.href;
   useEffect(() => { if (review) reviewHeading.current?.focus(); }, [review]);
 
   const items = lines.length === 1 && !lines[0].concept.trim() && !lines[0].unit_price.trim() && lines[0].quantity === "1" ? [] : lines;
@@ -63,20 +97,20 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
           <legend className="mb-2 text-sm font-semibold">Modalidad</legend>
           {(live ? ["qr"] as const : ["qr", "push", "link"] as const).map(method => (
             <label key={method} className="flex min-h-12 items-center gap-2 rounded-control border border-line px-3 text-sm font-semibold has-checked:border-action has-checked:bg-info-bg">
-              <input type="radio" name="vark-pay-method" value={method} checked={channel === method} onChange={() => setChannel(method)} className="size-4 accent-action" />
+              <input type="radio" name="vark-pay-method" value={method} checked={channel === method} onChange={() => patch({ channel: method })} className="size-4 accent-action" />
               {payChannels[method]}
             </label>
           ))}
         </fieldset>
         <label className="block text-sm font-semibold">Adeudo anterior
-          <select className="ui-input mt-1" value={debtId} onChange={event => { setDebtId(event.target.value); setAmount(""); }}>
+          <select className="ui-input mt-1" value={debtId} onChange={event => patch({ debtId: event.target.value, amount: "" })}>
             <option value="">Sin adeudo anterior</option>
             {debts.map(debt => <option value={debt.id} key={debt.id}>{debt.concept} · {debt.client_name}</option>)}
           </select>
         </label>
         {selected ? (
           <label className="block text-sm font-semibold">Importe al adeudo
-            <input className="ui-input mt-1" inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} />
+            <input className="ui-input mt-1" inputMode="decimal" value={amount} onChange={event => patch({ amount: event.target.value })} />
             <span className="mt-1 block text-xs text-muted">Saldo disponible {mxn(selected.pending_amount)}</span>
           </label>
         ) : (
@@ -84,7 +118,7 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
             <select className="ui-input mt-1" value={client} onChange={event => {
               const value = event.target.value;
               const contact = customers.find(customer => customer.id === value)?.contact;
-              setClient(value);
+              patch({ client: value });
               setPhone(contact ? mexicanPhone(contact) ?? "" : "");
             }}>
               <option value="">Sin cliente</option>
@@ -93,7 +127,7 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
           </label>
         )}
         <label className="block text-sm font-semibold">Concepto visible al cliente
-          <input className="ui-input mt-1" value={concept} maxLength={publicConceptLimit} onChange={event => setConcept(event.target.value)} />
+          <input className="ui-input mt-1" value={concept} maxLength={publicConceptLimit} onChange={event => patch({ concept: event.target.value })} />
         </label>
         {channel === "push" && <label className="block text-sm font-semibold">Celular del destinatario
           <input type="tel" inputMode="tel" autoComplete="off" maxLength={35} className="ui-input mt-1" value={phone}
@@ -101,12 +135,12 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
           <span id="vark-pay-phone-help" className="mt-1 block text-xs text-muted">Ingresa un número mexicano de 10 dígitos.</span>
         </label>}
         <label className="block text-sm font-semibold">Notas (opcional)
-          <input className="ui-input mt-1" value={notes} maxLength={500} onChange={event => setNotes(event.target.value)} />
+          <input className="ui-input mt-1" value={notes} maxLength={500} onChange={event => patch({ notes: event.target.value })} />
         </label>
       </fieldset>
       {review ? (
         <form action={submit} aria-label="Confirmar solicitud pendiente" className="vark-motion-enter space-y-3">
-          <input type="hidden" name="request" value={review.request} />
+          <input type="hidden" name="request" value={recovery.id} />
           <input type="hidden" name="items" value={review.items} />
           <input type="hidden" name="client" value={debtId ? "" : client} />
           <input type="hidden" name="debt" value={debtId} />
@@ -127,7 +161,7 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
           </div>
           {state.error && <p role="alert" className="ui-alert ui-alert-error">{state.error}</p>}
           {review.items !== serialized && <p role="status" className="text-sm text-muted">Los conceptos cambiaron. Edita y revisa la solicitud de nuevo.</p>}
-          <button type="submit" disabled={pending || Boolean(href) || !ready || review.items !== serialized} className="ui-button ui-button-primary">
+          <button type="submit" disabled={pending || Boolean(href) || !ready || review.items !== serialized || recovery.waiting || !canSend} className="ui-button ui-button-primary">
             {pending ? <><MotionSpinner /> Preparando solicitud…</> : live ? "Generar QR CoDi" : "Crear solicitud de prueba"}
           </button>
           <button type="button" disabled={pending || Boolean(href)} onClick={() => setReview(undefined)} className="ui-button ui-button-ghost">Editar</button>
@@ -135,18 +169,18 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
       ) : (
         <>
           <p className="text-sm font-semibold">Total a solicitar <MotionAmount value={total !== null && total > zero ? moneyFromCents(total) : "—"} /></p>
-          <button type="button" className="ui-button ui-button-primary" disabled={!ready} onClick={() => {
-            try {
-              request.current = sessionStorage.getItem(storageKey) ?? request.current;
-              sessionStorage.setItem(storageKey, request.current);
-            } catch { /* La clave en memoria aún protege los reintentos de esta pantalla. */ }
+          <button type="button" className="ui-button ui-button-primary" disabled={!ready || !canSend || recovery.waiting} onClick={() => {
             if (total !== null && sale !== null && allocation !== null) setReview({
-              request: request.current, items: serialized, total: moneyFromCents(total),
+              items: serialized, total: moneyFromCents(total),
               breakdown: "Conceptos " + moneyFromCents(sale) + " · Adeudo " + moneyFromCents(allocation),
             });
           }}>Revisar solicitud</button>
         </>
       )}
+      <RecoveryNotice waiting={!pending && recovery.waiting} looking={recovery.looking} message={recovery.message}
+        verify={() => void recovery.verify(result => recorded(checkoutUrl(business, { pago: result.id })))} />
+      <DraftNotice available={Boolean(saved.value)} saved={saved.saved} disabled={pending || recovery.waiting}
+        discard={() => { saved.clear(); setPhone(""); setReview(undefined); }} />
     </div>
   );
 }

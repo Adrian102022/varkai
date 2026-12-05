@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BusinessSelector } from "@/components/business-selector";
 import { CustomerDeletion, CustomerEditor } from "@/components/customers/customer-forms";
 import { CustomerDebts } from "@/components/debts/customer-debts";
 import { ActiveFilters } from "@/components/ui/active-filters";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { WorkspaceUnavailable } from "@/components/workspace-header";
-import { WorkspaceShell } from "@/components/workspace-shell";
+import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
+import { WorkspaceContent } from "@/components/workspace-content";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { canDeleteCustomer, customerUrl, isCustomerId, normalizeCustomerText } from "@/lib/domain/customers/rules";
 import { customersPerPage, listCustomers, readCustomer } from "@/lib/domain/customers/store";
@@ -73,17 +73,15 @@ export default async function CustomersPage({ searchParams }: {
   const newCustomer = customerUrl(businessId, { ...current, vista: "nuevo" });
 
   return (
-    <WorkspaceShell activePage="clientes" businessId={businessId} businessName={active.business.name}>
+    <WorkspaceContent>
       <div className="space-y-5 sm:space-y-6">
         <PageHeader
           title={view === "nuevo" ? "Nuevo cliente" : needsCustomer ? "Ficha del cliente" : "Clientes"}
-          description={!standaloneView ? "Busca un contacto y abre su ficha para consultar saldos y movimientos." : undefined}
+          description={!standaloneView ? "Contactos y fichas del negocio." : undefined}
           actions={standaloneView
             ? <Link href={back} className="ui-button ui-button-secondary"><span aria-hidden="true">←</span> Volver al directorio</Link>
             : <Link href={newCustomer} className="ui-button ui-button-primary"><span aria-hidden="true">+</span> Nuevo cliente</Link>}
-        >
-          {memberships.length > 1 && <BusinessSelector memberships={memberships} activeId={businessId} pathname="/app/clientes" />}
-        </PageHeader>
+         />
 
         {success && <p role="status" className="ui-alert ui-alert-success">{success}</p>}
         {((!standaloneView && list.error) || detail?.error) && (
@@ -107,27 +105,22 @@ export default async function CustomersPage({ searchParams }: {
         )}
 
         {!standaloneView && (
-        <section className="ui-surface @container min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
-            <h2 className="text-lg font-bold tracking-tight">Directorio</h2>
-            {list.count !== null && !list.error && (
-              <p className="text-sm text-muted">
-                <span className="font-semibold text-ink tabular-nums">{countFormat.format(list.count)}</span> {search ? (list.count === 1 ? "resultado" : "resultados") : (list.count === 1 ? "cliente" : "clientes")}
-              </p>
-            )}
-          </div>
-          <form method="get" action="/app/clientes" role="search" className="space-y-3 border-b border-line bg-subtle p-4 sm:px-6">
+                  <section className="ui-surface @container min-w-0" aria-label="Directorio">
+          <form method="get" action="/app/clientes" role="search" aria-label="Buscar clientes" className="vark-record-toolbar">
             <input type="hidden" name="negocio" value={businessId} />
-            <label htmlFor="customer-search" className="block text-sm font-semibold">Buscar por nombre o contacto</label>
-            <div className="flex max-w-2xl items-stretch gap-2">
+            <label htmlFor="customer-search" className="sr-only">Buscar por nombre o contacto</label>
+            <div className="flex min-w-0 flex-1 items-stretch gap-2">
               <div className="relative min-w-0 flex-1">
-                <svg aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                  <circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" />
-                </svg>
-                <input type="search" id="customer-search" name="q" key={search} defaultValue={search} placeholder="Nombre, teléfono o correo…" className="ui-input pl-9" />
+                <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"><WorkspaceGlyph name="buscar" /></span>
+                <input type="search" id="customer-search" name="q" key={search} defaultValue={search} placeholder="Nombre, teléfono o correo…" className="ui-input pl-10" />
               </div>
               <button type="submit" className="ui-button ui-button-secondary shrink-0">Buscar</button>
             </div>
+            {list.count !== null && !list.error && (
+              <p className="whitespace-nowrap text-sm text-muted">
+                <strong className="font-semibold text-ink tabular-nums">{countFormat.format(list.count)}</strong> {search ? (list.count === 1 ? "resultado" : "resultados") : (list.count === 1 ? "cliente" : "clientes")}
+              </p>
+            )}
             {search && <ActiveFilters items={[{ label: "búsqueda", value: search, href: customerUrl(businessId) }]} />}
           </form>
 
@@ -136,12 +129,12 @@ export default async function CustomersPage({ searchParams }: {
               <div aria-hidden="true" className={"hidden gap-3 border-b border-line bg-canvas/70 px-4 py-3 text-xs font-semibold text-muted sm:px-6 @xl:grid " + rowTemplate}>
                 <span>Cliente</span><span>Contacto</span><span>Fecha de registro</span><span className="text-right">Acciones</span>
               </div>
-              <ul aria-label="Clientes del negocio" className="divide-y divide-line">
+              <ul aria-label="Clientes del negocio" className="vark-record-list divide-y divide-line">
                 {list.data.map((item) => (
                   <li key={item.id} className={"grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2.5 hover:bg-subtle/50 sm:px-6 " + rowTemplate}>
                     <Link href={customerUrl(businessId, { ...current, vista: "detalle", cliente: item.id })} className="flex min-h-12 min-w-0 items-center gap-3 rounded-control text-sm font-semibold text-action [overflow-wrap:anywhere] hover:underline">
                       <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-mist text-xs text-action">{initials(item.name)}</span>
-                      <span className="min-w-0"><span className="sr-only">Ver ficha de </span>{item.name} <span aria-hidden="true">→</span></span>
+                      <span className="min-w-0"><span className="sr-only">Ver ficha de </span>{item.name}</span>
                     </Link>
                     <p className="col-start-1 row-start-2 min-w-0 pl-12 text-sm text-muted [overflow-wrap:anywhere] @xl:col-auto @xl:row-auto @xl:pl-0">{item.contact ? <><span className="sr-only">Contacto </span>{item.contact}</> : "Sin contacto"}</p>
                     <p className="col-start-1 pl-12 text-xs text-muted @xl:col-auto @xl:pl-0 @xl:text-sm"><span className="@xl:sr-only">Alta </span><time dateTime={item.created_at}>{date.format(new Date(item.created_at))}</time></p>
@@ -172,6 +165,6 @@ export default async function CustomersPage({ searchParams }: {
         </section>
         )}
       </div>
-    </WorkspaceShell>
+    </WorkspaceContent>
   );
 }

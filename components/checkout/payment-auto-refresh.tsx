@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { canRetryPeyReceipt, paymentRefreshDelay } from "@/lib/payments/refresh";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { canSendNow } from "@/lib/resilience/connection";
 
 type Connection = "ready" | "offline" | "unavailable" | "session";
 type Snapshot = { state: string; attempt: string | null; events: number };
@@ -13,22 +15,25 @@ export function PaymentAutoRefresh({ business, paymentId, state, attempt, expire
   business: string; paymentId: string; expiresAt: string; provider: "pey" | "local";
 }) {
   const router = useRouter();
+  const { canSend, phase } = useWorkspaceConnection();
   const [connection, setConnection] = useState<Connection>("ready");
   const [reconciliation, setReconciliation] = useState<Reconciliation>();
   const [checking, setChecking] = useState(false);
   const active = useRef<AbortController | null>(null);
   const nextVerification = useRef(0);
-  const check = useCallback(async (manual = false) => {
+  const firstCheck = useRef(true);
+  const check = useCallback(async (manual = false, readingOnly = false) => {
     if (active.current) return;
     if (!navigator.onLine) {
       setConnection("offline");
       return;
     }
+    if (!canSendNow(canSend)) return;
     const controller = new AbortController();
     active.current = controller;
     const now = Date.now();
     const eligible = canRetryPeyReceipt({ provider, state, attempt, expiresAt, now });
-    const verify = eligible && (manual || now >= nextVerification.current);
+    const verify = eligible && !readingOnly && (manual || (phase === "online" && now >= nextVerification.current));
     if (verify) nextVerification.current = now + verificationIntervalMs;
     if (manual || verify) setChecking(true);
     const timeout = window.setTimeout(() => controller.abort("timeout"), verify ? 30_000 : 8_000);
@@ -61,13 +66,13 @@ export function PaymentAutoRefresh({ business, paymentId, state, attempt, expire
       if (active.current === controller) active.current = null;
       if (!active.current) setChecking(false);
     }
-  }, [business, paymentId, state, attempt, events, expiresAt, provider, router]);
+  }, [business, paymentId, state, attempt, events, expiresAt, provider, router, canSend, phase]);
 
   useEffect(() => {
     const visible = () => {
-      if (document.visibilityState === "visible") void check();
+      if (document.visibilityState === "visible") void check(false, true);
     };
-    const offline = () => setConnection("offline");
+    const offline = () => { active.current?.abort("dispose"); setConnection("offline"); };
     let timer: number | undefined;
     let disposed = false;
     function schedule() {
@@ -76,9 +81,12 @@ export function PaymentAutoRefresh({ business, paymentId, state, attempt, expire
       timer = window.setTimeout(async () => {
         if (document.visibilityState === "visible") await check();
         schedule();
-      }, delay);
+      }, phase === "unstable" ? delay * 2 : delay);
     }
-    if (canRetryPeyReceipt({ state, attempt, expiresAt, provider, now: Date.now() })) visible();
+    if (canRetryPeyReceipt({ state, attempt, expiresAt, provider, now: Date.now() }) && document.visibilityState === "visible" && canSend) {
+      void check(false, !firstCheck.current);
+      firstCheck.current = false;
+    }
     schedule();
     window.addEventListener("offline", offline);
     window.addEventListener("online", visible);
@@ -92,7 +100,7 @@ export function PaymentAutoRefresh({ business, paymentId, state, attempt, expire
       active.current?.abort("dispose");
       active.current = null;
     };
-  }, [check, state, attempt, expiresAt, provider]);
+  }, [check, state, attempt, expiresAt, provider, phase, canSend]);
 
   return (
     <div className="space-y-2">
@@ -109,8 +117,8 @@ export function PaymentAutoRefresh({ business, paymentId, state, attempt, expire
               "No se pudo comprobar el pago con Pey. Puedes reintentar con la misma solicitud."}
         </p>}
       <div className="flex justify-end">
-        <button type="button" className="ui-button ui-button-ghost" aria-disabled={checking}
-          onClick={() => { if (!checking) void check(true); }}>
+        <button type="button" className="ui-button ui-button-ghost" disabled={checking || !canSend}
+          onClick={() => void check(true)}>
           {checking ? "Consultando…" : state === "processing" && reconciliation === "unavailable" ? "Reintentar verificación" : "Actualizar estado"}
         </button>
       </div>

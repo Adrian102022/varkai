@@ -51,7 +51,7 @@ export function CopyReference({ reference }: { reference: string }) {
       <button
         type="button"
         onClick={handleCopy}
-        className="ui-button-xs-ghost flex items-center gap-1.5"
+        className="ui-button ui-button-ghost size-11 shrink-0 p-0 sm:w-auto sm:px-2.5"
         aria-label="Copiar referencia"
       >
         {copied ? (
@@ -76,7 +76,7 @@ export function VerifyHistory({ rows, business, page, more, observedAt }: {
   return (
     <SectionCard>
       {rows.length ? <ul className="divide-y divide-line" aria-label="Historial de pagos">
-        {rows.map(request => <li key={request.id} className="flex min-h-16 flex-wrap items-center justify-between gap-3 p-4 hover:bg-subtle sm:px-6">
+        {rows.map(request => <li key={request.id} className="vark-payment-row p-4 hover:bg-subtle sm:px-6">
             <div className="min-w-0">
               <CopyReference reference={request.reference} />
               <p className="text-sm text-muted">{request.customer?.name ?? "Sin cliente"} · {request.provider === "local" ? "Simulación local" : "CoDi Pey"}</p>
@@ -142,13 +142,12 @@ export function VerifyReceipt({ business, payment, balance, deadline, observedAt
   const extraEvidence = request.state === "confirmed" && (payment.events.data ?? []).some(event => event.outcome === "review");
 
   return (
-    <div className="vark-motion-enter grid gap-4 xl:grid-cols-2">
+    <div className="vark-motion-enter vark-verification-layout">
       <SectionCard className="space-y-4 p-4 sm:p-6">
-        <header className="space-y-2 rounded-panel bg-subtle p-4">
+        <header className="space-y-2 border-b border-line pb-3">
           <h2 className="text-lg font-semibold tracking-tight">VARK Verify</h2>
           <PaymentState request={request} state={state} announce />
           <p className="text-sm font-medium text-muted">{request.confirmed_at ? "Comprobante interno" : "Solicitud de pago"}</p>
-          {request.state === "confirmed" && <p className="text-4xl font-semibold tracking-tight text-action tabular-nums [overflow-wrap:anywhere]">{mxn(request.amount)}</p>}
           {payment.presentation.data && <p className="break-words text-sm font-semibold">{payment.presentation.data.concept}</p>}
           <CopyReference reference={request.reference} />
           <p className="text-sm text-muted">{request.customer?.name ?? "Sin cliente"} · {request.provider === "local" ? "Simulación local" : "CoDi Pey"} · Sin validez fiscal</p>
@@ -159,7 +158,7 @@ export function VerifyReceipt({ business, payment, balance, deadline, observedAt
             ? "Hay evidencia simulada en revisión. Se guardó aparte y el saldo se conserva."
             : "Llegó otro pago o un pago con diferencias. Se guardó aparte y el saldo se conserva. Revisa la evidencia en el portal de Pey."}
         </p>}
-        <dl className="grid grid-cols-2 gap-4 rounded-control bg-mist p-4 text-sm">
+        <dl className="grid grid-cols-2 gap-4 py-2 text-sm [overflow-wrap:anywhere]">
           <div><dt className="text-muted">Solicitado</dt><dd className="font-semibold tabular-nums">{mxn(request.amount)}</dd></div>
           <div><dt className="text-muted">Confirmado</dt><dd className="font-semibold tabular-nums">{request.state === "confirmed" ? mxn(request.amount) : "—"}</dd></div>
           <div><dt className="text-muted">Venta o servicio</dt><dd className="tabular-nums">{mxn(request.sale_amount)}</dd></div>
@@ -171,15 +170,15 @@ export function VerifyReceipt({ business, payment, balance, deadline, observedAt
           {request.debt_id && <Link href={debtUrl(business, { folio: request.debt_id })} className="ui-button ui-button-secondary">Ver adeudo</Link>}
         </div>
       </SectionCard>
-      <SectionCard className="space-y-5 p-4 sm:p-6">
+      <SectionCard className="min-w-0 space-y-4 p-4 sm:p-6">
         <h2 className="text-lg font-semibold">Historial del pago</h2>
-        {payment.history.error ? <p role="alert" className="text-sm">No se pudo cargar el historial.</p> : <ol className="divide-y divide-line">
+        {payment.history.error ? <p role="alert" className="text-sm">No se pudo cargar el historial.</p> : <ol className="vark-payment-timeline">
           {payment.history.data.map((event, index) => <li className="flex flex-wrap justify-between gap-1 py-2 text-sm" key={index}>
             <span className="font-semibold">{labels[event.state] ?? event.state}</span>
             <time className="text-muted" dateTime={event.changed_at}>{financialDate(event.changed_at)}</time>
           </li>)}
         </ol>}
-        <h2 className="text-lg font-semibold">Evidencia de conciliación</h2>
+        <h2 className="border-t border-line pt-4 text-lg font-semibold">Evidencia de conciliación</h2>
         {payment.events.error ? <p role="alert" className="text-sm">No se pudo cargar la evidencia.</p> : payment.events.data.length ?
           <ul className="space-y-2">{payment.events.data.map(event => <li className="rounded-control bg-canvas p-3 text-sm" key={event.transaction_id}>
             <p className="font-semibold">{event.outcome === "applied" ? "Aplicado" : "Revisión"} · {event.currency === "MXN" ? mxn(event.amount) : event.amount + " " + event.currency}</p>

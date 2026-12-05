@@ -2,31 +2,15 @@
 
 import { type FormEvent, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef } from "react";
 import { CriticalBlock, VarkConfirm } from "@/components/confirm/vark-confirm";
+import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import { MotionSpinner } from "@/components/motion/feedback";
 import { ResponseAudio } from "@/components/voice/playback";
 import { VarkVoice, type VoiceHandle } from "@/components/voice/vark-voice";
 import type { AssistantSuggestion } from "@/lib/ai/context";
 import { useVarkAssistant } from "./assistant-provider";
+import { DraftNotice } from "@/components/resilience/draft";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
 import { Response, ReviewCard } from "./message-view";
-
-function VarkAiMark({ className = "size-5" }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 3.2 13.7 7.8 18.3 9.5 13.7 11.2 12 15.8 10.3 11.2 5.7 9.5 10.3 7.8Z" />
-      <path d="M18.5 15.2v4.1M16.5 17.2h4" />
-      <path d="M4.8 16.5a2 2 0 1 0 0 .1" />
-    </svg>
-  );
-}
 
 export function VarkMiniChat() {
   const {
@@ -43,6 +27,8 @@ export function VarkMiniChat() {
     setReviewText,
     text,
     setText,
+    connectionError,
+    draftSaved,
     messages,
     working,
     busy,
@@ -62,6 +48,7 @@ export function VarkMiniChat() {
     resetConversation,
     expandToFullView,
   } = useVarkAssistant();
+  const { canSend } = useWorkspaceConnection();
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -132,8 +119,8 @@ export function VarkMiniChat() {
     : demo
       ? "Demo de voz"
       : simulation
-        ? "Disponible · simulación"
-        : "Disponible";
+        ? "Simulación local"
+        : "Asistente del negocio";
 
   function handleSuggestion(suggestion: AssistantSuggestion) {
     if (working || reviewOpen) return;
@@ -183,14 +170,14 @@ export function VarkMiniChat() {
           aria-expanded={false}
           aria-controls="vark-mini-chat-panel"
           aria-label={hasPendingOffer ? "Abrir VARK AI (tienes una operación pendiente por revisar)" : "Abrir asistente VARK AI"}
-          className="vark-fab print:hidden fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 inline-flex min-h-13 items-center gap-2.5 rounded-full border border-on-dark/25 bg-ink px-4 py-2.5 text-sm font-semibold text-paper shadow-[0_12px_28px_rgb(20_50_56_/_0.26)] hover:bg-nav focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus sm:right-6 sm:bottom-6"
+          className="vark-fab print:hidden fixed right-[max(1rem,env(safe-area-inset-right))] z-40 inline-flex min-h-12 items-center gap-2 rounded-panel border border-on-dark/20 bg-petrol px-2.5 py-1.5 text-sm font-semibold text-petrol-ink shadow-float hover:bg-nav focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus sm:right-6"
         >
-          <span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-mint text-ink">
-            <VarkAiMark className="size-4.5" />
+          <span className="relative vark-assistant-icon">
+            <WorkspaceGlyph name="inteligencia" />
             <span
               aria-hidden="true"
               className={
-                "absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-ink " +
+                "absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-petrol " +
                 (hasPendingOffer ? "bg-warning-bg" : "bg-mint")
               }
             />
@@ -198,7 +185,7 @@ export function VarkMiniChat() {
           <span className="flex flex-col items-start text-left leading-none">
             <span className="tracking-tight">VARK AI</span>
             <span className="mt-0.5 text-[0.7rem] font-medium text-on-dark">
-              {hasPendingOffer ? "Revisar operación" : sectionInfo.label}
+              {hasPendingOffer ? "Por autorizar" : "Asistente"}
             </span>
           </span>
         </button>
@@ -211,19 +198,19 @@ export function VarkMiniChat() {
           aria-modal="false"
           aria-labelledby="vark-mini-chat-title"
           aria-describedby="vark-mini-chat-context"
-          className="vark-mini-chat print:hidden fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex max-h-[min(82dvh,39rem)] flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink shadow-[0_18px_44px_rgb(20_50_56_/_0.22)] sm:inset-x-auto sm:right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1rem,env(safe-area-inset-bottom))] sm:w-[min(25rem,calc(100vw-2rem))] md:right-6 md:bottom-6"
+          className="vark-mini-chat print:hidden fixed inset-x-3 z-40 flex flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink shadow-float sm:inset-x-auto sm:right-[max(1rem,env(safe-area-inset-right))] sm:w-[min(25rem,calc(100vw-2rem))] md:right-6"
         >
-          <header className="shrink-0 border-b border-on-dark/20 bg-ink px-3.5 py-2.5 text-paper">
+          <header className="shrink-0 border-b border-line bg-paper px-3.5 py-2 text-ink">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-control bg-mint text-ink">
-                  <VarkAiMark className="size-4.5" />
+                <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-control bg-mint text-mint-ink">
+                  <WorkspaceGlyph name="inteligencia" />
                 </span>
                 <div className="min-w-0">
                   <h2 id="vark-mini-chat-title" className="truncate text-sm font-semibold tracking-tight">
                     VARK AI
                   </h2>
-                  <p className="flex items-center gap-1.5 truncate text-xs text-on-dark">
+                  <p className="flex items-center gap-1.5 truncate text-xs text-muted">
                     <span
                       aria-hidden="true"
                       className={"size-2 shrink-0 rounded-full " + (working ? "bg-warning-bg" : "bg-mint")}
@@ -239,7 +226,7 @@ export function VarkMiniChat() {
                   onClick={expandToFullView}
                   aria-label="Abrir vista completa de VARK AI"
                   title="Expandir a vista completa"
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-control text-on-dark transition-colors hover:bg-nav hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+                  className="ui-button ui-button-ghost size-11 p-0"
                 >
                   <svg aria-hidden="true" className="size-4.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12.5 3.5h4v4M16.5 3.5l-5 5M7.5 16.5h-4v-4M3.5 16.5l5-5" />
@@ -253,7 +240,7 @@ export function VarkMiniChat() {
                   }}
                   aria-label="Minimizar asistente"
                   title="Minimizar"
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-control text-on-dark transition-colors hover:bg-nav hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+                  className="ui-button ui-button-ghost size-11 p-0"
                 >
                   <svg aria-hidden="true" className="size-4.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m5 8 5 5 5-5" />
@@ -280,7 +267,7 @@ export function VarkMiniChat() {
                   resetConversation();
                   inputRef.current?.focus();
                 }}
-                className="ui-button-xs ui-button-xs-ghost shrink-0"
+                className="ui-button ui-button-ghost min-h-11 shrink-0 px-2 text-xs"
               >
                 Limpiar
               </button>
@@ -294,11 +281,11 @@ export function VarkMiniChat() {
             aria-label="Conversación del asistente"
             aria-live="polite"
             aria-relevant="additions text"
-            className="min-h-44 flex-1 space-y-3.5 overflow-y-auto overscroll-contain px-3.5 py-3"
+            className="vark-thread-log vark-thread-log-compact"
           >
             {messages.length === 0 ? (
               <div className="space-y-3">
-                <div className="space-y-1.5 rounded-panel border border-line bg-subtle p-3">
+                <div className="space-y-1.5">
                   <p className="text-sm leading-relaxed text-ink">{sectionInfo.welcomeMessage}</p>
                   <p className="text-xs text-muted">{sectionInfo.contextSummary}</p>
                 </div>
@@ -311,7 +298,7 @@ export function VarkMiniChat() {
                           type="button"
                           disabled={working || reviewOpen}
                           onClick={() => handleSuggestion(suggestion)}
-                          className="ui-button ui-button-secondary min-h-11 w-full justify-start px-3 py-2 text-left text-xs font-semibold"
+                          className="vark-suggestion"
                         >
                           {suggestion.label}
                         </button>
@@ -322,8 +309,8 @@ export function VarkMiniChat() {
               </div>
             ) : (
               messages.map((message, index) => (
-                <article key={message.id} className="vark-motion-enter space-y-2.5">
-                  <p className="ml-auto max-w-[88%] whitespace-pre-wrap rounded-control bg-ink px-3 py-2 text-sm leading-relaxed text-paper [overflow-wrap:anywhere]">
+                <article key={message.id} className="vark-thread-turn vark-motion-enter">
+                  <p className="vark-thread-user">
                     {message.instruction}
                   </p>
                   {!message.reply && (
@@ -332,7 +319,8 @@ export function VarkMiniChat() {
                     </p>
                   )}
                   {message.reply && (
-                    <div className="space-y-2.5">
+                    <div className="vark-thread-reply">
+                      <p className="vark-thread-author">VARK AI</p>
                       {!message.reply.blocked && (
                         <Response
                           compact
@@ -399,9 +387,10 @@ export function VarkMiniChat() {
           </div>
 
           <footer className="shrink-0 space-y-2.5 border-t border-line bg-paper p-3">
-            {voice.enabled && (
+            {voice.enabled && voice.listen !== false && (
               <div className="space-y-1.5">
                 <VarkVoice
+                  onInterrupted={partial => { if (!text.trim()) setText(partial); }}
                   ref={voiceRef}
                   compact
                   business={businessId}
@@ -449,12 +438,12 @@ export function VarkMiniChat() {
                   maxLength={500}
                   readOnly={working}
                   placeholder="Ej. ¿Cuánto me debe María?"
-                  className="ui-input max-h-28 min-h-12 resize-none py-2.5 text-base"
+                  className="ui-input vark-thread-input max-h-28 min-h-12 resize-none py-2.5 text-base"
                 />
               </div>
               <button
                 type="submit"
-                disabled={!text.trim() || working}
+                disabled={!text.trim() || working || !canSend}
                 aria-label={working ? "Consultando…" : "Enviar instrucción"}
                 className="ui-button ui-button-primary min-h-12 shrink-0 px-3.5 py-2.5"
               >
@@ -477,6 +466,8 @@ export function VarkMiniChat() {
                 <span className="hidden min-[22rem]:inline">Enviar</span>
               </button>
             </form>
+          {connectionError && <p role="status" className="text-xs text-muted">{connectionError}</p>}
+          <DraftNotice available={Boolean(text.trim()) && !demo} saved={draftSaved} discard={() => setText("")} disabled={working} />
             <p className="text-[0.72rem] leading-tight text-muted">
               Las operaciones sensibles se autorizan en VARK Confirm.
             </p>

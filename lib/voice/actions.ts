@@ -7,11 +7,13 @@ import { isCustomerId } from "@/lib/domain/customers/rules";
 import { localVerifyEnabled } from "@/lib/payments/providers";
 import { mintAccessToken, sampleRate, turnsUrl } from "./cartesia";
 import { maxListenSeconds } from "./credits";
-import { reserve, settle, speak, voiceState, type Spoken } from "./server";
+import { resolvePhraseAudio } from "./phrase-files";
+import { getVoicePhrase } from "./phrases";
+import { reserve, settle, speak, ttsState, voiceState, type Spoken } from "./server";
 import { speechFor } from "./speech";
 import { demoReply, voiceDemoEnabled } from "./demo";
 
-export type VoiceAvailability = { enabled: boolean; speaks: boolean; autoplay?: boolean; demo?: boolean };
+export type VoiceAvailability = { enabled: boolean; listen?: boolean; speaks: boolean; autoplay?: boolean; demo?: boolean };
 export type ListenTicket = { url: string; reservation: string; maxSeconds: number; sampleRate: number } | { error: string };
 export type VoiceReply = { reply: Reply; speech: string; spoken?: Spoken; spokenError?: string };
 
@@ -29,31 +31,43 @@ export async function startListening(business: string): Promise<ListenTicket> {
   const actor = await member(business);
   const state = voiceState();
   if (!actor || !state.enabled) return { error: unavailable };
-  const reserved = await reserve(actor, business, "stt", maxListenSeconds, state.config.budget);
+  const reserved = await reserve(actor, business, "stt", maxListenSeconds, {
+    provider: "cartesia",
+    model: state.config.sttModel,
+  });
   if (!reserved.ok) {
-    return { error: reserved.error === "budget" ? "Se agotó el presupuesto de voz de este mes. Puedes escribir tu instrucción."
-      : reserved.error === "rate" ? "Espera un momento antes de volver a hablar." : unavailable };
+    return {
+      error: reserved.error === "rate" ? "Espera un momento antes de volver a hablar." : unavailable,
+    };
   }
   const token = await mintAccessToken({ apiKey: state.config.apiKey }, "stt", 60);
   if (!token.ok) {
-    await settle(reserved.reservation.id, actor, 0, null);
+    await settle(reserved.reservation.id, actor, 0, null, { status: "error", errorCode: token.error });
     return { error: token.error === "credits" ? "Cartesia rechazó la sesión por créditos insuficientes." : "No se pudo conectar con el servicio de voz." };
   }
   return { url: turnsUrl(token.token, state.config.sttModel), reservation: reserved.reservation.id, maxSeconds: maxListenSeconds, sampleRate };
 }
 
-/** Ajusta la reserva al audio que realmente se envió. Solo puede bajar el consumo registrado. */
+/** Ajusta la reserva al audio que realmente se envió. */
 export async function finishListening(business: string, reservation: string, seconds: number, latency: number | null) {
   const actor = await member(business);
   if (!actor || !isCustomerId(reservation) || !Number.isFinite(seconds)) return;
-  await settle(reservation, actor, Math.max(0, Math.min(maxListenSeconds, seconds)), latency);
+  await settle(reservation, actor, Math.max(0, Math.min(maxListenSeconds, seconds)), latency, { status: "ok" });
 }
 
 async function withSpeech(business: string, reply: Reply, confirmation = false, simulation = localVerifyEnabled()): Promise<VoiceReply> {
   const speech = speechFor(reply, { simulation, confirmation });
+  if (reply.audioPhraseId) {
+    const libraryAudio = resolvePhraseAudio(reply.audioPhraseId);
+    if (libraryAudio) {
+      const entry = getVoicePhrase(reply.audioPhraseId);
+      return { reply, speech: entry?.text ?? speech, spoken: libraryAudio };
+    }
+  }
+  if (!ttsState().enabled) return { reply, speech };
   const actor = await member(business);
   if (!actor) return { reply, speech };
-  const { spoken, error } = await speak(actor, business, speech);
+  const { spoken, error } = await speak(actor, business, speech, { audioPhraseId: reply.audioPhraseId });
   return { reply, speech, spoken, spokenError: error };
 }
 

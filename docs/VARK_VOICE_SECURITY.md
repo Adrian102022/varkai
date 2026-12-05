@@ -7,7 +7,7 @@
 | Exposición de la API key | `CARTESIA_API_KEY` solo se lee en `lib/voice/server.ts` (`server-only`). Ninguna variable de Cartesia usa `NEXT_PUBLIC_`. Una prueba revisa que los archivos del cliente no la mencionen. |
 | Uso directo desde el navegador | Token temporal de 60 s con un solo permiso (`stt`), emitido por una Server Action que exige sesión, membresía en el negocio y `VARK_VOICE_ENABLED=1`. |
 | Acceso público a la voz experimental | Apagada por defecto. Sin sesión no se emite token. |
-| Abuso de créditos | Reserva previa contra 1 000 créditos al mes para toda la cuenta, bajo un candado; seis aperturas de micrófono y doce síntesis por usuario y minuto; 15 s por turno; respuestas de hasta 280 caracteres; sin reintentos ni concurrencia por usuario más allá de un turno. |
+| Abuso de solicitudes | Límite de 6 aperturas de micrófono y 12 solicitudes TTS por usuario y minuto en `voice_reserve`; turnos STT de 15 s; respuestas TTS de hasta 280 caracteres; deduplicación concurrente en `lib/voice/server.ts` y control de concurrencia en navegador. ElevenLabs y Cartesia aplican la cuota real de cada cuenta sin tope mensual interno. |
 | Síntesis de estados inventados | El servidor compone la frase con `speechFor` a partir de su propia respuesta. No hay endpoint que sintetice texto del navegador. |
 | Autorización por voz | La voz usa el mismo intérprete que bloquea «sí», «confirmo» y las autoautorizaciones. Una propuesta suspende el reconocimiento y solo VARK Confirm autoriza. |
 | Parciales como instrucciones | Solo `turn.end` produce un envío; lo comprueban pruebas de la máquina de estados y del lector de eventos. |

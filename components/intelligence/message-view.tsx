@@ -19,9 +19,9 @@ export type AssistantMessage = {
 
 export function Readouts({ values, compact = false }: { values: { label: string; value: string }[]; compact?: boolean }) {
   return (
-    <dl className={"grid gap-2 " + (compact ? "grid-cols-1 min-[19rem]:grid-cols-2" : "min-[22rem]:grid-cols-2")}>
+    <dl className={"vark-thread-readouts grid " + (compact ? "grid-cols-1 min-[19rem]:grid-cols-2" : "min-[22rem]:grid-cols-2")}>
       {values.map(({ label, value }) => (
-        <div key={label} className={"min-w-0 rounded-control bg-mist " + (compact ? "p-2.5" : "p-3")}>
+        <div key={label} className="min-w-0 px-3 py-2.5">
           <dt className="text-xs font-medium text-muted">{label}</dt>
           <dd className={"mt-1 font-semibold tabular-nums [overflow-wrap:anywhere] " + (compact ? "text-sm" : "")}>{value}</dd>
         </div>
@@ -44,10 +44,11 @@ export function ReviewCard({
   return (
     <section
       aria-label={operationLabel(offer)}
-      className={"flex flex-wrap items-center justify-between gap-2.5 rounded-panel border border-line bg-paper " + (compact ? "p-3" : "gap-3 p-4")}
+      className={"vark-thread-proposal flex flex-wrap items-center justify-between gap-3 " + (compact ? "p-3" : "p-4")}
+      data-pending={Boolean(onReview)}
     >
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{operationLabel(offer)}</p>
+        <p className="text-xs font-semibold text-muted">{onReview ? "Pendiente de autorización" : "Propuesta"} · {operationLabel(offer)}</p>
         <p className="mt-0.5 break-words text-sm">
           {offer.customer ? offer.customer + " · " : ""}
           {offer.concept}
@@ -68,7 +69,7 @@ export function ReviewCard({
             Revisar y autorizar
           </button>
         ) : (
-          state && <StatusBadge>{state}</StatusBadge>
+          state && <StatusBadge tone={state === "Autorizada" ? "success" : state === "Sin autorizar" ? "warning" : "neutral"}>{state}</StatusBadge>
         )}
       </div>
     </section>
@@ -90,7 +91,7 @@ export function Response({
 }) {
   return (
     <div className={compact ? "space-y-2.5" : "space-y-3"}>
-      <p className={reply.error ? "ui-alert ui-alert-error" : "text-sm leading-relaxed text-ink"}>{reply.message}</p>
+      <p role={reply.error ? "alert" : undefined} className={reply.error ? "ui-alert ui-alert-error" : "text-sm leading-relaxed text-ink"}>{reply.message}</p>
       {reply.metrics?.length ? <Readouts values={reply.metrics} compact={compact} /> : null}
       {reply.rows?.length ? (
         <ul className={"divide-y divide-line rounded-control border border-line " + (compact ? "px-2.5" : "px-3")}>

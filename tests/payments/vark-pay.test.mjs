@@ -262,6 +262,7 @@ test("buildCoDiFormDataFromDraft y VarkConfirm omiten Listo para CoDi y recupera
         useEffect() {},
         useId: () => "id-" + (++seq),
         useRef: current => ({ current }),
+        useState: initial => [initial, () => {}],
         useSyncExternalStore: (_sub, get) => get(),
       },
       "@/components/motion/feedback": { MotionSpinner: () => ({ type: "spinner", props: {} }) },
@@ -271,6 +272,9 @@ test("buildCoDiFormDataFromDraft y VarkConfirm omiten Listo para CoDi y recupera
       "@/lib/domain/agreements/rules": { dateLabel: val => val },
       "./authorize-control": { AuthorizeControl: () => ({ type: "slider", props: {} }) },
       "./confirmation-cue": { playConfirmationCue() {} },
+      "@/components/resilience/recovery": { RecoveryNotice: () => null, useOperationRecovery: () => ({ waiting: false }) },
+      "@/components/resilience/workspace-resilience": { useWorkspaceConnection: () => ({ canSend: true, business: "fixture" }) },
+      "@/lib/resilience/connection": { canSendNow: Boolean },
     };
     const exports = {};
     runInNewContext(code, { exports, require: name => dependencies[name], Date, Math });

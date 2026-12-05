@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { MotionSpinner } from "@/components/motion/feedback";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -10,6 +10,9 @@ import type { Proposal, Reply } from "@/lib/ai/contracts";
 import { mxn } from "@/lib/domain/debts/rules";
 import { dateLabel } from "@/lib/domain/agreements/rules";
 import { AuthorizeControl } from "./authorize-control";
+import { RecoveryNotice, useOperationRecovery } from "@/components/resilience/recovery";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { canSendNow } from "@/lib/resilience/connection";
 import { playConfirmationCue } from "./confirmation-cue";
 
 const subscribe = (tick: () => void) => {
@@ -33,7 +36,7 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
  * VARK Confirm: revisión visual a pantalla completa de una operación de riesgo alto o medio.
  * Es la única superficie que puede autorizar. El texto y la voz nunca llegan aquí.
  */
-export function VarkConfirm({ offer, business, simulation = false, pending, result, audio, onAuthorize, onCorrect, onCancel, onClose }: {
+export function VarkConfirm({ offer, business, simulation = false, pending, result, audio, onAuthorize, onCorrect, onCancel, onClose, onRecovered }: {
   offer: Proposal | null;
   business: string;
   simulation?: boolean;
@@ -44,6 +47,7 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
   onCorrect: () => void;
   onCancel: () => void;
   onClose: () => void;
+  onRecovered?: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -51,6 +55,11 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
   const titleId = useId();
   const detailId = useId();
   const now = useSyncExternalStore(offer ? subscribe : subscribeIdle, offer ? clock : idleClock, idleClock);
+  const connection = useWorkspaceConnection();
+  const recovery = useOperationRecovery("confirm:" + (offer?.id ?? ""), connection.business, "offer", offer?.id ?? "");
+  const [checked, setChecked] = useState<{ id: string; state: "authorized" | "review" | "closed"; original?: Reply }>();
+  const verified = checked?.id === offer?.id && checked?.original === result ? checked?.state : undefined;
+  const clearRecovery = recovery.clear;
 
   useEffect(() => {
     const element = dialog.current;
@@ -65,31 +74,41 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
   useEffect(() => {
     if (result) outcome.current?.focus();
   }, [result]);
+  useEffect(() => {
+    if (result && !result.error && offer && recovery.waiting) queueMicrotask(clearRecovery);
+  }, [clearRecovery, offer, recovery.waiting, result]);
 
   if (!offer) return <dialog ref={dialog} className="hidden" aria-hidden="true" />;
   const left = now ? secondsLeft(offer.expiresAt, now) : null;
   const expired = left === 0;
-  const authorizable = !result && !pending && Boolean(now && canAuthorize(offer, now));
+  const authorizable = (!result || verified === "review") && !pending && !recovery.waiting && connection.canSend
+    && Boolean(now && canAuthorize(offer, now));
   const warnings = now ? confirmWarnings(offer, now) : [];
-  const done = result && !result.error;
-  const redirecting = Boolean(done && result.redirectTo);
+  const done = (result && !result.error) || verified === "authorized";
+  const redirecting = Boolean(done && result?.redirectTo);
   const canRetry = Boolean(
     result?.error &&
-      !pending &&
+    !pending && !recovery.waiting && connection.canSend && !verified &&
       !expired &&
       offer.kind === "checkout" &&
       !/venció|canceló|sesión|cambió/i.test(result.message),
   );
+  function authorize() {
+    if (!canSendNow(connection.canSend) || recovery.waiting || !offer || !canAuthorize(offer, Date.now())) return;
+    recovery.start();
+    setChecked(undefined);
+    onAuthorize();
+  }
 
   return (
     <dialog ref={dialog} aria-labelledby={titleId} aria-describedby={detailId}
-      onCancel={event => { event.preventDefault(); if (!pending) (done ? onClose : onCancel)(); }}
-      className="vark-dialog vark-confirm fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-ink p-0 text-paper">
+      onCancel={event => { event.preventDefault(); if (!pending) (done || recovery.waiting || !connection.canSend ? onClose : onCancel)(); }}
+      className="vark-dialog vark-confirm fixed inset-0 m-auto overflow-hidden border border-line bg-petrol p-0 text-petrol-ink">
       <div className="flex h-full w-full flex-col">
         <header className="shrink-0 border-b border-on-dark/20">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <span className="flex shrink-0 items-center gap-2 text-sm font-bold">
-              <span aria-hidden="true" className="grid size-8 place-items-center rounded-control bg-mint text-ink">
+              <span aria-hidden="true" className="grid size-8 place-items-center rounded-control bg-mint text-mint-ink">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m12 3 7 3v5c0 4.7-3 7.5-7 10-4-2.5-7-5.3-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" />
                 </svg>
@@ -105,7 +124,7 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
 
         <div role="region" aria-label="Resumen de la operación" tabIndex={0}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-offset-[-3px] focus-visible:outline-mint">
-          <div className="mx-auto grid max-w-5xl items-start gap-4 px-4 py-4 sm:px-6 sm:py-8 md:min-h-full md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] md:content-center md:gap-8">
+          <div className="mx-auto grid max-w-5xl items-start gap-4 px-4 py-4 sm:px-6 sm:py-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] md:gap-6">
             <section aria-labelledby={titleId} className="min-w-0 space-y-3">
               <h2 ref={heading} id={titleId} tabIndex={-1} className="ui-page-title rounded-control focus-visible:outline-mint">
                 {operationLabel(offer)}
@@ -113,7 +132,7 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
               <p id={detailId} className="max-w-[42ch] text-sm leading-relaxed text-on-dark sm:text-base">Revisa el efecto de la operación antes de autorizarla.</p>
               <div className="border-y border-on-dark/25 py-3 sm:py-5">
                 {offer.amount && <p className="text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-tight font-semibold tracking-tight text-mint tabular-nums [overflow-wrap:anywhere]">{mxn(offer.amount)}</p>}
-                <p className="text-base text-paper [overflow-wrap:anywhere]">{offer.concept}</p>
+                <p className="text-base text-petrol-ink [overflow-wrap:anywhere]">{offer.concept}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge tone={offer.risk === "high" ? "warning" : "info"}>
@@ -128,7 +147,7 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
               <p role="status" className="sr-only">{expired && !done ? "La propuesta venció. Pídela de nuevo para revisar los datos actuales." : ""}</p>
             </section>
 
-            <section aria-label="Datos de la operación" className="ui-surface vark-confirm-summary min-w-0 space-y-4 p-4 text-ink sm:p-5">
+            <section aria-label="Datos de la operación" className="vark-confirm-summary min-w-0 space-y-4 rounded-panel bg-paper p-4 text-ink sm:p-5">
               {warnings.length > 0 && !done && (
                 <ul className="space-y-2" aria-label="Advertencias">
                   {warnings.map(warning => <li key={warning} className="ui-alert bg-warning-bg text-warning-ink">{warning}</li>)}
@@ -180,6 +199,15 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
 
         <footer className="vark-confirm-footer shrink-0 border-t border-line bg-paper text-ink">
           <div className="mx-auto max-w-5xl px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-3">
+            {!done && <RecoveryNotice waiting={!pending && recovery.waiting} looking={recovery.looking} message={recovery.message} verify={() => void recovery.verify(outcome => {
+              if (outcome.state === "authorized" || outcome.state === "review" || outcome.state === "closed") {
+                setChecked({ id: offer.id, state: outcome.state, original: result });
+                recovery.clear();
+                if (outcome.state === "authorized") onRecovered?.();
+              }
+            })} />}
+            {verified === "authorized" && <p role="status" className="mb-2 text-sm">La autorización está registrada. Consulta el historial para ver el resultado.</p>}
+            {verified === "closed" && <p role="status" className="mb-2 text-sm">La propuesta ya no está vigente. Vuelve a revisar los datos.</p>}
             {redirecting ? (
               <p role="status" className="flex min-h-12 items-center gap-2 text-sm font-semibold text-ink">
                 <MotionSpinner /> Abriendo código QR CoDi…
@@ -189,20 +217,22 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
             ) : (
               <div className="grid items-start gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-5">
                 {authorizable ? (
-                  <AuthorizeControl key={offer.id} amount={offer.amount ? mxn(offer.amount) : undefined} onAuthorize={() => {
-                    if (canAuthorize(offer, Date.now())) onAuthorize();
-                  }} />
+                  <AuthorizeControl key={offer.id} amount={offer.amount ? mxn(offer.amount) : undefined} onAuthorize={authorize} />
                 ) : (
                   <p role="status" className="flex min-h-12 items-center gap-2 text-sm font-semibold text-muted">
-                    {pending ? <><MotionSpinner /> Procesando solicitud…</> : expired ? "Propuesta vencida" : result ? "Revisa el resultado." : "Comprobando la propuesta…"}
+                    {pending ? <><MotionSpinner /> Procesando solicitud…</> : !connection.canSend ? "Se requiere conexión para autorizar." : expired ? "Propuesta vencida" : result ? "Revisa el resultado." : "Revisa la propuesta."}
                   </p>
                 )}
                 <div className="grid grid-cols-2 gap-2 sm:flex">
                   {canRetry && (
-                    <button type="button" onClick={onAuthorize} disabled={pending} className="ui-button ui-button-primary">Reintentar</button>
+                    <button type="button" onClick={authorize} disabled={pending} className="ui-button ui-button-primary">Reintentar</button>
                   )}
-                  <button type="button" onClick={onCancel} disabled={pending} className="ui-button ui-button-ghost">Cancelar</button>
-                  <button type="button" onClick={onCorrect} disabled={pending} className="ui-button ui-button-secondary">Corregir</button>
+                  {recovery.waiting || !connection.canSend || verified === "closed"
+                    ? <button type="button" onClick={onClose} disabled={pending} className="ui-button ui-button-ghost">Cerrar revisión</button>
+                    : <>
+                      <button type="button" onClick={onCancel} disabled={pending} className="ui-button ui-button-ghost">Cancelar</button>
+                      <button type="button" onClick={onCorrect} disabled={pending} className="ui-button ui-button-secondary">Corregir</button>
+                    </>}
                 </div>
               </div>
             )}

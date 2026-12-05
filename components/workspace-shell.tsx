@@ -1,95 +1,158 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { signOutAction } from "@/lib/auth/actions";
+import { BusinessSelector } from "@/components/business-selector";
 import { NavigationProgress } from "@/components/motion/navigation-progress";
+import { ConnectionStatus, useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { clearWorkspaceStorage } from "@/lib/resilience/drafts";
+import { ThemeQuickToggle } from "@/components/theme/theme-selector";
 import { Brand } from "@/components/ui/brand";
 import { WorkspaceGlyph, type WorkspaceGlyphName } from "@/components/ui/workspace-glyph";
+import { signOutAction } from "@/lib/auth/actions";
+import type { BusinessMembership, WorkspacePath } from "@/lib/businesses/server";
 
-const destinations = [
-  { key: "resumen", label: "Resumen", path: "/app" },
-  { key: "clientes", label: "Clientes", path: "/app/clientes" },
-  { key: "adeudos", label: "Adeudos", path: "/app/adeudos" },
-  { key: "acuerdos", label: "Acuerdos", path: "/app/acuerdos" },
-  { key: "inteligencia", label: "Asistente", path: "/app/inteligencia" },
-  { key: "cobros", label: "Cobros", path: "/app/cobros" },
-] as const;
+const destinations = {
+  resumen: { label: "Resumen", path: "/app" },
+  inteligencia: { label: "VARK AI", path: "/app/inteligencia" },
+  cobros: { label: "Cobros", path: "/app/cobros" },
+  clientes: { label: "Clientes", path: "/app/clientes" },
+  adeudos: { label: "Adeudos", path: "/app/adeudos" },
+  acuerdos: { label: "Acuerdos", path: "/app/acuerdos" },
+  reportes: { label: "Reportes", path: "/app/reportes" },
+  notificaciones: { label: "Avisos", path: "/app/notificaciones" },
+  negocio: { label: "Configuración", path: "/app/negocio" },
+  preferencias: { label: "Preferencias", path: "/app/preferencias" },
+  acerca: { label: "Acerca de VARK", path: "/app/acerca-de" },
+} satisfies Partial<Record<WorkspaceGlyphName, { label: string; path: WorkspacePath }>>;
 
-function WorkspaceNav({ businessId, activePage, mobile = false }: {
-  businessId: string;
-  activePage?: WorkspaceGlyphName;
+type Page = keyof typeof destinations;
+const operations: Page[] = ["resumen", "inteligencia", "cobros", "clientes", "adeudos", "acuerdos"];
+const administration: Page[] = ["reportes", "notificaciones", "negocio", "preferencias", "acerca"];
+const mobilePrimary: Page[] = ["resumen", "cobros", "clientes", "inteligencia"];
+const mobileMore: Page[] = ["adeudos", "acuerdos", ...administration];
+
+function WorkspaceLinks({ pages, current, query, mobile = false }: {
+  pages: Page[];
+  current: Page;
+  query: string;
   mobile?: boolean;
 }) {
-  const query = new URLSearchParams({ negocio: businessId }).toString();
-  return (
-    <nav aria-label="Navegación del negocio" className={mobile ? "vark-mobile-nav border-t border-line px-3 py-1.5 sm:px-6" : "mt-9"}>
-      <ul className={mobile ? "grid grid-cols-3 gap-1 min-[24rem]:grid-cols-6" : "space-y-1"}>
-        {destinations.map(({ key, label, path }) => {
-          const selected = key === activePage;
-          const style = mobile
-            ? "flex-col justify-center gap-0.5 rounded-control px-0.5 text-center leading-tight " + (selected ? "bg-mist font-semibold text-action" : "font-medium text-muted hover:bg-subtle hover:text-ink")
-            : "gap-3 rounded-control px-3 " + (selected ? "bg-mist font-semibold text-action" : "text-muted hover:bg-subtle hover:text-ink");
-          return (
-            <li key={key} className="min-w-0">
-              <Link href={path + "?" + query} aria-current={selected ? "page" : undefined}
-                data-nav={mobile ? "mobile" : "desktop"} className={"vark-nav-link flex min-h-12 items-center text-xs sm:text-sm " + style}>
-                <span data-motion-icon className="inline-flex"><WorkspaceGlyph name={key} /></span>{label}
-                <NavigationProgress />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  const { phase } = useWorkspaceConnection();
+  return <ul className={mobile ? "grid grid-cols-4 gap-1" : "space-y-0.5"}>
+    {pages.map(page => {
+      const { label, path } = destinations[page];
+      return <li key={page} className="min-w-0">
+        <Link href={path + query} prefetch={phase === "online" ? "auto" : false} aria-current={current === page ? "page" : undefined}
+          data-nav={mobile ? "mobile" : "desktop"} className="vark-nav-link vark-workspace-link">
+          <WorkspaceGlyph name={page} />
+          <span>{label}</span>
+          <NavigationProgress />
+        </Link>
+      </li>;
+    })}
+  </ul>;
 }
 
-export function WorkspaceShell({ activePage, businessId, businessName, children }: {
-  activePage?: WorkspaceGlyphName;
-  businessId: string;
-  businessName: string;
+function SignOut() {
+  return <form action={signOutAction} onSubmit={clearWorkspaceStorage}>
+    <button type="submit" className="vark-workspace-link w-full">
+      <WorkspaceGlyph name="salir" /> Cerrar sesión
+    </button>
+  </form>;
+}
+
+export function WorkspaceShell({ memberships, children }: {
+  memberships: BusinessMembership[];
   children: ReactNode;
 }) {
-  const current = destinations.find(({ key }) => key === activePage)?.label;
-  const dashboard = "/app?" + new URLSearchParams({ negocio: businessId }).toString();
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const activePage = (Object.keys(destinations) as Page[]).find(page => destinations[page].path === pathname);
+  const requested = search.getAll("negocio");
+  const selected = requested.length === 0 ? memberships[0] : requested.length === 1
+    ? memberships.find(({ business }) => business.id === requested[0]) : undefined;
+  const active = selected ?? (activePage === "preferencias" || activePage === "acerca" ? memberships[0] : undefined);
+  if (!activePage || !active) return children;
+
+  const { id: businessId, name: businessName } = active.business;
+  const query = "?" + new URLSearchParams({ negocio: businessId });
+  const dashboard = "/app" + query;
+  const current = destinations[activePage];
+  const initial = Array.from(businessName.trim())[0]?.toLocaleUpperCase("es-MX");
+  const businessIdentity = <>
+    <span aria-hidden="true" className="vark-business-initial">{initial}</span>
+    <span className="min-w-0 truncate font-semibold" title={businessName}>{businessName}</span>
+  </>;
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[14.5rem_minmax(0,1fr)]">
-      <a href="#workspace-content" className="ui-skip-link">
-        Saltar al contenido
-      </a>
-      <aside className="sticky top-0 hidden h-dvh flex-col self-start overflow-y-auto border-e border-line bg-paper px-4 py-5 lg:flex xl:px-5">
-        <Link href={dashboard} className="flex min-h-12 w-fit items-center rounded-control" aria-label="VARK AI, resumen">
+    <div className="vark-workspace">
+      <a href="#workspace-content" className="ui-skip-link">Saltar al contenido</a>
+      <aside className="vark-workspace-rail print:hidden">
+        <Link href={dashboard} className="mb-7 flex min-h-12 w-fit items-center rounded-control px-2" aria-label="VARK AI, resumen">
           <Brand />
         </Link>
-        <WorkspaceNav activePage={activePage} businessId={businessId} />
-        <form action={signOutAction} className="mt-auto border-t border-line pt-3">
-          <button type="submit" className="ui-button ui-button-ghost w-full justify-start">Cerrar sesión</button>
-        </form>
-      </aside>
-      <div className="min-w-0">
-        <header className="border-b border-line bg-paper">
-          <div className="mx-auto flex min-h-16 max-w-360 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 xl:px-10">
-            <div className="min-w-0 lg:hidden">
-              <Link href={dashboard} className="flex min-h-11 w-fit items-center rounded-control" aria-label="VARK AI, resumen">
-                <Brand />
-              </Link>
-              <p className="mb-2 truncate text-xs font-medium text-muted" title={businessName}>{businessName}</p>
-            </div>
-            <div className="hidden min-w-0 items-center gap-3 text-sm lg:flex">
-              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-mist font-bold text-action">{Array.from(businessName.trim())[0]?.toLocaleUpperCase("es-MX")}</span>
-              <p className="truncate font-semibold" title={businessName}>{businessName}</p>
-              {current && <><span aria-hidden="true" className="text-field">/</span>
-                <span className="shrink-0 text-muted">{current}</span></>}
-            </div>
-            <form action={signOutAction} className="shrink-0 lg:hidden">
-              <button type="submit" className="ui-button ui-button-ghost">Cerrar sesión</button>
-            </form>
+        <nav aria-label="Navegación del negocio">
+          <WorkspaceLinks pages={operations} current={activePage} query={query} />
+          <div className="mt-6 border-t border-line pt-4">
+            <WorkspaceLinks pages={administration} current={activePage} query={query} />
           </div>
-          <div className="lg:hidden"><WorkspaceNav activePage={activePage} businessId={businessId} mobile /></div>
+        </nav>
+        <div className="mt-auto space-y-1 border-t border-line pt-3">
+          <ThemeQuickToggle />
+          <SignOut />
+        </div>
+      </aside>
+
+      <div className="min-w-0">
+        <header className="vark-workspace-bar print:hidden">
+          <div className="vark-workspace-width flex min-h-14 min-w-0 items-center gap-2 sm:min-h-16 sm:gap-4">
+            <Link href={dashboard} className="vark-compact-brand size-11 shrink-0 items-center justify-center rounded-control" aria-label="VARK AI, resumen">
+              <Brand />
+            </Link>
+            {memberships.length > 1 ? <details key={pathname + businessId} name="workspace-menu" className="vark-workspace-menu min-w-0">
+              <summary className="vark-workspace-summary" aria-label={"Cambiar negocio. Negocio activo: " + businessName}>
+                {businessIdentity}<span className="vark-menu-chevron" aria-hidden="true" />
+              </summary>
+              <div className="vark-workspace-popover">
+                <BusinessSelector memberships={memberships} activeId={businessId} pathname={current.path} />
+              </div>
+            </details> : <div className="vark-workspace-summary min-w-0">{businessIdentity}</div>}
+            <p className="hidden items-center gap-3 whitespace-nowrap text-sm text-muted sm:flex">
+              <span className="vark-breadcrumb-divider" aria-hidden="true" />{current.label}
+            </p>
+            <details key={pathname} name="workspace-menu" className="vark-mobile-more vark-workspace-menu ms-auto shrink-0">
+              <summary className="vark-workspace-summary" aria-label="Más secciones">
+                <WorkspaceGlyph name="mas" /><span>Más</span>
+              </summary>
+              <div className="vark-workspace-popover vark-workspace-popover-end">
+                <nav aria-label="Más secciones del negocio">
+                  <WorkspaceLinks pages={mobileMore} current={activePage} query={query} />
+                </nav>
+                <div className="mt-1 space-y-1 border-t border-line pt-1">
+                  <ThemeQuickToggle />
+                  <SignOut />
+                </div>
+              </div>
+            </details>
+          </div>
+          <ConnectionStatus />
         </header>
-        <main id="workspace-content" tabIndex={-1} className="vark-motion-page mx-auto min-w-0 max-w-360 space-y-5 px-4 pt-6 pb-24 sm:px-6 md:space-y-7 md:pt-8 lg:px-8 lg:pb-20 xl:px-10">
-          {children}
-        </main>
+        <div className="vark-workspace-region">
+          <div className="vark-workspace-outlet">{children}</div>
+          <div className="vark-workspace-width vark-workspace-content vark-workspace-loading" aria-hidden="true">
+            <p className="ui-page-title">Cargando sección…</p>
+            <div className="ui-surface space-y-4 p-4 sm:p-6">
+              <div className="h-4 w-1/3 rounded-control bg-line" />
+              <div className="h-4 w-3/4 rounded-control bg-subtle" />
+              <div className="h-4 w-2/3 rounded-control bg-subtle" />
+            </div>
+          </div>
+        </div>
+        <nav className="vark-workspace-dock print:hidden" aria-label="Accesos del negocio">
+          <WorkspaceLinks pages={mobilePrimary} current={activePage} query={query} mobile />
+        </nav>
       </div>
     </div>
   );

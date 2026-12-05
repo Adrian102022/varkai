@@ -9,6 +9,8 @@ import { VarkVoice, type VoiceHandle } from "@/components/voice/vark-voice";
 import { ResponseAudio } from "@/components/voice/playback";
 import type { VoiceAvailability } from "@/lib/voice/actions";
 import { useVarkAssistant } from "./assistant-provider";
+import { DraftNotice } from "@/components/resilience/draft";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
 import { Response, ReviewCard } from "./message-view";
 
 const suggestions = [
@@ -37,6 +39,8 @@ export function IntelligencePanel({
     setReviewText,
     text,
     setText,
+    connectionError,
+    draftSaved,
     messages,
     working,
     busy,
@@ -52,6 +56,7 @@ export function IntelligencePanel({
     correctTurn,
     resetConversation,
   } = useVarkAssistant();
+  const { canSend } = useWorkspaceConnection();
 
   const voiceControl = useRef<VoiceHandle>(null);
   const stopCapture = () => voiceControl.current?.suspend();
@@ -116,125 +121,13 @@ export function IntelligencePanel({
   }
 
   return (
-    <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(14rem,0.36fr)]">
-      <SectionCard className="ui-elevated min-w-0">
-        <form onSubmit={submit} className="space-y-3 p-4 sm:p-6">
-          <header className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-              <span className="rounded-control bg-mist p-2 text-action">
-                <WorkspaceGlyph name="inteligencia" />
-              </span>
-              {demo ? "Negocio ficticio" : "Asistente del negocio"}
-            </h2>
-            {voice?.demo && (
-              <button
-                type="button"
-                className="ui-button ui-button-secondary"
-                aria-pressed={demo}
-                disabled={working || Boolean(review)}
-                onClick={toggleDemo}
-              >
-                {demo ? "Salir de la demo" : "Probar demo de voz"}
-              </button>
-            )}
-          </header>
-          <div>
-            <label htmlFor="ai-instruction" className="block text-sm font-semibold">
-              Tu instrucción
-            </label>
-            <textarea
-              ref={input}
-              id="ai-instruction"
-              value={text}
-              onChange={event => setText(event.target.value)}
-              rows={3}
-              maxLength={500}
-              readOnly={working}
-              className="ui-input mt-1.5 block w-full resize-y"
-              placeholder="Ej. ¿Cuánto me debe María?"
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <button type="submit" className="ui-button ui-button-primary" disabled={!text.trim() || working}>
-                {working ? (
-                  <>
-                    <MotionSpinner /> Consultando…
-                  </>
-                ) : (
-                  "Enviar instrucción"
-                )}
-              </button>
-              {messages.length > 0 && (
-                <a href="#vark-conversation" className="ui-button ui-button-ghost">
-                  Ver conversación
-                </a>
-              )}
-            </div>
-            {!voice?.enabled && (
-              <p role="status" className="sr-only">
-                {working ? "Consultando el negocio…" : ""}
-              </p>
-            )}
-            <p className="text-xs text-muted">Las operaciones se autorizan en VARK Confirm.</p>
-          </div>
-          {voice?.enabled && (
-            <div>
-              <VarkVoice
-                business={business}
-                speaks={voice.speaks}
-                busy={working}
-                reviewOpen={Boolean(reviewing?.reply?.offer)}
-                onFinal={voiceRequest}
-                ref={voiceControl}
-                playing={Boolean(playback.playing)}
-                playbackError={Boolean(
-                  voice.speaks &&
-                    (playback.failure ||
-                      messages.at(-1)?.audio?.spokenError ||
-                      messages.at(-1)?.confirmationAudio?.spokenError),
-                )}
-                onInterrupt={() => {
-                  playback.arm();
-                  playback.stop();
-                }}
-                onStop={playback.stop}
-              />
-              <label className="flex min-h-11 w-fit items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={reviewText}
-                  onChange={event => setReviewText(event.target.checked)}
-                  className="size-4"
-                />
-                Revisar el texto dictado antes de enviarlo
-              </label>
-            </div>
-          )}
-        </form>
-      </SectionCard>
-      <SectionCard className="space-y-3 bg-subtle p-4 sm:px-5">
-        <h2 className="font-semibold">Consultas rápidas</h2>
-        <ul className="grid grid-cols-2 gap-2 xl:grid-cols-1">
-          {(demo ? ["Hola", "¿Cuánto me debe?", "Alma Demostración", "¿Y su saldo?"].map(phrase => [phrase, phrase]) : suggestions).map(
-            ([label, instruction]) => (
-              <li key={label}>
-                <button
-                  type="button"
-                  disabled={working || Boolean(review)}
-                  className="ui-button ui-button-secondary h-full w-full justify-start px-2.5 text-left sm:px-4"
-                  onClick={() => void request(instruction)}
-                >
-                  {label}
-                </button>
-              </li>
-            ),
-          )}
-        </ul>
-      </SectionCard>
-      <SectionCard className="min-w-0 xl:col-start-1">
-        <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 sm:px-6">
-          <h2 className="font-semibold">Conversación</h2>
+    <div className="vark-thread-layout">
+      <SectionCard className="vark-thread">
+        <header className="vark-thread-header">
+          <h2 className="flex min-w-0 items-center gap-2.5 font-semibold">
+            <span className="vark-assistant-icon"><WorkspaceGlyph name="inteligencia" /></span>
+            {demo ? "Negocio ficticio" : "Conversación"}
+          </h2>
           {messages.length > 0 && (
             <button
               type="button"
@@ -245,7 +138,7 @@ export function IntelligencePanel({
                 input.current?.focus();
               }}
             >
-              Limpiar conversación
+              Limpiar historial
             </button>
           )}
         </header>
@@ -257,20 +150,25 @@ export function IntelligencePanel({
           aria-label="Conversación del asistente"
           aria-live="polite"
           aria-relevant="additions text"
-          className="relative max-h-[min(33rem,68dvh)] space-y-5 overflow-y-auto px-4 pt-2 pb-4 sm:px-6"
+          className="vark-thread-log"
         >
           {messages.length === 0 && (
-            <p className="text-sm text-muted">
-              {demo ? "Puedes saludar o preguntar cuánto te debe Alma Demostración." : "Aquí verás tus consultas y las respuestas del asistente."}
-            </p>
+            <div className="vark-thread-empty">
+              <h3 className="font-semibold tracking-tight">¿Qué necesitas resolver?</h3>
+              <p className="mt-1 max-w-[38ch] text-sm leading-relaxed text-muted">
+                {demo ? "Prueba una consulta sobre Alma Demostración." : "Pregunta por un saldo, revisa vencimientos o prepara un movimiento."}
+              </p>
+            </div>
           )}
           {messages.map((message, index) => (
-            <article key={message.id} className="vark-motion-enter space-y-3">
-              <p className="ml-auto max-w-[90%] whitespace-pre-wrap rounded-control bg-ink px-3 py-2.5 text-sm leading-relaxed text-paper [overflow-wrap:anywhere]">
+            <article key={message.id} className="vark-thread-turn vark-motion-enter">
+              <p className="vark-thread-user">
                 {message.instruction}
               </p>
+              {!message.reply && <p className="vark-thread-pending" role="status"><MotionSpinner /> Consultando el negocio…</p>}
               {message.reply && (
-                <div className="space-y-3">
+                <div className="vark-thread-reply">
+                  <p className="vark-thread-author">VARK AI</p>
                   {!message.reply.blocked && (
                     <Response
                       reply={message.reply}
@@ -320,7 +218,94 @@ export function IntelligencePanel({
             </article>
           ))}
         </div>
+        <form onSubmit={submit} className="vark-thread-composer">
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="ai-instruction" className="sr-only">
+                Tu instrucción
+              </label>
+              <textarea
+                ref={input}
+                id="ai-instruction"
+                value={text}
+                onChange={event => setText(event.target.value)}
+                rows={2}
+                maxLength={500}
+                readOnly={working}
+                className="ui-input vark-thread-input"
+                placeholder="Escribe tu consulta o instrucción…"
+              />
+            </div>
+            <button type="submit" className="ui-button ui-button-primary shrink-0" disabled={!text.trim() || working || !canSend}>
+              {working ? <span className="inline-flex items-center gap-2"><MotionSpinner /> <span className="sr-only">Consultando…</span></span>
+                : <>Enviar <WorkspaceGlyph name="flecha" /></>}
+            </button>
+          </div>
+          {voice?.enabled && voice?.listen !== false && (
+            <div>
+              <VarkVoice
+                  onInterrupted={partial => { if (!text.trim()) setText(partial); }}
+                compact
+                business={business}
+                speaks={voice.speaks}
+                busy={working}
+                reviewOpen={Boolean(reviewing?.reply?.offer)}
+                onFinal={voiceRequest}
+                ref={voiceControl}
+                playing={Boolean(playback.playing)}
+                playbackError={Boolean(
+                  voice.speaks &&
+                    (playback.failure ||
+                      messages.at(-1)?.audio?.spokenError ||
+                      messages.at(-1)?.confirmationAudio?.spokenError),
+                )}
+                onInterrupt={() => {
+                  playback.arm();
+                  playback.stop();
+                }}
+                onStop={playback.stop}
+              />
+              <label className="flex min-h-11 w-fit items-center gap-2 text-xs text-muted">
+                <input
+                  type="checkbox"
+                  checked={reviewText}
+                  onChange={event => setReviewText(event.target.checked)}
+                  className="size-4"
+                />
+                Revisar el texto dictado antes de enviarlo
+              </label>
+            </div>
+          )}
+          {connectionError && <p role="status" className="text-xs text-muted">{connectionError}</p>}
+          <DraftNotice available={Boolean(text.trim()) && !demo} saved={draftSaved} discard={() => setText("")} disabled={working} />
+        </form>
       </SectionCard>
+      <aside className="vark-thread-suggestions" aria-labelledby="assistant-suggestions">
+        <h2 id="assistant-suggestions" className="font-semibold">Consultas rápidas</h2>
+        <ul className="vark-suggestion-list">
+          {(demo ? ["Hola", "¿Cuánto me debe?", "Alma Demostración", "¿Y su saldo?"].map(phrase => [phrase, phrase]) : suggestions).map(
+            ([label, instruction]) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  disabled={working || Boolean(review)}
+                  className="vark-suggestion"
+                  onClick={() => void request(instruction)}
+                >
+                  {label}<WorkspaceGlyph name="flecha" />
+                </button>
+              </li>
+            ),
+          )}
+        </ul>
+        <p className="text-xs leading-relaxed text-muted">Tú decides qué se guarda en VARK Confirm.</p>
+        {voice?.demo && (
+          <button type="button" className="ui-button ui-button-secondary" aria-pressed={demo}
+            disabled={working || Boolean(review)} onClick={toggleDemo}>
+            {demo ? "Salir de la demo" : "Probar demo de voz"}
+          </button>
+        )}
+      </aside>
       <VarkConfirm
         offer={reviewing?.reply?.offer ?? null}
         business={businessName}

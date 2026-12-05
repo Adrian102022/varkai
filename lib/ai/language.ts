@@ -192,11 +192,11 @@ const nameOrContext = (name: string | undefined) => {
 
 function stripPoliteOpening(text: string): string {
   let current = text;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     const next = current
       .replace(/^(?:(?:oye|hola|buenos dias|buenas tardes|buenas noches)(?:\s+vark)?|vark)\s*[,:]?\s+/iu, "")
       .replace(/^(?:por favor|disculpa|perd[oó]n)\s*[,:]?\s+/iu, "")
-      .replace(/^(?:quisiera saber|quiero saber|necesito saber|me puedes decir|puedes decirme|podr[ií]as decirme|me dices|dime|ay[uú]dame a|necesito que|quiero)\s+/iu, "");
+      .replace(/^(?:quisiera saber|quiero saber|necesito saber|me puedes decir|puedes decirme|podr[ií]as decirme|me dices|dime|ay[uú]dame a|me podr[ií]as|podr[ií]as|me puedes|puedes|necesito que|necesito|me gustar[ií]a|quisiera|quiero)\s+/iu, "");
     if (next === current) break;
     current = next;
   }
@@ -234,7 +234,7 @@ export function interpretInstruction(instruction: string, today: string): Plan {
 
   const choice = /^(?:opcion|elige(?: la)? opcion|la)\s+([1-9])$/.exec(key);
   if (choice) return { kind: "choice", index: Number(choice[1]) - 1 };
-  if (/^(?:quien(?:es)? prometi(?:o|eron) pagar|compromisos(?: de pago)?) hoy$/.test(key)) return intent("agreementToday");
+  if (/^(?:quien(?:es)? prometi(?:o|eron) pagar|(?:que )?compromisos(?: de pago)?(?: debo revisar)?) hoy$/.test(key)) return intent("agreementToday");
   if (/^(?:que acuerdos (?:estan|quedaron) vencidos|(?:muestra(?:me)? (?:los )?)?acuerdos vencidos)$/.test(key)) return intent("agreementOverdue");
   const reminder = /^(?:prepara|redacta|haz) (?:un )?recordatorio(?: (?:para|a) (.+))?$/iu.exec(text);
   if (reminder) return intent("agreementReminder", { customer: nameOrContext(reminder[1]) });
@@ -253,8 +253,10 @@ export function interpretInstruction(instruction: string, today: string): Plan {
     return intent("agreementPlan", { customer: nameOrContext(plan[1]), agreementCount: count === undefined ? undefined : String(count),
       frequency: agreementFrequency(plan[3]), due: plan[4] && dateSlot(plan[4], today) });
   }
-  if (/^(?:cuanto (?:me )?(?:ha entrado|entro|llevo vendido|cobre|ingrese) hoy|ingresos(?: registrados)?(?: de hoy)?|que ingresos (?:llevo|tuve|tengo) hoy)$/i.test(key)) return intent("income");
-  if (/^(?:cuentas por cobrar|cuanto me deben(?: en total)?|que me deben|cuanto tengo por cobrar|saldo total pendiente|total por cobrar|quienes me deben)$/i.test(key)) return intent("receivables");
+  if (/^(?:cuanto (?:me )?(?:ha entrado|entro|llevo vendido|cobre|ingrese) hoy|(?:consulta (?:mis |los )?)?ingresos(?: registrados)?(?: de hoy)?|que ingresos (?:llevo|tuve|tengo) hoy)$/i.test(key)) return intent("income");
+  if (/^(?:cuentas por cobrar|cuanto me deben(?: en total)?|que me deben|cuanto tengo por cobrar|saldo total pendiente|total por cobrar|quienes me deben|(?:cuanto suman|consulta(?:r)?|ver|muestra(?:me)?|revisa(?:r)?) (?:mis |los )?adeudos(?: pendientes)?|mis adeudos)$/i.test(key)) return intent("receivables");
+  if (/^(?:quien me debe mas(?: dinero)?|mayores deudores)$/i.test(key)) return intent("topDebtors");
+  if (/^(?:que clientes (?:tengo )?pendientes|(?:consulta (?:los )?)?clientes con (?:saldo|adeudos) pendientes?|consulta (?:mis |los )?clientes pendientes)$/i.test(key)) return intent("pendingCustomers");
   if (/^(?:(?:muestra(?:me)?|dame|cuales son) )?(?:la )?(?:actividad reciente|ultimos movimientos)$/i.test(key)) return intent("activity");
   if (/^(?:hazme un corte(?: de como vamos)? hoy|corte(?: de hoy)?|como vamos hoy|resumen financiero(?: de hoy)?|resumen de hoy)$/i.test(key)) return intent("summary");
   if (/^(?:(?:quien|quienes) me debe[n]? (?:desde|de) la semana pasada|(?:lista |muestra )?(?:los )?adeudos vencidos(?: de la semana pasada)?|quien(?:es)? tiene[n]? adeudos vencidos)$/i.test(key)) {
@@ -326,19 +328,20 @@ export function interpretInstruction(instruction: string, today: string): Plan {
   const account = /^cobro para (.+?) por (.+?) de (.+?), prepara la cuenta$/iu.exec(text);
   if (account) return intent("checkout", { customer: nameOrContext(account[1]), concept: account[2], amount: spokenAmount(account[3]) });
 
-  if (/^(?:prepara|haz|hacer|genera)(?:me)? (?:un )?(?:cobro|qr|solicitud(?: de cobro)?)(?: (?:en|con|por) (cod[ií]|qr|efectivo))?$/iu.test(key)) {
+  if (/^(?:prepara(?:r|me)?|haz(?:me)?|hacer|genera(?:r|me)?|realiza(?:r)?|crea(?:r)?|saca(?:r|me)?)\s+(?:un |una )?(?:cobro|c[oó]digo\s+qr|qr|solicitud(?:\s+de\s+(?:cobro|pago))?)(?:\s+(?:para\s+(?:pagar|cobrar|recibir(?:\s+el\s+pago)?)|a\s+(?:un|una|el|la)\s+client[ea]))?(?:\s+(?:en|con|por|mediante)\s+(?:cod[ií]|qr|efectivo))?$/iu.test(key)
+    || /^(?:cobrar(?:le)?(?:\s+a\s+(?:un|una|el|la)\s+client[ea])?)\s+(?:en|con|por|mediante)\s+(?:cod[ií]|qr|efectivo)$/iu.test(key)) {
     const method = /\b(?:codi|qr)\b/i.test(key) ? "codi" : /\befectivo\b/i.test(key) ? "efectivo" : undefined;
     return intent("checkout", { method });
   }
 
-  const checkout = /^(c[óo]brale|cobr[ae]r?|prepara(?:me)? (?:un )?(?:cobro|solicitud(?: de cobro)?)|haz(?:me)? (?:un )?cobro|genera(?:me)? (?:un )?qr)(?: de)? (.+)$/iu.exec(text);
+  const checkout = /^(c[óo]brale|cobr[ae]r?|prepara(?:r|me)? (?:un |una )?(?:cobro|c[oó]digo qr|qr|solicitud(?: de (?:cobro|pago))?)|haz(?:me)? (?:un |una )?(?:cobro|qr)|hacer (?:un |una )?(?:cobro|qr)|genera(?:r|me)? (?:un |una )?(?:cobro|c[oó]digo qr|qr|solicitud(?: de (?:cobro|pago))?)|realiza(?:r)? (?:un |una )?(?:cobro|solicitud(?: de (?:cobro|pago))?)|crea(?:r)? (?:un |una )?(?:cobro|qr|solicitud(?: de (?:cobro|pago))?))(?: (?:de|por))? (.+)$/iu.exec(text);
   if (checkout) {
-    const explicitMethod = / (?:en|con|por) (cod[ií]|efectivo)$/iu.exec(checkout[2]);
+    const explicitMethod = / (?:en|con|por|mediante) (cod[ií]|qr|efectivo)$/iu.exec(checkout[2]);
     const body = explicitMethod ? checkout[2].slice(0, explicitMethod.index) : checkout[2];
     const [first, prior, ...rest] = body.split(/\s+m[áa]s\s+/iu);
     const extra = prior?.replace(/\s+(?:en una sola solicitud|en la misma solicitud|junto|juntos)$/iu, "");
     if (rest.length) return { kind: "unsupported" };
-    const sale = /^(.+?)(?: (?:por|de) (.+?))?(?: para (?:el cliente |la clienta )?(.+?))?(?: (?:en|con) (codi|cod[ií]|efectivo))?$/iu.exec(first);
+    const sale = /^(.+?)(?: (?:por|de) (.+?))?(?: para (?:el cliente |la clienta )?(.+?))?(?: (?:en|con|mediante) (codi|cod[ií]|qr|efectivo))?$/iu.exec(first);
     if (!sale) return { kind: "unsupported" };
     const previous = extra && /^(.+?)(?: (?:del|de su|de mi) adeudo)(?: (.+))?$/iu.exec(extra);
     const allocation = previous ? spokenAmount(previous[1]) : undefined;
@@ -346,8 +349,15 @@ export function interpretInstruction(instruction: string, today: string): Plan {
     if (extra && !allocation && !fullDebt) return { kind: "unsupported" };
     const parsedConcept = sale[2]?.trim();
     const looksLikeDebtRef = parsedConcept && /^(?:reparaci[oó]n|la reparaci[oó]n)$/i.test(parsedConcept) ? parsedConcept : parsedConcept;
+    const headImpliesCodi = /\b(?:qr|cod[ií])\b/iu.test(checkout[1]);
+    const tailMethodToken = explicitMethod?.[1] ?? sale[4];
+    const resolvedMethod = headImpliesCodi
+      ? "codi"
+      : tailMethodToken && plain(tailMethodToken) === "qr"
+        ? "codi"
+        : methodSlot(tailMethodToken);
     return intent("checkout", { amount: spokenAmount(sale[1]), concept: looksLikeDebtRef, customer: nameOrContext(sale[3]),
-      method: /^genera/i.test(checkout[1]) ? "codi" : methodSlot(explicitMethod?.[1] ?? sale[4]), composed: Boolean(extra), allocation,
+      method: resolvedMethod, composed: Boolean(extra), allocation,
       debtOnly: /^c[óo]brale$/iu.test(checkout[1]) && !sale[2] && !extra,
       debtConcept: previous ? previous[2] : undefined });
   }
@@ -357,12 +367,12 @@ export function interpretInstruction(instruction: string, today: string): Plan {
   if (revision) return { kind: "clarify", fields: { amount: spokenAmount(revision[1]) } };
   const details = /^(?:por (.+?),? )?(?:que )?vence(?: el)? (.+)$/iu.exec(text);
   if (details) return { kind: "clarify", fields: { concept: details[1], due: dateSlot(details[2], today) } };
-  const amountAndConcept = /^(.+?) por (.+)$/iu.exec(text);
-  if (amountAndConcept && spokenAmount(amountAndConcept[1])) return { kind: "clarify", fields: { amount: spokenAmount(amountAndConcept[1]), concept: amountAndConcept[2] } };
-  const method = /^(?:en|por) (efectivo|transferencia|otro|cod[ií])$/iu.exec(text);
-  if (method) return { kind: "clarify", fields: { method: methodSlot(method[1]) } };
-  const concept = /^(?:por|concepto) (.+)$/iu.exec(text);
-  if (concept) return { kind: "clarify", fields: { concept: concept[1] } };
+  const amountAndConcept = /^(?:son\s+|es\s+)?(.+?)\s*(?:por|,)\s+(.+)$/iu.exec(text);
+  if (amountAndConcept && spokenAmount(amountAndConcept[1])) return { kind: "clarify", fields: { amount: spokenAmount(amountAndConcept[1]), concept: amountAndConcept[2].trim() } };
+  const method = /^(?:en|por|con|mediante) (efectivo|transferencia|otro|cod[ií]|qr)$/iu.exec(text);
+  if (method) return { kind: "clarify", fields: { method: plain(method[1]) === "qr" ? "codi" : methodSlot(method[1]) } };
+  const concept = /^(?:es\s+)?(?:por|concepto|el concepto es|de concepto) (.+)$/iu.exec(text);
+  if (concept) return { kind: "clarify", fields: { concept: concept[1].trim() } };
   const target = /^(?:a|para|se llama) (.+)$/iu.exec(text);
   if (target) return { kind: "clarify", fields: { customer: target[1] } };
   const day = dateSlot(text, today);

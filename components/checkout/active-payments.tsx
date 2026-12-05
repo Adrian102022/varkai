@@ -117,7 +117,7 @@ function ActivePaymentCard({
 
   return (
     <article
-      className="flex flex-col gap-3 rounded-panel border border-line bg-paper p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between"
+      className="flex min-w-0 flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between"
       data-testid={"active-payment-" + request.id}
     >
       <div className="min-w-0 flex-1 space-y-1.5">
@@ -131,14 +131,14 @@ function ActivePaymentCard({
 
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
           <p className="text-lg font-semibold text-ink tabular-nums">{amountText}</p>
-          <p className="min-w-0 truncate text-sm font-medium text-ink">{concept}</p>
+          <p className="min-w-0 text-sm font-medium text-ink [overflow-wrap:anywhere]">{concept}</p>
           {request.customer?.name && (
             <p className="text-xs text-muted">· {request.customer.name}</p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-          <span>Ref. {request.reference}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">Ref. {request.reference}</span>
           {display === "pending" && Number.isFinite(deadline) && (
             <span className="font-medium text-ink tabular-nums">
               Vigencia: {remainingLabel(deadline, now)}
@@ -206,15 +206,12 @@ export function ActivePaymentsPanel({
   }
 
   return (
-    <SectionCard className="space-y-3" id="cobros-activos">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <SectionCard className="min-w-0 overflow-hidden" id="cobros-activos">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5">
         <div>
           <h2 className="text-base font-semibold text-ink">
             {items.length === 1 ? "Cobro CoDi activo" : "Cobros CoDi activos"}
           </h2>
-          <p className="text-xs text-muted">
-            Visible al instante en cualquier dispositivo autorizado de este negocio.
-          </p>
         </div>
         <PaymentSyncObserver
           business={business}
@@ -222,7 +219,7 @@ export function ActivePaymentsPanel({
           showStatus
         />
       </div>
-      <div className="space-y-2.5">
+      <div className="divide-y divide-line px-4 sm:px-5">
         {items.map(item => (
           <ActivePaymentCard
             key={item.request.id}

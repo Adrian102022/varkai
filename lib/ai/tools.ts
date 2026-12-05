@@ -39,8 +39,13 @@ const cents = (value: string) => {
   return BigInt(integer + fraction.padEnd(2, "0"));
 };
 
-function clarify(context: Context, input: DraftIntent, message: string) {
-  return author(context, { message }, { ...finish(context.slots), pending: cleanIntent(input) });
+function clarify(context: Context, input: DraftIntent, message: string, missingFields?: string[]) {
+  return author(context, { message }, {
+    ...finish(context.slots),
+    pending: cleanIntent(input),
+    pendingQuestion: message,
+    missingFields,
+  });
 }
 
 function checked<T>(result: { data: T; error: unknown }): NonNullable<T> {
@@ -247,8 +252,27 @@ const prepareCheckout: Tool = async (context, input) => {
   const next = { ...input, customer: undefined, concept, amount: amount ?? undefined };
   const scoped = { ...context, slots: { ...context.slots, customer: customer?.id,
     debt: context.slots.customer === customer?.id ? context.slots.debt : undefined } };
-  if (!amount || (!input.debtOnly && (!concept || concept.length > 120))) return clarify(scoped, next,
-    input.debtOnly ? "Indica el importe exacto que quieres solicitar para el adeudo." : "Indica el importe y el concepto de la venta. Por ejemplo «350 por reparación».");
+  if (!amount || (!input.debtOnly && (!concept || concept.length > 120))) {
+    if (input.debtOnly) {
+      return clarify(scoped, next, "Indica el importe exacto que quieres solicitar para el adeudo.", ["amount"]);
+    }
+    const missingAmount = !amount;
+    const missingConcept = !concept || concept.length > 120;
+    if (missingAmount && missingConcept) {
+      return clarify(
+        scoped,
+        next,
+        input.method === "codi"
+          ? "¿Qué importe y concepto quieres cobrar con CoDi?"
+          : "¿Qué importe y concepto quieres cobrar?",
+        ["amount", "concept"],
+      );
+    }
+    if (missingAmount) {
+      return clarify(scoped, next, "¿Cuál es el importe exacto del cobro?", ["amount"]);
+    }
+    return clarify(scoped, next, "¿Cuál es el concepto del cobro?", ["concept"]);
+  }
   const method = input.method;
   if ((input.composed || input.debtOnly) && method !== "codi") {
     return clarify(scoped, { ...next, method: undefined }, "Este borrador vincula un adeudo. Si quieres prepararlo con CoDi, escribe «en CoDi».");
@@ -303,11 +327,13 @@ const statusLabels: Record<string, string> = {
 
 function describeStatus(context: Context, request: PaymentRequest): ToolResult {
   const local = request.provider === "local";
+  const verifiedConfirmed = request.state === "confirmed" && !local;
   const state = request.state === "confirmed" && local ? "Confirmado · Simulación local" : statusLabels[request.state] ?? "Sin estado disponible";
   return author(context, {
     message: state + ".", metrics: [{ label: "Importe solicitado", value: mxn(request.amount) },
       { label: "Referencia", value: request.reference }, ...(local ? [{ label: "Entorno", value: "Simulación local" }] : [])],
     link: { href: checkoutUrl(context.business, { pago: request.id }), label: "Consultar evidencia en Cobros" },
+    ...(verifiedConfirmed ? { audioPhraseId: "payment_confirmed" as const } : {}),
   }, { ...finish(context.slots), payment: request.id });
 }
 
@@ -561,7 +587,7 @@ export function runTool(context: Context, plan: Plan): Promise<ToolResult> {
       : context.slots;
     return Promise.resolve(author(context, { message: plan.message }, kept));
   }
-  if (plan.kind === "cancel") return Promise.resolve(author(context, { message: "Entendido, dejé pendiente esa operación sin registrar nada." }, { turns: context.slots.turns }));
+  if (plan.kind === "cancel") return Promise.resolve(author(context, { message: "Entendido, dejé pendiente esa operación sin registrar nada." }, {}));
   if (plan.kind === "blocked") return Promise.resolve(author(context, { message: "Las operaciones se autorizan desde su tarjeta. Los pagos digitales dependen de la evidencia de VARK Verify." }, finish(context.slots)));
   if (plan.kind === "intent") {
     const slots = finish(context.slots);

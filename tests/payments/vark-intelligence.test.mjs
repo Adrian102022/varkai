@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseTestOrigin } from "../supabase/test-origin.mjs";
 import { interpretInstruction, interpretWithModel, mexicoDay, previousWeek, resolveContextualFollowup, spokenAmount } from "../../lib/ai/language.ts";
 import { assistantSectionMeta, parseAssistantContext, resolveAssistantSection, unsupportedReplyForSection } from "../../lib/ai/context.ts";
+import { interpretWithGlmBrain } from "../../lib/ai/glm-brain.ts";
 
 const day = "2026-11-29";
 const intent = text => interpretInstruction(text, day).intent;
@@ -137,6 +138,62 @@ const unwrap = result => {
   assert.ifError(result.error);
   return result.data;
 };
+
+test("clasificar un rechazo conserva el negocio, los saldos y la revisión viva con JWT locales", { skip: !service || !key }, async () => {
+  const admin = createClient(base, service, safeOptions);
+  const user = createClient(base, key, safeOptions);
+  const email = "domain-test-" + randomUUID() + "@example.test";
+  const password = "VarkFixture-" + randomUUID();
+  const account = unwrap(await admin.auth.admin.createUser({ email, password, email_confirm: true })).user;
+  unwrap(await user.auth.signInWithPassword({ email, password }));
+  const business = unwrap(await user.rpc("create_business", { p_name: "Alcance QA" }));
+  const other = unwrap(await user.rpc("create_business", { p_name: "Alcance QA Alterno" }));
+  const scope = unwrap(await user.rpc("ai_open_workspace", { p_business: business }));
+  const reserve = async () => unwrap(await user.rpc("ai_reserve_turn", { p_business: business, p_scope: scope }));
+  const beginArgs = reserved => ({ p_business: business, p_scope: scope, p_actor: reserved.actor,
+    p_session: reserved.session, p_turn: reserved.turn, p_slots: reserved.slots });
+  const complete = (began, slots, kind = null, payload = null) => admin.rpc("ai_complete_turn", {
+    ...beginArgs(began), p_slots: slots, p_kind: kind, p_payload: payload,
+  });
+
+  const start = await reserve();
+  assert.equal(start.actor, account.id);
+  assert.ok((await user.rpc("ai_begin_classified_turn", beginArgs(start))).error);
+  const began = unwrap(await admin.rpc("ai_begin_classified_turn", beginArgs(start)));
+  const review = { operation: "customers", customer: "Persona Ficticia" };
+  const offer = unwrap(await complete(began, { review }, "customer", { name: review.customer }));
+  const balances = () => user.from("debt_balances").select("id,pending_amount").eq("business_id", business).order("id");
+  const customers = () => user.from("customers").select("id,name").eq("business_id", business).order("id");
+  const priorBalances = unwrap(await balances());
+  const priorCustomers = unwrap(await customers());
+
+  const before = await reserve();
+  const classified = await interpretWithGlmBrain({
+    instruction: "Hazme un programa en Python", day, slots: before.slots,
+    runtime: { status: () => { assert.fail("El rechazo conocido no debe conectar con GLM"); } },
+  });
+  assert.equal(classified.scope, "out_of_scope");
+  const after = await reserve();
+  assert.deepEqual(after, before);
+  assert.deepEqual(unwrap(await balances()), priorBalances);
+  assert.deepEqual(unwrap(await customers()), priorCustomers);
+  const foreign = await user.rpc("ai_reserve_turn", { p_business: other, p_scope: scope });
+  assert.equal(foreign.error?.code, "PT409");
+  assert.deepEqual(await reserve(), before);
+
+  const confirmed = unwrap(await user.rpc("ai_confirm_reviewed", {
+    p_business: business, p_scope: scope, p_offer: offer.id, p_digest: offer.digest,
+  }));
+  assert.equal(confirmed.kind, "customer");
+  assert.equal(unwrap(await customers()).length, priorCustomers.length + 1);
+  assert.deepEqual(unwrap(await balances()), priorBalances);
+
+  const next = await reserve();
+  const latest = unwrap(await admin.rpc("ai_begin_classified_turn", beginArgs(next)));
+  assert.equal(latest.turn, next.turn + 1);
+  assert.equal(latest.slots.review, undefined);
+  assert.equal((await admin.rpc("ai_begin_classified_turn", beginArgs(next))).error?.code, "PT409");
+});
 
 test("propuestas idempotentes, saldos exactos, separación por negocio y sesión con JWT reales", { skip: !service || !key }, async () => {
   const admin = createClient(base, service, safeOptions);

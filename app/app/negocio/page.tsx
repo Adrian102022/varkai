@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BusinessSelector } from "@/components/business-selector";
 import { BusinessOperationForm } from "@/components/businesses/business-operation-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { WorkspaceUnavailable } from "@/components/workspace-header";
-import { WorkspaceShell } from "@/components/workspace-shell";
+import { WorkspaceContent } from "@/components/workspace-content";
 import { manageBusinessTeam, saveBusinessSettings } from "@/lib/businesses/actions";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership, type BusinessMembership } from "@/lib/businesses/server";
 
@@ -54,15 +53,15 @@ export default async function BusinessSettingsPage({ searchParams }: {
   ]);
   const members = team?.data as TeamMember[] | null | undefined;
   const zone = zoneOptions.find(([value]) => "America/" + value === settings.data?.agreement_time_zone)?.[1];
-  return <WorkspaceShell businessId={id} businessName={name}>
-    <PageHeader title="Configuración del negocio" actions={<div className="flex flex-wrap gap-2">
-      {memberships.data.length > 1 && <BusinessSelector memberships={memberships.data} activeId={id} pathname="/app/negocio" />}
+  return <WorkspaceContent>
+    <PageHeader title="Configuración del negocio" description="Datos, recordatorios y acceso del equipo." actions={<div className="flex flex-wrap gap-2">
       <Link className="ui-button ui-button-ghost" href="/invitaciones">Mis invitaciones</Link>
     </div>} />
+    <div className="vark-settings-layout">
     {settings.error ? <p role="alert" className="ui-alert ui-alert-error">No pudimos cargar la configuración del negocio.</p>
-      : <SectionCard className="max-w-3xl space-y-4 p-4 sm:p-6">
+      : <SectionCard className="min-w-0 space-y-4 p-4 sm:p-6">
         <h2 className="text-lg font-semibold">Datos y recordatorios</h2>
-        {canEdit ? <BusinessOperationForm action={saveBusinessSettings.bind(null, id)} label="Guardar configuración">
+        {canEdit ? <BusinessOperationForm action={saveBusinessSettings.bind(null, id)} label="Guardar configuración" draftScope="settings">
           <label className="block text-sm font-semibold">Nombre del negocio
             <input className={input} name="name" defaultValue={name} autoComplete="organization" required maxLength={120} />
           </label>
@@ -86,7 +85,7 @@ export default async function BusinessSettingsPage({ searchParams }: {
             : settings.data.reminder_days === 1 ? "1 día antes" : settings.data.reminder_days + " días antes"}</dd>
         </dl>}
       </SectionCard>}
-    {owner && <SectionCard className="max-w-3xl space-y-5 p-4 sm:p-6">
+    {owner && <SectionCard className="min-w-0 space-y-5 p-4 sm:p-6">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">Equipo y permisos</h2>
         <p className="text-sm text-muted">Personal registra operaciones. Administrador también cambia la configuración y puede revertir abonos manuales. Solo la persona propietaria administra el equipo.</p>
@@ -131,5 +130,6 @@ export default async function BusinessSettingsPage({ searchParams }: {
         </div>}
       </>}
     </SectionCard>}
-  </WorkspaceShell>;
+    </div>
+  </WorkspaceContent>;
 }

@@ -41,8 +41,8 @@ export async function CustomerDebts({ supabase, businessId, customer, edit, remo
             <Link href={agreementUrl(businessId, { cliente: customer.id })} className="ui-button ui-button-secondary">Acuerdos del cliente</Link>
           </>}
         />
-        <div className="flex flex-col gap-4 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <dl className="min-w-0 rounded-control bg-mist px-4 py-3 sm:min-w-52">
+        <div className="vark-record-summary flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <dl className="min-w-0 sm:min-w-52">
             <dt className="text-sm font-medium text-muted">Saldo pendiente</dt>
             <dd className="mt-1 text-2xl font-semibold tracking-tight text-action tabular-nums [overflow-wrap:anywhere]">{overview.data ? mxn(overview.data.total_pending) : "—"}</dd>
           </dl>

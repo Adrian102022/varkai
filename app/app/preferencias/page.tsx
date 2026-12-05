@@ -1,7 +1,10 @@
-import Link from "next/link";
+import { AuthFrame } from "@/components/auth/auth-frame";
+import { BusinessOperationForm } from "@/components/businesses/business-operation-form";
+import { ThemeSelector } from "@/components/theme/theme-selector";
+import { WorkspaceContent } from "@/components/workspace-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
-import { requireWorkspaceUser } from "@/lib/businesses/server";
+import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { isCustomerId } from "@/lib/domain/customers/rules";
 import { saveVoicePreference } from "./actions";
 
@@ -11,27 +14,48 @@ export default async function PreferencesPage({ searchParams }: {
   searchParams: Promise<{ estado?: string; negocio?: string | string[] }>;
 }) {
   const { supabase, user } = await requireWorkspaceUser("/app/preferencias");
-  const [preference, { estado, negocio }] = await Promise.all([
+  const [preference, { estado, negocio }, memberships, profile] = await Promise.all([
     supabase.from("user_preferences").select("voice_autoplay").eq("user_id", user.id).maybeSingle(),
     searchParams,
+    readMemberships(supabase, user.id),
+    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
   ]);
   const business = isCustomerId(negocio) ? negocio : undefined;
-  return <main className="mx-auto max-w-3xl space-y-5 p-4 pb-24 sm:p-8 sm:pb-24">
-    <Link className="ui-button ui-button-ghost" href={{ pathname: "/app", query: business ? { negocio: business } : {} }}>Volver a Resumen</Link>
-    <PageHeader title="Mis preferencias" />
+  const entries = memberships.data ?? [];
+  const active = resolveActiveMembership(entries, business) ?? entries[0];
+  const account = profile.data?.full_name || user.email;
+  const settings = <>
+    <SectionCard className="vark-settings-layout max-w-4xl p-4 sm:p-6">
+      <div>
+        <h2 className="font-semibold">Apariencia (VARK Dark)</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted">Elige el tema visual para toda la plataforma.</p>
+      </div>
+      <ThemeSelector />
+    </SectionCard>
     {estado === "guardado" && <p role="status" className="ui-alert ui-alert-success">Preferencia guardada.</p>}
     {estado === "error" && <p role="alert" className="ui-alert ui-alert-error">No pudimos guardar la preferencia.</p>}
     {preference.error ? <p role="alert" className="ui-alert ui-alert-error">No pudimos cargar la preferencia.</p>
-      : <SectionCard className="p-4 sm:p-6">
-        <form action={saveVoicePreference} className="space-y-4">
+      : <SectionCard className="vark-settings-layout max-w-4xl p-4 sm:p-6">
+        <div>
+          <h2 className="font-semibold">VARK Voice</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">Elige cuándo quieres escuchar las respuestas del asistente.</p>
+        </div>
+        <BusinessOperationForm action={saveVoicePreference} label="Guardar preferencia" draftScope="preferences">
           {business && <input type="hidden" name="negocio" value={business} />}
-          <label className="block text-sm font-semibold">Reproducción de respuestas de VARK Voice
+          <label className="block text-sm font-semibold">Reproducción de audio
             <select className="ui-input mt-1" name="autoplay" defaultValue={preference.data?.voice_autoplay === false ? "manual" : "auto"}>
-              <option value="auto">Reproducir automáticamente</option><option value="manual">Reproducir cuando pulse Escuchar</option>
+              <option value="auto">Reproducir automáticamente</option><option value="manual">Reproducir al pulsar Escuchar</option>
             </select>
           </label>
-          <button className="ui-button ui-button-primary" type="submit">Guardar preferencia</button>
-        </form>
+        </BusinessOperationForm>
       </SectionCard>}
-  </main>;
+  </>;
+  return active ? (
+    <WorkspaceContent>
+      <PageHeader title="Mis preferencias" description="Estos ajustes se guardan en tu cuenta.">
+        {account && <p className="mt-1 text-xs text-muted [overflow-wrap:anywhere]">{account}</p>}
+      </PageHeader>
+      {settings}
+    </WorkspaceContent>
+  ) : <AuthFrame title="Mis preferencias">{settings}</AuthFrame>;
 }

@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { createGlmRuntime } from "../../lib/ai/openrouter.server.mjs";
-import { appendConversationTurns, interpretWithGlmBrain } from "../../lib/ai/glm-brain.ts";
+import { interpretWithGlmBrain } from "../../lib/ai/glm-brain.ts";
 import { interpretInstruction } from "../../lib/ai/language.ts";
 
 const day = "2026-12-04";
@@ -221,9 +221,7 @@ async function main() {
       instruction: item.text,
       day,
       section: item.section,
-      activeCustomerName: activeCustomer,
-      slots,
-      simulation: true,
+      slots: { ...slots, ...(activeCustomer ? { customer: activeCustomer } : {}) },
       runtime,
     });
 
@@ -244,15 +242,7 @@ async function main() {
     }
 
     if (item.seedSlots?.customer) activeCustomer = item.seedSlots.customer;
-    const simulatedAssistantReply = res.glmMessage ?? (res.plan.kind === "intent" ? "Ejecutado " + res.plan.intent.operation : res.plan.kind);
-    slots = res.plan.kind === "cancel"
-      ? { turns: appendConversationTurns(slots, item.text, "Operación cancelada", "cancel").turns }
-      : appendConversationTurns(
-          { ...slots, ...(item.seedSlots?.pending ? { pending: item.seedSlots.pending } : {}) },
-          item.text,
-          simulatedAssistantReply,
-          res.plan.kind === "intent" ? res.plan.intent.operation : res.plan.kind,
-        );
+    slots = res.plan.kind === "cancel" ? {} : { ...slots, ...(item.seedSlots?.pending ? { pending: item.seedSlots.pending } : {}) };
 
     rows.push({
       id: item.id,

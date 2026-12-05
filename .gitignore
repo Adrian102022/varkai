@@ -11,6 +11,8 @@ coverage/
 next-env.d.ts
 *.tsbuildinfo
 npm-debug.log*
+*.log
+/scripts/benchmark/results/glm-primary-eval.json
 .env*
 !.env.example
 .npmrc

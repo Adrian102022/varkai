@@ -35,6 +35,10 @@ import {
   type VoiceReply,
 } from "@/lib/voice/actions";
 import type { AssistantMessage } from "./message-view";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { canSendNow } from "@/lib/resilience/connection";
+import { draftKey, packDraft, readDraft, unpackDraft, writeDraft } from "@/lib/resilience/drafts";
+import { needsConnection, waitingForReceipt, withDeadline } from "@/lib/resilience/operation";
 
 type ReviewState = { id: number; result?: Reply };
 
@@ -59,7 +63,7 @@ const emptyBucket = (): Bucket => ({
 const emptyPersistedChat: PersistedChat = { messages: [] };
 const chatCache = new Map<string, { raw: string | null; value: PersistedChat }>();
 
-const draftStorageKey = (userId: string, businessId: string) => "vark-intelligence:" + userId + ":" + businessId;
+const draftStorageKey = (userId: string, businessId: string) => draftKey(userId, businessId, "intelligence");
 const chatStorageKey = (userId: string, businessId: string) => "vark-assistant-chat:" + userId + ":" + businessId;
 
 const noDraft = () => "";
@@ -70,21 +74,16 @@ const subscribeStorage = (notify: () => void) => {
 };
 
 function readStoredDraft(userId: string, businessId: string): string {
-  try {
-    return sessionStorage.getItem(draftStorageKey(userId, businessId))?.slice(0, 500) ?? "";
-  } catch {
-    return "";
-  }
+  const raw = readDraft(draftStorageKey(userId, businessId));
+  const text = unpackDraft(raw);
+  if (typeof text === "string") return text.slice(0, 500);
+  if (raw) return "";
+  return readDraft("vark-intelligence:" + userId + ":" + businessId).slice(0, 500);
 }
 
 function writeStoredDraft(userId: string, businessId: string, value: string) {
-  try {
-    const key = draftStorageKey(userId, businessId);
-    if (value) sessionStorage.setItem(key, value);
-    else sessionStorage.removeItem(key);
-  } catch {
-    /* Active draft remains in memory. */
-  }
+  const saved = writeDraft(draftStorageKey(userId, businessId), value ? packDraft(value.slice(0, 500)) : "");
+  if (saved) writeDraft("vark-intelligence:" + userId + ":" + businessId, "");
 }
 
 function readStoredChat(userId: string, businessId: string): PersistedChat {
@@ -104,20 +103,7 @@ function readStoredChat(userId: string, businessId: string): PersistedChat {
     }
     const candidate = parsed as { scope?: unknown; messages?: unknown };
     const scope = typeof candidate.scope === "string" ? candidate.scope : undefined;
-    const messages = Array.isArray(candidate.messages)
-      ? candidate.messages
-          .filter(
-            (item): item is Omit<AssistantMessage, "audio" | "confirmationAudio"> =>
-              Boolean(
-                item &&
-                  typeof item === "object" &&
-                  typeof (item as AssistantMessage).id === "number" &&
-                  typeof (item as AssistantMessage).instruction === "string",
-              ),
-          )
-          .slice(-8)
-      : [];
-    const value: PersistedChat = { scope, messages };
+    const value: PersistedChat = { scope, messages: [] };
     chatCache.set(key, { raw, value });
     return value;
   } catch {
@@ -133,16 +119,7 @@ function writeStoredChat(userId: string, businessId: string, scope: string | und
       chatCache.set(key, { raw: null, value: emptyPersistedChat });
       return;
     }
-    const compact: PersistedChat = {
-      scope,
-      messages: messages.slice(-8).map(({ id, instruction, reply, confirmation, closed }) => ({
-        id,
-        instruction,
-        ...(reply ? { reply } : {}),
-        ...(confirmation ? { confirmation } : {}),
-        ...(closed ? { closed } : {}),
-      })),
-    };
+    const compact: PersistedChat = { scope, messages: [] };
     const raw = JSON.stringify(compact);
     sessionStorage.setItem(key, raw);
     chatCache.set(key, { raw, value: compact });
@@ -171,6 +148,8 @@ export type VarkAssistantValue = {
   messages: AssistantMessage[];
   scope?: string;
   working: boolean;
+  connectionError: string;
+  draftSaved: boolean;
   busy: boolean;
   review?: ReviewState;
   reviewing?: AssistantMessage;
@@ -243,6 +222,8 @@ export function VarkAssistantProvider({
   const [demo, setDemo] = useState(false);
   const [reviewText, setReviewText] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
+  const [connectionError, setConnectionError] = useState("");
+  const { canSend, check } = useWorkspaceConnection();
   const [busy, start] = useTransition();
   const [reviewByBusiness, setReviewByBusiness] = useState<Record<string, ReviewState | undefined>>({});
   const [buckets, setBuckets] = useState<Record<string, Bucket>>({});
@@ -292,7 +273,7 @@ export function VarkAssistantProvider({
 
   // Verify persisted sessionStorage scope against server once per active business session.
   useEffect(() => {
-    if (!businessId || !storedChat.scope || storedChat.messages.length === 0) return;
+    if (!canSend || !businessId || !storedChat.scope) return;
     const verificationKey = userId + ":" + businessId;
     if (verifiedScopes.current.has(verificationKey)) return;
     verifiedScopes.current.add(verificationKey);
@@ -312,11 +293,11 @@ export function VarkAssistantProvider({
           });
         }
       })
-      .catch(() => undefined);
+      .catch(() => { verifiedScopes.current.delete(verificationKey); });
     return () => {
       cancelled = true;
     };
-  }, [userId, businessId, storedChat.scope, storedChat.messages.length]);
+  }, [userId, businessId, storedChat.scope, canSend]);
 
   const activeBucket = businessId ? buckets[businessId] : undefined;
   const businessMessages = activeBucket?.businessMessages ?? storedChat.messages;
@@ -330,6 +311,7 @@ export function VarkAssistantProvider({
 
   const setText = useCallback((value: string) => {
     if (!businessId) return;
+    setConnectionError("");
     if (!demo) writeStoredDraft(userId, businessId, value);
     setBuckets(previous => {
       const current = previous[businessId] ?? emptyBucket();
@@ -404,7 +386,14 @@ export function VarkAssistantProvider({
 
   const sendTurn = useCallback(async (instruction: string, options?: { consumeDraft?: boolean; autoplay?: boolean }) => {
     const targetBusiness = businessId;
-    if (!targetBusiness || !instruction.trim() || locking.current) return;
+    if (!targetBusiness || !instruction.trim()) return;
+    if (locking.current) { setConnectionError("La consulta anterior sigue pendiente. Espera su resultado antes de reenviar."); return; }
+    if (!canSendNow(canSend)) {
+      if (!text.trim()) setText(instruction);
+      setConnectionError(needsConnection);
+      return;
+    }
+    setConnectionError("");
     const isDemoMode = demo;
     const fallbackMessages = isDemoMode ? [] : storedChat.messages;
     const fallbackScope = isDemoMode ? undefined : storedChat.scope;
@@ -424,7 +413,8 @@ export function VarkAssistantProvider({
     locking.current = true;
     setVoiceBusy(true);
 
-    try {
+    let detached = false;
+    const request = (async () => {
       let result: VoiceReply;
       let resolvedScope = currentScope;
       if (isDemoMode) {
@@ -433,12 +423,7 @@ export function VarkAssistantProvider({
         result = demoResult;
       } else {
         const session = resolvedScope ? { scope: resolvedScope } : await openConversation(targetBusiness);
-        if (!session.scope) {
-          patchMessage(targetBusiness, false, fallbackMessages, fallbackScope, id, {
-            reply: { error: true, message: session.error ?? "No se pudo abrir la conversación." },
-          });
-          return;
-        }
+        if (!session.scope) return { result: { reply: { error: true, message: session.error ?? "No se pudo abrir la conversación." }, speech: "" }, resolvedScope };
         resolvedScope = session.scope;
         const routeContext = { section };
         result = voice.enabled
@@ -446,6 +431,11 @@ export function VarkAssistantProvider({
           : { reply: await interpretTurn(targetBusiness, resolvedScope, instruction, routeContext), speech: "" };
       }
 
+      return { result, resolvedScope };
+    })();
+
+    try {
+      const { result, resolvedScope } = await withDeadline(request, 32_000);
       const nextScope = result.reply.reopen ? null : resolvedScope;
       if (options?.consumeDraft && !result.reply.error) {
         if (!isDemoMode) writeStoredDraft(userId, targetBusiness, "");
@@ -465,15 +455,18 @@ export function VarkAssistantProvider({
         void playback.play(String(id), result.spoken);
       }
     } catch {
+      detached = true;
+      void request.then(() => { locking.current = false; }, () => { locking.current = false; });
+      check();
+      if (!text.trim()) setText(instruction);
       patchMessage(targetBusiness, isDemoMode, fallbackMessages, fallbackScope, id, {
-        reply: { error: true, message: "Se interrumpió la consulta. Vuelve a intentar." },
+        reply: { error: true, message: "Se interrumpió la consulta. Reenvía el texto cuando se restablezca la conexión." },
       });
     } finally {
-      locking.current = false;
+      if (!detached) locking.current = false;
       setVoiceBusy(false);
     }
-  }, [buckets, businessId, demo, patchMessage, playback, section, setModeMessages, storedChat.messages, storedChat.scope, userId, voice.autoplay, voice.enabled, voice.speaks]);
-
+  }, [buckets, businessId, canSend, check, demo, patchMessage, playback, section, setModeMessages, setText, storedChat.messages, storedChat.scope, text, userId, voice.autoplay, voice.enabled, voice.speaks]);
   const confirmTurn = useCallback((options?: { autoplay?: boolean }) => {
     const targetBusiness = businessId;
     const currentReview = targetBusiness ? reviewByBusiness[targetBusiness] : undefined;
@@ -484,7 +477,7 @@ export function VarkAssistantProvider({
     const activeMessages = currentBucket?.businessMessages ?? fallbackMessages;
     const targetMessage = currentReview ? activeMessages.find(item => item.id === currentReview.id) : undefined;
     const offer = targetMessage?.reply?.offer;
-    if (!targetBusiness || !currentScope || !offer || !currentReview || locking.current) return;
+    if (!targetBusiness || !currentScope || !offer || !currentReview || locking.current || !canSendNow(canSend)) return;
 
     const id = currentReview.id;
     const shouldAutoplay = options?.autoplay ?? (voice.autoplay !== false);
@@ -496,17 +489,18 @@ export function VarkAssistantProvider({
       let confirmation: Reply;
       try {
         if (voice.enabled) {
-          const spoken = await authorizeWithSpeech(targetBusiness, currentScope, offer.id, offer.digest);
+          const spoken = await withDeadline(authorizeWithSpeech(targetBusiness, currentScope, offer.id, offer.digest), 50_000);
           confirmation = spoken.reply;
           patchMessage(targetBusiness, false, fallbackMessages, fallbackScope, id, { confirmationAudio: spoken });
           if (spoken.spoken && shouldAutoplay) {
             void playback.play(id + ":confirm", spoken.spoken);
           }
         } else {
-          confirmation = await confirmOffer(targetBusiness, currentScope, offer.id, offer.digest);
+          confirmation = await withDeadline(confirmOffer(targetBusiness, currentScope, offer.id, offer.digest), 45_000);
         }
       } catch {
-        confirmation = { error: true, message: "Se interrumpió la autorización. Puedes reintentar: no se ejecuta dos veces." };
+        check();
+        confirmation = { error: true, message: waitingForReceipt };
       } finally {
         locking.current = false;
       }
@@ -523,7 +517,7 @@ export function VarkAssistantProvider({
         router.refresh();
       }
     });
-  }, [buckets, businessId, patchMessage, playback, reviewByBusiness, router, storedChat.messages, storedChat.scope, voice.autoplay, voice.enabled]);
+  }, [buckets, businessId, canSend, check, patchMessage, playback, reviewByBusiness, router, storedChat.messages, storedChat.scope, voice.autoplay, voice.enabled]);
 
   const cancelTurn = useCallback((options?: { autoplay?: boolean }) => {
     const targetBusiness = businessId;
@@ -535,7 +529,7 @@ export function VarkAssistantProvider({
     const activeMessages = currentBucket?.businessMessages ?? fallbackMessages;
     const targetMessage = currentReview ? activeMessages.find(item => item.id === currentReview.id) : undefined;
     const offer = targetMessage?.reply?.offer;
-    if (!targetBusiness || !currentScope || !offer || !currentReview || locking.current) return;
+    if (!targetBusiness || !currentScope || !offer || !currentReview || locking.current || !canSendNow(canSend)) return;
 
     const id = currentReview.id;
     const shouldAutoplay = options?.autoplay ?? (voice.autoplay !== false);
@@ -557,14 +551,14 @@ export function VarkAssistantProvider({
           confirmation = await cancelOffer(targetBusiness, currentScope, offer.id);
         }
       } catch {
-        confirmation = { message: "La propuesta vence sola en cinco minutos. No se registró nada." };
+        confirmation = { error: true, message: "No pudimos comprobar la cancelación. La propuesta sigue su plazo de vencimiento." };
       } finally {
         locking.current = false;
       }
       patchMessage(targetBusiness, false, fallbackMessages, fallbackScope, id, { confirmation, closed: "cancelled" });
       setReviewByBusiness(previous => ({ ...previous, [targetBusiness]: undefined }));
     });
-  }, [buckets, businessId, patchMessage, playback, reviewByBusiness, storedChat.messages, storedChat.scope, voice.autoplay, voice.enabled, voice.speaks]);
+  }, [buckets, businessId, canSend, patchMessage, playback, reviewByBusiness, storedChat.messages, storedChat.scope, voice.autoplay, voice.enabled, voice.speaks]);
 
   const correctTurn = useCallback(() => {
     if (!businessId || !reviewing) return;
@@ -615,6 +609,8 @@ export function VarkAssistantProvider({
     messages: modeMessages,
     scope,
     working,
+    connectionError,
+    draftSaved: Boolean(!demo && businessId && text && readStoredDraft(userId, businessId) === text),
     busy,
     review,
     reviewing,

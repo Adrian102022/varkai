@@ -13,14 +13,14 @@ Añadir cada entrada al final, con la fecha y la IA que realizó el trabajo. Con
 
 ## 2026-11-27 · Codex · Prompt 002
 
-- Confirmó que el host estándar de Supabase responde para `lkaklkvbxgpqwydkxvor`. La solicitud de solo lectura sin clave devolvió `401` y el encabezado de referencia coincidió.
+- Confirmó que el host estándar de Supabase responde para `[referencia de proyecto reservada]`. La solicitud de solo lectura sin clave devolvió `401` y el encabezado de referencia coincidió.
 - Creó `.env.local` con la URL validada y verificó que Git la ignora y que Next.js lee la variable. Actualizó `.env.example` con dos valores ficticios y registró los resultados en `docs/CONTEXTO_Y_CONTINUIDAD.md` y este historial.
 - El plugin estaba activo, pero la sesión no expuso sus herramientas de proyecto. La comprobación en Brave se detuvo porque Computer Use no pudo verificar la URL del navegador.
 - Quedó pendiente obtener la Publishable Key de **Connect** en `vark-ai-dev` y completar la prueba con clave antes de iniciar Auth, migraciones o RLS. La verificación remota consistió en solicitudes de solo lectura.
 
 ## 2026-11-27 · Codex · Integración de Supabase con App Router
 
-- Guardó la Publishable Key en `.env.local`, excluido de Git. La prueba de salud devolvió HTTP `200` con la referencia `lkaklkvbxgpqwydkxvor`.
+- Guardó la Publishable Key en `.env.local`, excluido de Git. La prueba de salud devolvió HTTP `200` con la referencia `[referencia de proyecto reservada]`.
 - Agregó `lib/db/supabase/{client,server,env}.ts` y `proxy.ts`. Fijó `@supabase/supabase-js` y `@supabase/ssr` en `package.json` y `package-lock.json`. Actualizó el mínimo de Node.js en el manifiesto y en `README.md`.
 - Pasaron lint, compilación, creación de clientes, pruebas de cookies simuladas en el proxy y la prueba de producción del inicio sin sesión. Registró los resultados y el siguiente paso en [CONTEXTO_Y_CONTINUIDAD.md](CONTEXTO_Y_CONTINUIDAD.md).
 - La pantalla de dictado sigue siendo la entrada pública. El inicio de sesión, las tablas, las migraciones y RLS quedan para el siguiente hito autorizado.
@@ -721,3 +721,64 @@ npm run build         # ✅ Producción compilada correctamente
 - Se prepararon los cambios existentes de VARK AI, GLM, Voice, Confirm, Pay y Verify en codex/integracion-final para el PR #10. Se conservaron el historial y las migraciones. Los datos del piloto y del túnel se reservaron en la documentación publicable.
 - Pasaron 126 pruebas de Node, Auth y PostgREST locales, 13 suites SQL, TypeScript, contraste y el build con Webpack. El lint pasó al excluir supabase/.temp/. La evaluación sintética obtuvo 149/150 sin errores críticos.
 - Turbopack falló en el proceso de PostCSS y el benchmark histórico rechazó su manifiesto. Quedó pendiente repetir la suite HTTP simulada de webhooks en una instancia desechable. [Detalle](CONTEXTO_Y_CONTINUIDAD.md#2026-12-04--codex--publicación-del-estado-de-vark-ai)
+
+## 2026-12-04 · Codex · Rediseño evolutivo de VARK AI
+
+- Rediseñó navegación, Resumen, Intelligence, mini chat, voz, clientes, cartera, cobros y Verify, preferencias, configuración e inicio público. Unificó acceso, registro, recuperación y onboarding con AuthFrame.
+- Actualizó AGENTS.md y los documentos visuales para permitir mejoras justificadas en diseño. Conservó la lógica financiera, las autorizaciones, el aislamiento y las integraciones.
+- Pasaron 126 pruebas de Node, seis suites SQL, Auth y PostgREST locales, TypeScript, contraste, ESLint con la carpeta temporal excluida y Webpack. Chromium verificó navegación, continuidad del asistente, autorización y conciliación ficticia. [Diagnóstico y recorridos](DESIGN_ENGINEERING.md#2026-12-04--rediseño-evolutivo-de-vark-ai).
+
+## 2026-12-04 · Codex · Auditoría del PR #11
+
+- Revisó los cuatro commits de diseño formal, movimiento y SEO en una copia aislada. El árbol local y main conservaron sus commits.
+- Verificó lint, TypeScript, contraste, Auth y PostgREST, y Webpack. Pasaron 101 de 102 pruebas. La discrepancia del corpus congelado también aparece en la base de main.
+- La revisión detectó dos rutas de autenticación indexables y nueve conflictos con la cabecera del PR #10. El PR #11 sigue pendiente de integración. [Detalle](CONTEXTO_Y_CONTINUIDAD.md#2026-12-04--codex--revisión-del-pr-11)
+
+## 2026-12-04 · Codex · Navegación y movimiento del panel
+
+- Trasladó el marco del panel al layout persistente y añadió feedback para destinos pendientes, pestañas de Cobros y Adeudos, y cambio de negocio. Si la espera supera 160 ms, el panel muestra una carga local con la navegación disponible.
+- Ajustó la entrada de contenido a 120 ms, el mini chat y los diálogos a 160 ms y el trazo de verificación a 200 ms. Conservó el movimiento reducido y eliminó la reentrada del botón flotante al cambiar de sección.
+- En Chromium la mediana de navegación y primer contenido pasó de 100,5 a 67 ms. Pasaron 126 pruebas, TypeScript, contraste, Webpack y el lint del proyecto al excluir la carpeta temporal. Se comprobó una verificación ficticia con actualización del QR sin recargar. [Detalle](CONTEXTO_Y_CONTINUIDAD.md#2026-12-04--codex--rendimiento-de-navegación-y-movimiento)
+
+## 2026-12-04 · Codex · Alcance de VARK Intelligence
+
+- Restringió GLM a un contrato de intenciones y campos. El backend responde con guías, rechazos de la aplicación o resultados autorizados. Texto y voz comparten el filtro y el historial anterior queda fuera del clasificador.
+- Separó la reserva de cuota del turno operativo para que los rechazos conserven la propuesta pendiente de VARK Confirm. La migración se verificó en Supabase Local con JWT. Pasaron 141 pruebas, TypeScript, Webpack y el lint del proyecto al excluir la carpeta temporal. [Política y catálogo](VARK_INTELLIGENCE.md#política-de-alcance)
+
+## 2026-12-04 · Codex · VARK Resilient
+
+- Añadió estados globales de conexión, verificación de sesión y negocio al recuperar, borradores por pestaña y límites de espera. Intelligence conserva el texto sin enviar y Voice detiene la captura ante un corte.
+- Añadió una consulta de resultado para cobros, abonos y autorizaciones interrumpidas y una PWA con caché pública y pantalla de recuperación. Las operaciones mantienen la revisión y autorización del usuario.
+- Pasaron 145 pruebas con JWT locales, TypeScript, contraste, Webpack y ESLint con la carpeta temporal excluida. Chromium verificó recuperación, bloqueo de pagos e aislamiento a los tres anchos. [Pruebas y mediciones](VARK_RESILIENT.md#verificación-local-del-4-de-diciembre-de-2026).
+
+## 2026-12-05 · Antigravity · VARK Dark y migración TTS a ElevenLabs
+
+- Implementó el sistema completo de tema VARK Dark (`Claro`, `Oscuro` y `Automático`) con tokens semánticos en [globals.css](../app/globals.css), script previo a hidratación en [layout.tsx](../app/layout.tsx), proveedor en [theme-provider.tsx](../components/theme/theme-provider.tsx), selector en [Preferencias](../app/app/preferencias/page.tsx) y acceso rápido en [workspace-shell.tsx](../components/workspace-shell.tsx). Separó los contenedores petróleo (`bg-petrol`) del color de texto (`--color-ink`) y conservó el contraste WCAG AA para claro y oscuro.
+- Migró la síntesis de voz (TTS) a ElevenLabs con [elevenlabs.ts](../lib/voice/elevenlabs.ts) (voz Diana `LgkUduUnNELIv0NBU2rV`, modelo `eleven_multilingual_v2`, formato `mp3_44100_128`) y la ruta autenticada `POST /api/voice/tts` en [route.ts](../app/api/voice/tts/route.ts), conservando Cartesia únicamente para reconocimiento de voz (STT `ink-2` / `ink-whisper`) y GLM 5.3 Flash para interpretación. Añadió controles de pausa, reanudación, detención y caché en memoria en [playback.tsx](../components/voice/playback.tsx).
+- Verificó TypeScript, ESLint (`app`, `components`, `lib`, `tests`), contraste claro y oscuro (`5.51:1`/`10.90:1` y `11.16:1`/`11.83:1`), build Webpack, pruebas unitarias (`3/3` tema, `28/28` voz y ElevenLabs, `17/17` Pey, `44/44` Action Engine, `10/10` GLM, `6/8` Intelligence y `4/6` Pay con `4` omitidas por no cargar `.env.local`), recorrido visual de VARK Dark en navegador y una síntesis real controlada con ElevenLabs (`200 audio/mpeg`, `12 999` bytes ID3v2.4 MP3, `503 ms`) seguida del rechazo `402` al agotar presupuesto.
+
+## 2026-12-05 · Antigravity · Eliminación del presupuesto mensual interno de voz (1,000 créditos)
+
+- Creó la migración incremental [20261205031000_vark_voice_remove_monthly_budget.sql](../supabase/migrations/20261205031000_vark_voice_remove_monthly_budget.sql) para eliminar el bloqueo `PT402` en `voice_reserve` y conservar `vark_ai_private.voice_usage` como telemetría (`provider`, `model`, `characters_sent`, `provider_characters`, `status`, `error_code`) junto con la protección por minuto (12 TTS y 6 STT por usuario/minuto). Se aplicó en Supabase Local.
+- Retiró `defaultBudget`, `readBudget` y `VARK_VOICE_CREDIT_BUDGET` de [credits.ts](../lib/voice/credits.ts), [config.ts](../lib/voice/config.ts), [server.ts](../lib/voice/server.ts), [actions.ts](../lib/voice/actions.ts), [route.ts](../app/api/voice/tts/route.ts), [playback.tsx](../components/voice/playback.tsx) y [.env.example](../.env.example). Añadió `fetchElevenLabsSubscription` opcional en [elevenlabs.ts](../lib/voice/elevenlabs.ts) y deduplicación concurrente (`inFlightSpeech`) en `speak()`.
+- Actualizó mensajes de error en [playback.tsx](../components/voice/playback.tsx) eliminando "Se agotó el presupuesto mensual de voz" y diferenciando cuota real de ElevenLabs (`credits`), rate limit, API key inválida, red/proveedor, cancelación y servicio no disponible.
+- Ejecutó `npm run test:voice` (`31/31`), `tests/ui/theme.test.mjs` (`3/3`), `tests/ui/focus-contrast.mjs`, `test:pey` (`17/17`), `test:action` (`44/44`), `vark-glm.test.mjs` (`10/10`), `test:intelligence` (`6/8`, 2 omitidas sin `.env.local`), `test:pay` (`4/6`, 2 omitidas sin `.env.local`), `tsc`, `eslint`, `next build --webpack`, verificación transaccional SQL (>1,000 acumulado y `PT429`) y una llamada viva a `POST /api/voice/tts` con `"Hola."` por encima de las 1,000 unidades históricas (`200 audio/mpeg`, `12 999` bytes, `provider_characters=2`).
+
+## 2026-12-05 · Antigravity · Corrección de GLM, continuidad conversacional y biblioteca de audios
+
+- Corrigió la clasificación de GLM 5.3 Flash en [glm-brain.ts](../lib/ai/glm-brain.ts), [domain.ts](../lib/ai/domain.ts) y [language.ts](../lib/ai/language.ts) para reconocer peticiones naturales de cobro, QR CoDi, adeudos y deudores (incluidas formas en pregunta como «¿Puedes realizar un cobro con CoDi?») y evitar que un `reject` o `help` erróneo descarte operaciones válidas.
+- Corrigió la continuidad conversacional en [contracts.ts](../lib/ai/contracts.ts), [actions.ts](../lib/ai/actions.ts), [tools.ts](../lib/ai/tools.ts) y [glm-brain.ts](../lib/ai/glm-brain.ts): conservó `Slots.turns` acotado, `pendingQuestion` y `missingFields`, fusionó respuestas de aclaración dentro de la intención pendiente sin perder `method: "codi"` ni crear operaciones separadas, y ajustó `prepareCheckout` para preguntar solo por el dato faltante.
+- Implementó la biblioteca de audios pregrabados en [phrases.ts](../lib/voice/phrases.ts), [phrase-files.ts](../lib/voice/phrase-files.ts), [server.ts](../lib/voice/server.ts), [actions.ts](../lib/voice/actions.ts), [playback.tsx](../components/voice/playback.tsx) y [generate-phrase-library.mjs](../scripts/voice/generate-phrase-library.mjs), generando una sola vez `scope_outside_vark.mp3` (100 771 bytes), `codi_qr_generated.mp3` (22 612 bytes) y `payment_confirmed.mp3` (21 776 bytes) en `public/audio/vark-voice/phrases/` (126 caracteres enviados, 50 reportados por ElevenLabs).
+- Verificó `vark-glm.test.mjs` (`12/12`), `test:voice` (`32/32`), `test:pey` (`17/17`), `test:action` (`44/44`), `tests/ui/theme.test.mjs` (`3/3`), `tests/ui/focus-contrast.mjs`, `test:intelligence` (`6/8`, 2 omitidas sin `.env.local`), `test:pay` (`4/6`, 2 omitidas sin `.env.local`), `tsc`, `eslint` y `next build --webpack`.
+
+## 2026-12-05 · Antigravity · Sección Acerca de VARK (`/app/acerca-de`)
+
+- Creó la ruta [app/app/acerca-de/page.tsx](../app/app/acerca-de/page.tsx), el catálogo de estado real en servidor [lib/ecosystem/catalog.ts](../lib/ecosystem/catalog.ts), la iconografía vectorial y diagrama en [components/ecosystem/module-icons.tsx](../components/ecosystem/module-icons.tsx) y la vista interactiva con modal `<dialog>` en [components/ecosystem/ecosystem-view.tsx](../components/ecosystem/ecosystem-view.tsx).
+- Añadió el acceso secundario **Acerca de VARK** en [workspace-shell.tsx](../components/workspace-shell.tsx), [workspace-glyph.tsx](../components/ui/workspace-glyph.tsx), [lib/businesses/server.ts](../lib/businesses/server.ts) y [lib/ai/actions.ts](../lib/ai/actions.ts), junto con microinteracciones respetuosas de `prefers-reduced-motion` en [globals.css](../app/globals.css).
+- Verificó ESLint, TypeScript, contraste WCAG AA claro y oscuro, pruebas de tema (`3/3`), build Webpack (30 rutas) y recorrido en navegador a 1440, 768 y 390 px en modo claro y oscuro (navegación, modal de ficha, salto entre módulos conectados, navegación directa a `/app/acuerdos`, menú móvil «Más» y 0 errores de consola).
+
+## 2026-12-04 · Codex · Auditoría de publicación en GitHub
+
+- Confirmó en GitHub que el PR #10 apunta de `codex/integracion-final` a `main` y que el PR #11 sigue abierto en su propia rama. El árbol de trabajo incluía el rediseño, alcance de Intelligence, VARK Resilient, tema oscuro, ElevenLabs, frases pregrabadas y Acerca de VARK.
+- Evitó que Intelligence entregue historial e importes previos al clasificador cuando la solicitud carece de evidencia operativa y tampoco es una continuación válida. Actualizó la prueba SQL de voz al contrato de telemetría y excluyó logs, temporales de Supabase y el resultado generado del benchmark. Reservó referencias operativas y del proyecto en la documentación. Conservó la plantilla de entorno con valores de ejemplo.
+- Pasaron ESLint, TypeScript, contraste claro y oscuro, build de producción con Webpack y 151 pruebas automatizadas sin cargos. Quedaron omitidas seis integraciones que requieren credenciales de Supabase local. Pasaron 12 archivos SQL en una base local temporal sin datos existentes. Queda pendiente `business_operations.sql`, que requiere el programador pg_cron. Turbopack falló al iniciar el proceso de PostCSS.

@@ -5,6 +5,8 @@ import { MotionSpinner } from "@/components/motion/feedback";
 import { finishListening, startListening } from "@/lib/voice/actions";
 import { parseTurnMessage } from "@/lib/voice/cartesia";
 import { initialVoice, micOpen, phaseLabels, reduceVoice, type VoiceEvent, type VoiceSession } from "@/lib/voice/session";
+import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
+import { canSendNow } from "@/lib/resilience/connection";
 
 const bars = 24;
 const silenceMs = 6_000;
@@ -43,7 +45,7 @@ export type VoiceHandle = {
   isListening?: () => boolean;
 };
 
-export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbackError, compact = false, onInterrupt, onStop, onFinal, ref }: {
+export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbackError, compact = false, onInterrupt, onStop, onFinal, onInterrupted, ref }: {
   business: string;
   speaks: boolean;
   reviewOpen: boolean;
@@ -54,8 +56,10 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
   onInterrupt: () => void;
   onStop: () => void;
   onFinal: (transcript: string) => Promise<void>;
+  onInterrupted?: (transcript: string) => void;
   ref?: Ref<VoiceHandle>;
 }) {
+  const { canSend } = useWorkspaceConnection();
   const [session, setSession] = useReducer((state: VoiceSession, next: VoiceSession) => next, initialVoice);
   const state = useRef(session);
   const live = useRef<Live>({ startedAt: 0, timers: [], bytes: 0 });
@@ -114,15 +118,32 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
   }, [session.phase, dispatch]);
 
   useEffect(() => () => teardown(false), [teardown]);
+  const connectionLost = useCallback(() => {
+    if (!micOpen(state.current.phase)) return;
+    const partial = state.current.partial.trim();
+    if (partial) onInterrupted?.(partial);
+    dispatch({ type: "failure", message: "Se interrumpió la conexión de voz. Revisa el texto y vuelve a intentarlo." });
+  }, [dispatch, onInterrupted]);
+  useEffect(() => {
+    window.addEventListener("offline", connectionLost);
+    return () => window.removeEventListener("offline", connectionLost);
+  }, [connectionLost]);
 
   async function begin() {
     if (busy || reviewOpen || micOpen(state.current.phase)) return;
+    if (!canSendNow(canSend)) {
+      dispatch({ type: "failure", message: "Se requiere conexión para usar el micrófono. Puedes escribir tu instrucción." });
+      return;
+    }
     onInterrupt();
     dispatch({ type: "start" });
     const ticketId = ++attempt.current;
     setMetrics({});
     const current: Live = { startedAt: performance.now(), timers: [], bytes: 0 };
     live.current = current;
+    current.timers.push(window.setTimeout(() => {
+      if (attempt.current === ticketId && state.current.phase === "connecting") connectionLost();
+    }, 16_000));
     try {
       current.context = new AudioContext();
       void current.context.resume().catch(() => undefined);
@@ -182,6 +203,10 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
         const frame = message.data as ArrayBuffer;
         if (live.current !== current || current.closeRequested || socket.readyState !== WebSocket.OPEN ||
           current.bytes + frame.byteLength > maxBytes) return;
+        if (socket.bufferedAmount > ticket.sampleRate * 10) {
+          connectionLost();
+          return;
+        }
         socket.send(frame);
         current.bytes += frame.byteLength;
       };
@@ -212,7 +237,7 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
           ? "El servicio de voz rechazó la sesión por límite o créditos." : "El servicio de voz devolvió un error. Escribe tu instrucción." });
       };
       socket.onerror = socket.onclose = () => {
-        if (live.current === current && micOpen(state.current.phase)) dispatch({ type: "failure", message: "Se perdió la conexión con el servicio de voz." });
+        if (live.current === current) connectionLost();
       };
       // Control de silencio y duración máxima: el micrófono nunca queda abierto.
       current.timers.push(window.setTimeout(() => {
@@ -256,7 +281,7 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
 
   return (
     <section aria-labelledby={compact ? undefined : "vark-voice-title"} aria-label={compact ? "VARK Voice" : undefined}
-      className={compact ? "space-y-2 rounded-control bg-mist p-2.5" : "space-y-2 rounded-control bg-mist p-3"}>
+      className={compact ? "vark-voice-composer space-y-2" : "vark-voice-composer space-y-2 p-3"}>
       <p id="vark-voice-title" className={compact ? "sr-only" : "text-sm font-semibold text-action"}>VARK Voice</p>
       <div className="flex flex-wrap items-center gap-2">
         {listening ? (
@@ -266,8 +291,8 @@ export function VarkVoice({ business, speaks, reviewOpen, busy, playing, playbac
         ) : (
           <button type="button" onClick={begin} disabled={busy || reviewOpen || session.phase === "interpreting"}
             className={"ui-button ui-button-secondary " + (compact ? "min-h-11 px-3 py-2 text-xs" : "")} aria-describedby={compact ? undefined : "vark-voice-hint"}>
-            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <rect x="7" y="2" width="6" height="10" rx="3" /><path d="M4 9v1a6 6 0 0 0 12 0V9m-6 7v2m-3 0h6" />
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0V5Zm-3 6a6 6 0 0 0 12 0m-6 6v4m-3 0h6" />
             </svg>
             Hablar
           </button>
