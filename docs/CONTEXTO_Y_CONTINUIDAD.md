@@ -1044,3 +1044,12 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - Cuenta ficticia local para revisar el panel: `auditoria.diseno@example.test` en Supabase Local, con el negocio «Abarrotes La Estación».
 - Sugerencias sin aplicar: la barra lateral del enlace activo choca con la regla de Impeccable sobre barras laterales en cajas redondeadas, pero está documentada en `DESIGN.md`. También quedan sin aplicar los puntos finales en titulares, el número junto al icono en «Del adeudo al pago» y el segmento «Pagados» en menta, con contraste bajo como gráfico.
 - Rediseño formal y movimiento añadidos el mismo día: tipografía Source Serif 4 e IBM Plex Sans, tokens sobrios, doble regla contable en los totales y estructura de tabla tomada de «Invoice Table» de 21st.dev. Verificado con `tsc`, lint, contraste de foco, detector de Impeccable, sloplint (0 FAIL) y capturas a 1280 y 390 px. Pendiente: la advertencia 26b de sloplint es un falso positivo (`:active` vive en `app/motion.css`); el render de sloplint necesita `puppeteer-core`.
+
+## 2026-12-05 · Claude (Opus 5.5) · Pulido de la portada
+
+- Estado: cambios en `main` sin commit. Las ramas locales se rebasaron sobre `main` (`a9b9068`) antes de este trabajo y no se subieron a ningún remoto; `feat/portada-y-resumen` quedó igual a `main` por decisión del usuario (el commit original `60a42ea` sigue en `se7en19`).
+- Archivos: `app/page.tsx`, `app/globals.css`, `app/motion.css`, `components/ui/brand.tsx`, `DESIGN.md`, `docs/VARK_MOTION_SYSTEM.md`.
+- Pruebas: `tsc`, ESLint, sloplint de Hallmark (0 FAIL; 1 WARN F4 respondido en el sello), detector de Impeccable, contraste de foco y capturas con Playwright y Chromium, incluida la preferencia de movimiento reducido.
+- Herramientas: el render de sloplint necesita `HALLMARK_PUPPETEER` apuntando a un `puppeteer-core` fuera del proyecto; las capturas de antes y después están en `.hallmark/compare.html` (sin seguimiento en Git).
+- Texto: Humanizer reescribió las descripciones de los pasos 2 y 3 de «Del adeudo al pago»; el resto de la copia de la portada se conservó.
+- Pendiente: revisar el ritmo de las animaciones en un equipo lento y en Safari (el desenfoque usa `filter`); decidir si se hace commit de estos cambios en `main`.

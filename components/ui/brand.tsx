@@ -6,7 +6,7 @@ export function Brand({ inverse = false, className = "" }: { inverse?: boolean; 
         <span className="h-3.5 self-center rounded-full bg-current" />
         <span className="h-2.5 self-center rounded-full bg-current" />
       </span>
-      <span className={"whitespace-nowrap text-[1.1rem] tracking-[-0.01em] " + (inverse ? "text-paper" : "text-ink")}>
+      <span translate="no" className={"whitespace-nowrap text-[1.1rem] tracking-[-0.01em] " + (inverse ? "text-paper" : "text-ink")}>
         VARK <span className={inverse ? "text-on-dark" : "text-muted"}>AI</span>
       </span>
     </div>

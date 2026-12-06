@@ -15,6 +15,15 @@ El movimiento señala qué acaba de aparecer, qué control respondió y qué ope
 
 La curva `--motion-ease` es `cubic-bezier(0.22, 1, 0.36, 1)`. `vark-motion-enter` mueve 6 px un módulo nuevo. `vark-motion-page` usa solo opacidad para conservar la posición de acciones y campos. `vark-motion-stagger` limita la entrada a cuatro elementos. `vark-motion-chart` enfatiza la barra de distribución con escala y opacidad. Los números y las etiquetas se leen desde el inicio.
 
+### Portada
+
+La portada se ve una vez por visita, así que sus animaciones pueden durar más que las del panel. `.vark-landing` redefine los tokens solo cuando no se pide movimiento reducido: `--motion-fast` 200 ms, `--motion-smooth` 720 ms, `--motion-emphasis` 900 ms, `--motion-stagger` 90 ms y `--motion-travel` 14 px. La curva es la misma. El panel conserva los valores de la tabla anterior.
+
+- El texto del hero entra con `vark-rise`: sube 14 px mientras gana opacidad y pierde un desenfoque de 3 px.
+- El estado de cuenta llega después del texto, sus filas entran escalonadas y la doble regla se traza cuando ya entró la última fila. La secuencia dura unos 2.2 s, aunque el texto se lee mucho antes.
+- Al desplazar, `vark-reveal` usa `vark-settle`, que parte de 0.4 de opacidad para que el contenido se lea aunque no llegue a entrar en vista. Con `vark-reveal-late`, el segundo panel de una pareja llega un poco después que el primero.
+- Al pulsar «Ver cómo funciona», la página baja con suavidad hasta los pasos (`scroll-behavior: smooth`, solo en la portada).
+
 ## Componentes
 
 - `MotionAmount` recibe una cadena ya formateada. Cada cambio muestra inmediatamente el importe exacto y anima su énfasis. El cálculo permanece en el dominio y el árbol accesible conserva su región de anuncio.

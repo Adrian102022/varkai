@@ -2,7 +2,8 @@
  * paper: oklch(98.9% 0.002 160) · accent: oklch(41% 0.08 165) · display: Source Serif 4 · body: IBM Plex Sans · hero: split, statement · nav: kept · footer: kept · signature: estado de cuenta con doble regla contable bajo el total
  * axes: light/serif/chromatic-green · posture: split · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H3 E3 S3 R3 V3 · weakest: V, la marca (petróleo y verde) se conserva; la formalidad viene de serif, reglas finas y radios de 2 a 6 px */
-/* Hallmark · waive 26b · el estado :active de .ui-button vive en app/motion.css:74 · answered F4 · danger y xs son variantes de otra jerarquía, no un segundo primario */
+/* Hallmark · waive 26b · el botón «Crear cuenta» se encoge al presionarlo: su :active vive en app/motion.css · answered F4 · danger y xs son variantes de otra jerarquía; inverse es el primario sobre petróleo */
+/* Hallmark · redesign: polish (portada, 2026-12-05) · motion: tiempos de portada más largos en .vark-landing (app/motion.css); el panel conserva los suyos */
 @import "tailwindcss";
 
 @theme {
@@ -43,6 +44,7 @@
 
 @layer base {
   html, body { overflow-x: clip; }
+  html { scrollbar-color: var(--color-field) var(--color-canvas); }
 
   body {
     @apply bg-canvas text-ink;
@@ -195,6 +197,9 @@
   .ui-button-secondary:hover:not(:disabled) { background: var(--color-subtle); }
   .ui-button-danger { background: var(--color-warning); color: var(--color-paper); }
   .ui-button-danger:hover:not(:disabled) { background: var(--color-error-text); }
+  /* primario sobre superficies de petróleo: el verde de acción no se distingue del fondo */
+  .ui-button-inverse { background: var(--color-paper); color: var(--color-ink); }
+  .ui-button-inverse:hover:not(:disabled) { background: var(--color-mist); }
   .ui-button-ghost { color: var(--color-action); }
   .ui-button-ghost:hover:not(:disabled) { background: var(--color-mist); }
   .ui-button-xs:disabled { cursor: wait; opacity: 0.65; }

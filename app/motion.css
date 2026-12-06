@@ -121,6 +121,41 @@
     .vark-motion-stagger > :nth-child(4) { --motion-order: 3; }
     .vark-motion-stagger > :nth-child(n+5) { animation: none; }
 
+    /* La portada se ve una vez por visita y admite tiempos más largos que el panel.
+       Solo cambian los tokens dentro de .vark-landing; las clases y la curva son las mismas. */
+    .vark-landing {
+      --motion-fast: 200ms;
+      --motion-smooth: 720ms;
+      --motion-emphasis: 900ms;
+      --motion-stagger: 90ms;
+      --motion-travel: 14px;
+    }
+
+    html:has(.vark-landing) { scroll-behavior: smooth; }
+
+    /* el texto del hero se enfoca mientras sube; el estado de cuenta llega después, sin desenfoque */
+    .vark-landing .vark-motion-stagger > * { animation-name: vark-rise; }
+    .vark-landing .vark-hero-preview { animation-delay: calc(var(--motion-stagger) * 2); }
+    .vark-landing .vark-hero-preview .vark-motion-stagger > * {
+      animation-name: vark-enter;
+      animation-delay: calc((var(--motion-order, 0) + 4) * var(--motion-stagger));
+    }
+
+    /* la doble regla se traza cuando ya entró la última fila */
+    .vark-landing .ui-total::after {
+      animation-delay: calc(var(--motion-smooth) + var(--motion-stagger) * 6);
+    }
+
+    @supports (animation-timeline: view()) {
+      .vark-landing .vark-reveal {
+        animation-name: vark-settle;
+        animation-timing-function: var(--motion-ease);
+        animation-range: entry 0% cover 30%;
+      }
+
+      .vark-landing .vark-reveal-late { animation-range: entry 12% cover 40%; }
+    }
+
     .vark-nav-link[aria-current="page"]::after {
       animation: vark-nav-indicator var(--motion-normal) var(--motion-ease);
     }
@@ -193,6 +228,17 @@
 @keyframes vark-enter {
   from { opacity: 0.72; translate: 0 var(--motion-travel); }
   to { opacity: 1; translate: none; }
+}
+
+@keyframes vark-rise {
+  from { opacity: 0; translate: 0 var(--motion-travel); filter: blur(3px); }
+  to { opacity: 1; translate: none; filter: none; }
+}
+
+/* al desplazar, el contenido parte de 0.4 de opacidad para que se lea aunque no entre en vista */
+@keyframes vark-settle {
+  from { opacity: 0.4; translate: 0 var(--motion-travel); filter: blur(2px); }
+  to { opacity: 1; translate: none; filter: none; }
 }
 
 @keyframes vark-exit {
