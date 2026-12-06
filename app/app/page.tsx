@@ -50,7 +50,7 @@ export default async function AppPage({
     <WorkspaceShell activePage="resumen" businessId={active.business.id} businessName={active.business.name}>
       <PageHeader title="Resumen de cobranza" description="Consulta tus saldos, vencimientos y últimos movimientos."
         actions={memberships.length > 1 && <BusinessSelector memberships={memberships} activeId={active.business.id} pathname="/app" />}>
-        <p className="mt-1.5 text-xs text-muted [overflow-wrap:anywhere]">{roles[active.role]}
+        <p className="mt-1.5 flex flex-wrap gap-x-3 text-xs text-muted [overflow-wrap:anywhere]">{roles[active.role]}
           <Suspense><DashboardAccount supabase={supabase} user={user} /></Suspense>
         </p>
       </PageHeader>
@@ -78,7 +78,7 @@ type WorkspaceSession = Awaited<ReturnType<typeof requireWorkspaceUser>>;
 
 async function DashboardAccount({ supabase, user }: WorkspaceSession) {
   const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
-  return <>{" · " + (profile?.full_name || user.email || "Tu cuenta")}</>;
+  return <span>{profile?.full_name || user.email || "Tu cuenta"}</span>;
 }
 
 async function DashboardBody({ supabase, businessId }: { supabase: WorkspaceSession["supabase"]; businessId: string }) {
@@ -103,14 +103,14 @@ async function DashboardBody({ supabase, businessId }: { supabase: WorkspaceSess
           <div className="ui-surface min-w-0 bg-ink p-4 text-paper sm:p-5">
             <dl>
               <div>
-                <dt className="text-sm font-semibold text-on-dark">Saldo total pendiente</dt>
-                <dd className="mt-1 text-[clamp(1.8rem,1.35rem+1.8vw,3.1rem)] leading-tight font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]">
-                  <MotionAmount value={summary ? mxn(summary.total_pending) : "—"} />
+                <dt className="text-sm text-on-dark">Saldo total pendiente</dt>
+                <dd className="mt-1 text-[clamp(1.8rem,1.35rem+1.8vw,3.1rem)] leading-tight tabular-nums [overflow-wrap:anywhere]">
+                  <span className="ui-total font-display"><MotionAmount value={summary ? mxn(summary.total_pending) : "—"} /></span>
                 </dd>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2 border-t border-on-dark/25 pt-3">
-                <div><dt className="text-xs text-on-dark">Clientes con saldo</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums">{customers ?? "—"}</dd></div>
-                <div><dt className="text-xs text-on-dark">Abonos en 7 días</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums">{recentPayments ?? "—"}</dd></div>
+                <div><dt className="text-xs text-on-dark">Clientes con saldo</dt><dd className="mt-0.5 text-lg font-medium tabular-nums">{customers ?? "—"}</dd></div>
+                <div><dt className="text-xs text-on-dark">Abonos en 7 días</dt><dd className="mt-0.5 text-lg font-medium tabular-nums">{recentPayments ?? "—"}</dd></div>
               </div>
             </dl>
           </div>
@@ -135,13 +135,13 @@ async function DashboardBody({ supabase, businessId }: { supabase: WorkspaceSess
             {noBalance ? (
               <>
                 <button type="button" disabled aria-describedby="payment-unavailable" className="ui-button ui-button-secondary w-full justify-start px-2 text-left disabled:cursor-not-allowed disabled:opacity-75 sm:px-4">
-                  <span aria-hidden="true" className="w-5 text-center">↓</span> Registrar abono
+                  <WorkspaceGlyph name="abono" /> Registrar abono
                 </button>
                 <p id="payment-unavailable" className="mt-1 px-1 text-xs text-muted">Disponible cuando haya saldo pendiente.</p>
               </>
             ) : (
               <Link href={abonoUrl} className="ui-button ui-button-secondary h-full w-full justify-start px-2 text-left sm:px-4">
-                <span aria-hidden="true" className="w-5 text-center">↓</span> Registrar abono
+                <WorkspaceGlyph name="abono" /> Registrar abono
               </Link>
             )}
           </div>

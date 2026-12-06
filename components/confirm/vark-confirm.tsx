@@ -80,7 +80,7 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
       <div className="flex h-full w-full flex-col">
         <header className="shrink-0 border-b border-on-dark/20">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <span className="flex shrink-0 items-center gap-2 text-sm font-bold">
+            <span className="flex shrink-0 items-center gap-2 text-sm font-semibold">
               <span aria-hidden="true" className="grid size-8 place-items-center rounded-control bg-mint text-ink">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m12 3 7 3v5c0 4.7-3 7.5-7 10-4-2.5-7-5.3-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" />
@@ -104,7 +104,7 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
               </h2>
               <p id={detailId} className="max-w-[42ch] text-sm leading-relaxed text-on-dark sm:text-base">Revisa el efecto de la operación antes de autorizarla.</p>
               <div className="border-y border-on-dark/25 py-3 sm:py-5">
-                {offer.amount && <p className="text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-tight font-semibold tracking-tight text-mint tabular-nums [overflow-wrap:anywhere]">{mxn(offer.amount)}</p>}
+                {offer.amount && <p className="text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-tight font-semibold text-mint tabular-nums [overflow-wrap:anywhere]">{mxn(offer.amount)}</p>}
                 <p className="text-base text-paper [overflow-wrap:anywhere]">{offer.concept}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">

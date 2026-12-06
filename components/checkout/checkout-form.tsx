@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -21,7 +22,7 @@ const blank = { concept: "", unit_price: "", quantity: "1" };
 function CheckoutTotal({ total, className }: { total: bigint | null; className: string }) {
   return <div className={"min-w-0 rounded-panel bg-ink p-4 text-paper " + className}>
     <h2 className="text-sm font-semibold text-on-dark">Total de la operación</h2>
-    <p aria-live="polite" className="text-2xl font-semibold tracking-tight text-mint tabular-nums [overflow-wrap:anywhere] xl:mt-1 xl:text-3xl"><MotionAmount value={total === null ? "—" : moneyFromCents(total)} /></p>
+    <p aria-live="polite" className="text-2xl font-semibold text-mint tabular-nums [overflow-wrap:anywhere] xl:mt-1 xl:text-3xl"><MotionAmount value={total === null ? "—" : moneyFromCents(total)} /></p>
   </div>;
 }
 
@@ -115,8 +116,8 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
     return (
       <SectionCard className="vark-motion-enter ui-elevated max-w-3xl">
         <header className="rounded-t-[inherit] border-b border-line bg-receipt p-4 sm:p-6">
-          <h2 ref={reviewHeading} tabIndex={-1} className="text-xl font-semibold tracking-tight">Revisa la operación</h2>
-          <p className="mt-1 text-sm text-muted">{checkoutMethods[review.modality]} · {customers.find(customer => customer.id === review.clientId)?.name ?? "Sin cliente"}</p>
+          <h2 ref={reviewHeading} tabIndex={-1} className="font-display text-2xl font-medium">Revisa la operación</h2>
+          <p className="mt-1 text-sm text-muted">{checkoutMethods[review.modality]}, {customers.find(customer => customer.id === review.clientId)?.name ?? "Sin cliente"}</p>
         </header>
         <ul className="divide-y divide-line px-4 sm:px-6" aria-label="Conceptos a confirmar">
           {review.items.map((line, index) => (
@@ -129,8 +130,8 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
         <div className="space-y-2 border-t border-line p-4 sm:p-6">
           <p className="flex flex-wrap items-baseline justify-between gap-2 rounded-control bg-mist px-4 py-3 font-semibold"><span>Total</span><strong className="text-xl text-action tabular-nums">{moneyFromCents(review.total)}</strong></p>
           {review.received !== null ? (
-            <p className="text-sm text-muted">Recibido {moneyFromCents(review.received)} · Cambio <strong className="text-ink">{moneyFromCents(review.received - review.total)}</strong></p>
-          ) : <p className="text-sm text-muted">Vencimiento <time dateTime={review.dueDate ?? undefined}>{review.dueDate}</time> · Quedará como saldo por cobrar.</p>}
+            <p className="text-sm text-muted">Recibido {moneyFromCents(review.received)}, cambio <strong className="text-ink">{moneyFromCents(review.received - review.total)}</strong></p>
+          ) : <p className="text-sm text-muted">Vencimiento <time dateTime={review.dueDate ?? undefined}>{review.dueDate}</time>. Quedará como saldo por cobrar.</p>}
           {review.notes && <p className="whitespace-pre-wrap text-sm text-muted [overflow-wrap:anywhere]">{review.notes}</p>}
           <form action={action} aria-busy={pending || Boolean(receipt)} className="space-y-3 pt-2">
             <input type="hidden" name="modality" value={review.modality} />
@@ -164,7 +165,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
       <CheckoutTotal total={total} className="flex flex-wrap items-baseline justify-between gap-2 min-[72rem]:hidden" />
       <SectionCard>
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-4 sm:px-6">
-          <h2 className="text-lg font-semibold tracking-tight">Conceptos</h2>
+          <h2 className="font-display text-xl font-medium">Conceptos</h2>
           <span className="text-sm text-muted">{lines.length} {lines.length === 1 ? "concepto" : "conceptos"}</span>
         </header>
         <div ref={lineList} className="divide-y divide-line">
@@ -211,7 +212,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
             pendingFocus.current = id;
             setValidation("");
             setRows(current => [...current, { id, ...blank }]);
-          }} className="ui-button ui-button-secondary"><span aria-hidden="true">+</span> Agregar concepto</button>
+          }} className="ui-button ui-button-secondary"><WorkspaceGlyph name="nuevo" size={16} /> Agregar concepto</button>
         </div>
       </SectionCard>
 
@@ -223,7 +224,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
             {(Object.entries(checkoutMethods) as [CheckoutMethod, string][]).map(([value, label]) => (
               <label key={value} className="min-w-0">
                 <input type="radio" name="checkout-mode" value={value} checked={method === value} onChange={() => { setMethod(value); setValidation(""); }} className="peer sr-only" />
-                <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-field px-1 text-center text-sm font-semibold hover:bg-subtle peer-checked:border-action peer-checked:bg-mist peer-checked:text-action peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action">{label}</span>
+                <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-field px-1 text-center text-sm font-semibold vark-row hover:bg-subtle peer-checked:border-action peer-checked:bg-mist peer-checked:text-action peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action">{label}</span>
               </label>
             ))}
           </div>

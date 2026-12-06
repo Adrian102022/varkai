@@ -54,7 +54,7 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold tracking-tight">VARK Pay</h3>
+      <h3 className="font-display text-xl font-medium">VARK Pay</h3>
       {live
         ? <p className="ui-alert bg-info-bg text-info-text">Cobro real con CoDi. El dinero llega a la cuenta autorizada del negocio cuando el cliente paga.</p>
         : <p className="ui-alert bg-warning-bg text-warning-ink">Simulación local · Sin operaciones bancarias</p>}

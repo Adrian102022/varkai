@@ -1030,3 +1030,26 @@ Ver documentación oficial de Next.js en [Server Actions](https://nextjs.org/doc
 - La rama local `main` y el repositorio autorizado `Adrian102022/varkai` estaban vacíos al iniciar. Se verificó el permiso de escritura de la cuenta autenticada. El control del remoto se hace mediante `origin/main`.
 - Se revisó el inventario del primer commit, incluida la documentación comprimida. `.gitignore` excluye dependencias, compilaciones, entornos locales y formatos habituales de credenciales. `.env.example` conserva las variables requeridas con ejemplos ficticios o vacíos.
 - La publicación reúne el código, migraciones, pruebas, documentación y activos del espacio de trabajo. Los pendientes funcionales siguen registrados en la corrección de inicio y VARK Confirm.
+
+## 2026-12-02 · Codex · Ponytail en el entorno local
+
+- Se instaló Ponytail 5.3.3 en el perfil local de Codex. `~/.codex/AGENTS.md` indica que se aplique en modo `full` antes de escribir o editar código. `~/.codex/hooks.json` ejecuta `hooks/ponytail-before-code.cjs` antes de Bash y de los parches. El script carga las instrucciones de la versión instalada.
+- Codex reconoció y habilitó los tres hooks del plugin y el hook nuevo. En una sesión temporal se verificó la carga al iniciar, la ejecución de `PreToolUse` y la creación de un archivo de prueba mediante parche y Bash. Los hooks anteriores conservaron su configuración.
+- En el repositorio se actualizaron este registro y el historial. Al actualizar Ponytail, revisar la ruta de la versión en el script y verificar los hooks de nuevo. Los pendientes funcionales del proyecto siguen en las secciones anteriores.
+
+## 2026-12-04 · Claude (Opus 5.5) · Auditoría de diseño
+
+- Rama `design/auditoria-unslop-impeccable`, pendiente de revisión del usuario antes de integrarla en `main`.
+- Archivos: `app/globals.css`, `components/ui/workspace-glyph.tsx`, `app/app/page.tsx`, `components/dashboard/collection-panels.tsx`, `app/app/{clientes,adeudos,acuerdos}/page.tsx`, `components/checkout/checkout-form.tsx`.
+- Cuenta ficticia local para revisar el panel: `auditoria.diseno@example.test` en Supabase Local, con el negocio «Abarrotes La Estación».
+- Sugerencias sin aplicar: la barra lateral del enlace activo choca con la regla de Impeccable sobre barras laterales en cajas redondeadas, pero está documentada en `DESIGN.md`. También quedan sin aplicar los puntos finales en titulares, el número junto al icono en «Del adeudo al pago» y el segmento «Pagados» en menta, con contraste bajo como gráfico.
+- Rediseño formal y movimiento añadidos el mismo día: tipografía Source Serif 4 e IBM Plex Sans, tokens sobrios, doble regla contable en los totales y estructura de tabla tomada de «Invoice Table» de 21st.dev. Verificado con `tsc`, lint, contraste de foco, detector de Impeccable, sloplint (0 FAIL) y capturas a 1280 y 390 px. Pendiente: la advertencia 26b de sloplint es un falso positivo (`:active` vive en `app/motion.css`); el render de sloplint necesita `puppeteer-core`.
+
+## 2026-12-05 · Claude (Opus 5.5) · Pulido de la portada
+
+- Estado: cambios en `main` sin commit. Las ramas locales se rebasaron sobre `main` (`a9b9068`) antes de este trabajo y no se subieron a ningún remoto; `feat/portada-y-resumen` quedó igual a `main` por decisión del usuario (el commit original `60a42ea` sigue en `se7en19`).
+- Archivos: `app/page.tsx`, `app/globals.css`, `app/motion.css`, `components/ui/brand.tsx`, `DESIGN.md`, `docs/VARK_MOTION_SYSTEM.md`.
+- Pruebas: `tsc`, ESLint, sloplint de Hallmark (0 FAIL; 1 WARN F4 respondido en el sello), detector de Impeccable, contraste de foco y capturas con Playwright y Chromium, incluida la preferencia de movimiento reducido.
+- Herramientas: el render de sloplint necesita `HALLMARK_PUPPETEER` apuntando a un `puppeteer-core` fuera del proyecto; las capturas de antes y después están en `.hallmark/compare.html` (sin seguimiento en Git).
+- Texto: Humanizer reescribió las descripciones de los pasos 2 y 3 de «Del adeudo al pago»; el resto de la copia de la portada se conservó.
+- Pendiente: revisar el ritmo de las animaciones en un equipo lento y en Safari (el desenfoque usa `filter`); decidir si se hace commit de estos cambios en `main`.

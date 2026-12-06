@@ -100,7 +100,7 @@ function QrControls({ source, simulated, amount, concept }: { source: string; si
         </form>
         <div className="mx-auto flex max-w-xl flex-col items-center gap-3 px-5 pb-8 text-center">
           {simulated && <span className="rounded-control bg-warning-bg px-3 py-1 text-sm font-semibold text-warning-ink">Simulación · No pagable</span>}
-          <h2 id="vark-counter-amount" className="text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">{amount}</h2>
+          <h2 id="vark-counter-amount" className="text-5xl font-medium tabular-nums sm:text-6xl">{amount}</h2>
           <p className="max-w-full break-words text-lg font-medium">{concept}</p>
           <div className="w-full max-w-[min(24rem,52dvh)] bg-white">
             <QrImage source={source} simulated={simulated} />
@@ -179,7 +179,7 @@ export function PayPanel({ request, attempt, presentation, source }: {
         <div className={"min-w-0 space-y-4 " + (showQr ? "md:col-start-2 md:row-start-1" : "")}>
           <header className="rounded-panel bg-ink p-4 text-paper sm:p-5">
             <h2 className="text-base font-semibold">VARK Pay <span className="ml-1 text-sm font-medium text-on-dark">· {payChannels[channel]}</span></h2>
-            <p className="mt-2 text-4xl font-semibold tracking-tight text-mint tabular-nums [overflow-wrap:anywhere]">{amount}</p>
+            <p className="mt-2 text-4xl font-semibold text-mint tabular-nums [overflow-wrap:anywhere]">{amount}</p>
             <p className="mt-1 text-sm text-on-dark [overflow-wrap:anywhere]">{concept}</p>
           </header>
           {simulated && <p className="ui-alert bg-warning-bg text-warning-ink">Simulación · Sin validez bancaria</p>}

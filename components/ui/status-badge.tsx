@@ -9,5 +9,5 @@ const tones = {
 };
 
 export function StatusBadge({ children, tone = "neutral" }: { children: ReactNode; tone?: keyof typeof tones }) {
-  return <span className={"inline-flex min-h-6 w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-none font-semibold " + tones[tone]}>{children}</span>;
+  return <span className={"inline-flex min-h-6 w-fit items-center gap-1.5 rounded-[2px] px-2 py-1 text-xs leading-none font-medium " + tones[tone]}>{children}</span>;
 }

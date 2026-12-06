@@ -44,7 +44,7 @@ export async function CustomerDebts({ supabase, businessId, customer, edit, remo
         <div className="flex flex-col gap-4 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
           <dl className="min-w-0 rounded-control bg-mist px-4 py-3 sm:min-w-52">
             <dt className="text-sm font-medium text-muted">Saldo pendiente</dt>
-            <dd className="mt-1 text-2xl font-semibold tracking-tight text-action tabular-nums [overflow-wrap:anywhere]">{overview.data ? mxn(overview.data.total_pending) : "—"}</dd>
+            <dd className="mt-1 text-2xl font-semibold text-action tabular-nums [overflow-wrap:anywhere]">{overview.data ? mxn(overview.data.total_pending) : "—"}</dd>
           </dl>
           <div className="space-y-1 text-sm text-muted">
             <p>Alta <time dateTime={customer.created_at}>{financialDate(customer.created_at)}</time></p>
@@ -56,8 +56,8 @@ export async function CustomerDebts({ supabase, businessId, customer, edit, remo
 
       <SectionCard>
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-6">
-          <h2 className="text-lg font-semibold tracking-tight">Historial de adeudos</h2>
-          {visibleGroups.length > 0 && <Link href={debtUrl(businessId, scope)} className="ui-button ui-button-ghost">Ver todos <span aria-hidden="true">→</span></Link>}
+          <h2 className="font-display text-xl font-medium">Historial de adeudos</h2>
+          {visibleGroups.length > 0 && <Link href={debtUrl(businessId, scope)} className="ui-button ui-button-ghost">Ver todos</Link>}
         </header>
         {visibleGroups.length > 0 ? (
           <div className="divide-y divide-line">
