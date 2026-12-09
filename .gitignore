@@ -15,6 +15,7 @@ npm-debug.log*
 /scripts/benchmark/results/glm-primary-eval.json
 .env*
 !.env.example
+!/.env.aws.example
 .npmrc
 .netrc
 .aws/

@@ -850,3 +850,14 @@ npm run build         # ✅ Producción compilada correctamente
 - Integró los PR #11 y #12 en la rama de publicación. Conservó el panel vigente y ajustó la portada, el SEO y sus transiciones. Corrigió el icono de Acuerdos y preservó los hashes históricos del benchmark. Preparó el origen HTTPS de Auth y acotó el trazado SSR a los audios pregrabados.
 - Pasaron TypeScript, ESLint, build, contraste de paletas, 203 pruebas automatizadas, 14 suites SQL, Auth y aislamiento multiempresa, y 16 casos de Pey y Verify simulados. Chrome validó la portada en cinco anchos, el foco y el movimiento reducido, y el micrófono simulado en escritorio y móvil.
 - Gitleaks completó el escaneo de publicación tras verificar dos falsos positivos históricos. Quedó documentado el aviso moderado de `uuid` en Vosk. La guía cubre Amplify Gen 3, variables de entorno, Auth, webhook y recuperación. [Guía de despliegue](AWS_AMPLIFY_DEPLOYMENT.md)
+
+## 2026-12-09 · Codex · Auditoría de variables de Amplify Gen 3
+
+- Añadió `.env.aws.example` con los campos públicos ficticios, seis Secrets sin valores y CoDi real desactivado. Documentó las variables requeridas, remotas, opcionales y heredadas, y los alcances de build y ejecución. [Matriz de variables](AWS_AMPLIFY_DEPLOYMENT.md#variables-de-entorno)
+- Pasaron 57 pruebas locales, el build sin credenciales de integración y el control del bundle. El servidor leyó un secreto ficticio al arrancar y rechazó la firma de prueba antes de contactar con Pey o Supabase. `.env.local` quedó intacto. La comprobación de inyección en el entorno de Amplify sigue pendiente.
+
+## 2026-12-09 · Codex · Verificación previa de Supabase remoto
+
+- Comprobó la identidad del origen mediante Auth y JWKS. La clave publicable fue aceptada. El acceso administrativo de la Data API devolvió 401 y el conector denegó el catálogo e historial. Nueve relaciones esperadas no se resolvieron en la Data API.
+- Verificó 29 migraciones, un dry-run local sin pendientes, 14 suites SQL y 203 pruebas de Node.js en Supabase aislado. La publicación local de Realtime carece de las tablas de Cobros.
+- Preparó la secuencia de comparación, dry-run, aplicación y verificación posterior. La comparación de catálogo y el dry-run remotos quedan pendientes de acceso autorizado. [Diagnóstico de Supabase remoto](SUPABASE_REMOTE_READINESS.md)

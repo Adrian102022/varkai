@@ -15,23 +15,59 @@ npx tsc --noEmit
 
 ## Variables de entorno
 
-Configura las variables públicas antes de compilar. Next.js puede incorporarlas al JavaScript del navegador. Guarda los valores privados en el gestor de secretos del entorno de ejecución y consérvalos fuera del repositorio, del bundle y de los artefactos públicos. [Variables y secretos de Gen 3](https://docs.aws.amazon.com/amplify/latest/userguide/environment-secrets.html)
+El inventario cubre las 27 variables de desarrollo y las adicionales que reconoce la aplicación. El archivo [`.env.aws.example`](../.env.aws.example) usa marcadores ficticios. El perfil inicial mantiene desactivados el piloto CoDi y los proveedores de IA y voz externos. Para usar el MVP completo, configura el secreto administrativo de Supabase aunque Intelligence permanezca en modo determinista.
 
-| Alcance | Variables | Cuándo configurarlas |
+### Compilación y servidor
+
+- Configura cada entorno (`preview` y `production`) por separado. Los tres nombres `NEXT_PUBLIC_*` se fijan al compilar con Next.js y se usan también en el servidor. Cambiar el dominio o el proyecto de Supabase requiere recompilar. [Variables de entorno en Next.js](https://nextjs.org/docs/app/guides/environment-variables)
+- Usa variables normales para ajustes sin credenciales y **Secret** para las seis credenciales de la tabla. VARK AI las lee con `process.env` en el servidor Next.js. En Gen 3 ambos tipos requieren alcance `ALL` para llegar a Next.js. `BACKEND` las reserva al backend administrado por Amplify y excluye tanto el build como Next.js en ejecución. [Alcances de variables de Amplify Gen 3](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/var/set.html) · [Secretos en Gen 3](https://docs.aws.amazon.com/amplify/latest/userguide/environment-secrets.html)
+- Un build gestionado por Amplify recibe también los secretos `ALL`. El build de VARK AI solo necesita las variables públicas. Si se compila en CI y se publica el artefacto precompilado, `var download` deja vacíos los secretos y Amplify los entrega al servidor al desplegar. Configura los secretos directamente en Amplify, fuera de `.env.production`, del repositorio y del bundle. [Build en Amplify o CI](https://docs.aws.amazon.com/amplify/latest/userguide/build-with-amplifygen3-github-actions.html)
+
+| Variable | Tipo y fase de consumo | Configuración para AWS |
 | --- | --- | --- |
-| Público | `NEXT_PUBLIC_SITE_URL` | Origen HTTPS de la aplicación para metadatos, sitemap, registro y recuperación. Actualiza y recompila si cambia el dominio. |
-| Público | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Conexión de Auth y PostgREST. Usa la clave publicable del proyecto autorizado. |
-| Secreto | `SUPABASE_SERVICE_ROLE_KEY` | Servidor. Lo requieren operaciones administrativas de pagos y verificación. |
-| Secretos | `PEY_API_KEY`, `PEY_WEBHOOK_SECRET` | Servidor. Solo para la integración con Pey cuando se autorice. |
-| Secretos | `OPENROUTER_API_KEY`, `ELEVENLABS_API_KEY`, `CARTESIA_API_KEY` | Servidor. Solo para proveedores habilitados de Intelligence o Voice. |
-| Configuración de servidor | `PAYMENT_PROVIDER`, `PEY_LIVE_PAYMENTS_ENABLED`, `PEY_API_BASE_URL`, `PEY_RECEIVING_ACCOUNT_MODE`, `PEY_BANK_ACCOUNT_ID`, `PEY_PILOT_BUSINESS_ID`, `PEY_PILOT_MAX_AMOUNT`, `PEY_QR_EXPIRATION_SECONDS` | Deja los cobros reales deshabilitados para la primera prueba. La cuenta receptora y el negocio piloto se configuran en el servidor. |
-| Configuración de servidor | `VARK_AI_PROVIDER`, `VARK_AI_MODE`, `VARK_AI_MODEL`, `VARK_AI_MONTHLY_BUDGET_USD`, `OPENROUTER_BASE_URL` | El procesamiento determinista se puede evaluar con el proveedor externo apagado. El modo shadow se usa con casos ficticios. |
-| Configuración de servidor | `VARK_VOICE_ENABLED`, `CARTESIA_STT_MODEL`, `CARTESIA_LANGUAGE`, `CARTESIA_TTS_MODEL`, `CARTESIA_VOICE_ID`, `ELEVENLABS_MODEL_ID`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_OUTPUT_FORMAT` | Habilita Voice y ajusta modelos solo cuando el entorno cuente con las integraciones autorizadas. |
-| Solo desarrollo local | `VARK_DEV_TUNNEL_HOST`, `VARK_VERIFY_LOCAL` | Deja el túnel sin configurar y la simulación local desactivada en Amplify. |
+| `NEXT_PUBLIC_SITE_URL` | Pública · build y servidor | Obligatoria para URLs canónicas, sitemap y enlaces de Auth. Define el origen HTTPS del entorno, sin ruta. Falta en la configuración local auditada. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Pública · build, navegador y servidor | Obligatoria. Sustituye el origen loopback por la Project URL HTTPS del Supabase remoto autorizado. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Pública · build, navegador y servidor | Obligatoria. Usa la clave `sb_publishable_…` del mismo proyecto remoto. El código exige ese prefijo. |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Secret** · servidor | Necesaria para turnos de Intelligence, propuestas de Confirm, Voice de servidor y Pey/Verify. Conserva el nombre y usa una clave privilegiada moderna `sb_secret_…` del mismo proyecto. El valor local tiene formato JWT heredado. |
+| `VARK_AI_MODE` | Normal · servidor | `deterministic` para el despliegue base. `glm` habilita el respaldo externo tras la interpretación local. Reserva `shadow` para el laboratorio. |
+| `OPENROUTER_API_KEY` | **Secret** · servidor | Obligatoria solo con OpenRouter en modo `glm`. Usa una credencial autorizada para ese entorno. |
+| `OPENROUTER_BASE_URL` | Normal · servidor | Opcional si se usa el valor por defecto. El adaptador acepta `https://openrouter.ai/api/v1`. |
+| `VARK_AI_PROVIDER` | Normal · servidor | Opcional. El valor admitido en modo `glm` es `openrouter`. |
+| `VARK_AI_MODEL` | Normal · servidor | Opcional. El código admite `z-ai/glm-5.3-flash`. |
+| `VARK_AI_MONTHLY_BUDGET_USD` | Normal · servidor | Opcional. Número mayor que cero y hasta 1. Valor por defecto 1. |
+| `PAYMENT_PROVIDER` | Normal · servidor | `none` en el despliegue base. `pey` para un piloto autorizado. |
+| `PEY_LIVE_PAYMENTS_ENABLED` | Normal · servidor | `0` en el despliegue base. `1` permite cobros reales si también se selecciona Pey y pasa la configuración. |
+| `PEY_API_KEY` | **Secret** · servidor | Obligatoria para el piloto y las consultas autenticadas a Pey. Usa la credencial de la integración autorizada. |
+| `PEY_WEBHOOK_SECRET` | **Secret** · servidor | Obligatorio para validar la firma del webhook existente. Conservar la asociación con la API key y el destino autorizados. |
+| `PEY_API_BASE_URL` | Normal · servidor | Opcional. Único origen admitido `https://api.pey.mx`. |
+| `PEY_RECEIVING_ACCOUNT_MODE` | Normal · servidor | `explicit` por defecto. Usa `api_key_default` solo con la cuenta CoDi vinculada en Pey. |
+| `PEY_BANK_ACCOUNT_ID` | Normal privada · servidor | ULID obligatorio en modo `explicit`. Omite en `api_key_default`. Identificador bancario. Se puede marcar Secret para limitar su visibilidad en consola. |
+| `PEY_PILOT_BUSINESS_ID` | Normal privada · servidor | UUID obligatorio para el piloto. Debe pertenecer al negocio autorizado del Supabase remoto. |
+| `PEY_QR_EXPIRATION_SECONDS` | Normal · servidor | Opcional. El piloto solo admite `360`. |
+| `PEY_PILOT_MAX_AMOUNT` | Normal · servidor | Opcional. El piloto solo admite `0.01` MXN. |
+| `VARK_VOICE_ENABLED` | Normal · servidor | `0` en el perfil base. `1` habilita Web Speech/Vosk y los proveedores con credenciales válidas. El dictado local del navegador puede operar sin Cartesia. |
+| `CARTESIA_API_KEY` | **Secret** · servidor | Obligatoria si se ofrece reconocimiento externo por Cartesia. Usa una credencial de Cartesia para ese entorno y configura el secreto administrativo de Supabase para sus reservas de uso. |
+| `CARTESIA_STT_MODEL` | Normal · servidor | Opcional. El modelo de streaming admitido es `ink-2`. El código fija `ink-whisper` para el respaldo por lote. |
+| `CARTESIA_LANGUAGE` | Normal · servidor | Opcional. `es` por defecto. El código también acepta `es-MX` o `es_MX`. |
+| `ELEVENLABS_API_KEY` | **Secret** · servidor | Obligatoria para síntesis dinámica. Usa una credencial autorizada y configura el secreto administrativo de Supabase para sus reservas de uso. Las frases pregrabadas pueden reutilizarse sin esta clave. |
+| `ELEVENLABS_VOICE_ID` | Normal · servidor | Opcional. Usa el valor por defecto del código o una voz autorizada para la cuenta. |
+| `ELEVENLABS_MODEL_ID` | Normal · servidor | Opcional. El valor por defecto es `eleven_multilingual_v2`. |
+| `ELEVENLABS_OUTPUT_FORMAT` | Normal · servidor | Opcional. El valor por defecto es `mp3_44100_128`. |
+| `CARTESIA_TTS_MODEL` | Legado · lector de configuración del servidor | Omite. El lector aún lo valida, pero la síntesis de la aplicación va por ElevenLabs. Un valor inválido puede deshabilitar STT de Cartesia. |
+| `CARTESIA_VOICE_ID` | Legado · lector de configuración del servidor | Omite. El lector aún valida el UUID, pero no lo usa para reproducir las respuestas. |
+| `FREELLMAPI_API_KEY` | Solo benchmark · Secret si permanece en el laboratorio | Omite en AWS. La aplicación no lee esta clave. |
+| `FREELLMAPI_BASE_URL` | Solo benchmark · loopback | Omite en AWS. Los scripts locales conservan su endpoint. Si se activa IA externa en la aplicación, usa OpenRouter. |
+| `VARK_DEV_TUNNEL_HOST` | Solo desarrollo · configuración de Next y servidor | Omite en AWS. El dominio HTTPS de Amplify sustituye el túnel en `NEXT_PUBLIC_SITE_URL`. |
+| `VARK_VERIFY_LOCAL` | Solo desarrollo · servidor | Omite en AWS o fija `0`. La simulación requiere desarrollo y Supabase loopback. |
+| `NODE_ENV` | Gestionada por Next.js · build y servidor | `next build` y `next start` usan producción automáticamente. No se necesita una entrada en la plantilla. |
 
-La vista previa usa un dominio HTTPS y un proyecto Supabase autorizado. Las URLs `localhost` y `127.0.0.1` del código cubren el desarrollo y casos de prueba. Revisa el origen final de registro y recuperación antes de abrir el panel a usuarios.
+La clave publicable y la Secret key deben corresponder al mismo proyecto Supabase. Supabase está retirando las claves JWT heredadas. El cliente administrativo de VARK conserva el nombre `SUPABASE_SERVICE_ROLE_KEY` y pasa su valor al SDK de Supabase. [Tipos de claves de Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
+
+Vosk y Web Speech no requieren variables adicionales. Vosk descarga el modelo fijado por la aplicación. La confirmación y recuperación de Auth usan el origen de Supabase y la Site URL del entorno.
 
 ## Supabase Auth
+
+Antes de la primera vista previa, completa el [diagnóstico y procedimiento de Supabase remoto](SUPABASE_REMOTE_READINESS.md).
 
 1. Confirma el proyecto y el estado de sus migraciones antes de habilitar escritura. Revisa RLS y prueba el aislamiento entre dos negocios con cuentas ficticias.
 2. Configura **Site URL** con el origen HTTPS que corresponda al entorno. Permite la ruta exacta `/auth/confirm` en **Redirect URLs** para ese dominio. Usa un proyecto de prueba separado si la vista previa necesita un dominio distinto del origen canónico.

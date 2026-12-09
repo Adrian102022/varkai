@@ -1,5 +1,7 @@
 # VARK AI y continuidad del proyecto
 
+**Último relevo (9 de diciembre de 2026).** Codex auditó las variables de Amplify Gen 3 y preparó la plantilla de producción en el checkout de `release/aws-amplify`. [Matriz de configuración](AWS_AMPLIFY_DEPLOYMENT.md#variables-de-entorno)
+
 **Relevo del 6 de diciembre de 2026.** Codex amplió el asistente flotante de `codex/integracion-final` y añadió el acceso directo al micrófono con revisión del dictado. [Asistente flotante](#2026-12-06--codex--asistente-flotante-y-micrófono-directo).
 
 En el relevo anterior, Codex incorporó Web Speech y Vosk a VARK Voice, con Cartesia como opción configurada. [Prompt 025](#2026-12-06--codex--prompt-025--reconocimiento-de-voz).
@@ -1617,3 +1619,16 @@ Los cambios abarcan `app/`, `components/`, `lib/`, activos de `public/`, scripts
 - Validación con Node.js 24.21.0 y un stack Supabase local aislado con migraciones y datos ficticios. Pasaron TypeScript, ESLint, la compilación de producción de Next.js 16.4.6, 203 pruebas de Node.js, 14 suites SQL, el flujo de registro, correo y aislamiento de dos negocios, 16 casos del webhook de Pey y Verify, y el contraste de las paletas. Chrome validó la portada en cinco anchos, el foco y el movimiento reducido, y el micrófono simulado en escritorio y móvil.
 - Gitleaks revisó el índice y el historial a publicar. Se comprobaron dos falsos positivos históricos, un valor ficticio de una prueba y un identificador de solicitud. El escaneo de npm informó dos entradas moderadas de una misma cadena `vosk-browser → uuid`, sin corrección automática disponible. [Aviso de uuid](https://github.com/advisories/GHSA-w5hq-g745-h8pq)
 - Los PR #11 y #12 conservan su revisión separada contra `main`. La siguiente etapa es una vista previa de Amplify Gen 3 desde `release/aws-amplify` y la revisión del entorno HTTPS, Supabase Auth, empaquetado SSR y recursos del navegador. La validación con proveedores reales y la aprobación legal quedan pendientes.
+
+## 2026-12-09 · Codex · Variables de AWS Amplify Gen 3
+
+- En el checkout de publicación se añadió `.env.aws.example`, se exceptuó solo esa plantilla en `.gitignore` y se aclaró el comentario de Cartesia en `.env.example`. La guía de Amplify contiene la tabla completa, los alcances de AWS y el perfil con el piloto real y los proveedores externos desactivados. Para la revisión técnica y la redacción se usaron las referencias de Supabase y Humanizer.
+- La auditoría leyó 27 nombres de `.env.local` y verificó la configuración sin llamar a proveedores. Supabase y FreeLLMAPI apuntan a loopback. La clave administrativa local de Supabase tiene formato JWT heredado y el bloque local de Pey pasa su comprobación de activación para cobros reales. Las variables FreeLLMAPI solo se usan en benchmarks. Los dos ajustes heredados de Cartesia aún se validan, aunque la salida hablada usa ElevenLabs.
+- Pasaron 57 pruebas de Voice, Pey y OpenRouter, el build con tres valores públicos ficticios y el control del bundle. En Next.js de producción local, un webhook ficticio devolvió `503` sin secreto y `401` con un secreto inyectado solo en ejecución y una firma inválida. Se verificó que el canonical mantuvo el valor de compilación.
+- Se comprobó que `.env.local` conservó sus bytes. Tampoco se modificaron Supabase remoto ni los webhooks de Pey. La comprobación en el entorno concreto de Amplify queda para la primera vista previa.
+
+## 2026-12-09 · Codex · Verificación previa de Supabase remoto
+
+- Comprobó la identidad del origen mediante Auth y JWKS. La clave publicable fue aceptada. El acceso administrativo de la Data API devolvió 401 y el conector denegó el catálogo e historial. Nueve relaciones esperadas no se resolvieron en la Data API.
+- Verificó 29 migraciones, un dry-run local sin pendientes, 14 suites SQL y 203 pruebas de Node.js en Supabase aislado. La publicación local de Realtime carece de las tablas de Cobros.
+- Preparó la secuencia de comparación, dry-run, aplicación y verificación posterior. La comparación de catálogo y el dry-run remotos quedan pendientes de acceso autorizado. [Diagnóstico de Supabase remoto](SUPABASE_REMOTE_READINESS.md)

@@ -1,0 +1,29 @@
+# Preparación de Supabase remoto para Amplify
+
+Auditoría del 9 de diciembre de 2026 sobre `release/aws-amplify`. La URL configurada localmente y la URL de JWKS tienen el mismo origen HTTPS. El encabezado de proyecto de las respuestas confirma la misma referencia. Durante la primera vista previa, compara ese origen con `NEXT_PUBLIC_SUPABASE_URL` del entorno elegido en Amplify. Todavía falta comprobar el valor allí.
+
+## Diagnóstico
+
+| Comprobación | Resultado |
+| --- | --- |
+| Auth y JWKS | HTTP 200. La clave publicable configurada es aceptada por Auth. |
+| Acceso privilegiado | El JWT heredado de administración devuelve HTTP 401 en la Data API. Usa una Secret key moderna del mismo proyecto y guárdala en Amplify como `SUPABASE_SERVICE_ROLE_KEY`. |
+| Esquema remoto | La Data API devuelve `PGRST205` para `profiles`, `businesses`, `business_members`, `customers`, `debts`, `payment_requests`, `pey_qr_attempts`, `customer_notes` y `user_preferences`. Esto indica que la API no resuelve esas relaciones. El catálogo PostgreSQL debe determinar si faltan o no están expuestas. |
+| Historial y catálogo remoto | El conector denegó el acceso al proyecto y la CLI carece de credencial de gestión. Quedan sin verificar las migraciones aplicadas, las definiciones de tablas y funciones, los triggers, RLS, extensiones y publicaciones del remoto. |
+| Dry-run | El stack local aislado reportó 29 migraciones aplicadas y cero pendientes. El dry-run contra el historial remoto queda pendiente del acceso PostgreSQL autorizado. |
+| Esquema local | 24 tablas públicas con RLS, 3 tablas privadas de Intelligence con RLS, 1 tabla privada de leases de Verify, 97 rutinas, 7 triggers de usuario en esquemas de aplicación y 31 políticas. Comprueba por separado los grants y la exposición del esquema privado de Verify. Pasaron 14 suites SQL y 203 pruebas de Node.js. |
+| Extensiones y cron | En local se verificaron `pg_cron`, `pg_stat_statements`, `pgcrypto`, `plpgsql`, `supabase_vault` y `uuid-ossp`. La migración de operación del negocio instala `pg_cron` y registra `vark-expire-payment-requests`, activo cada minuto en local. |
+| Realtime | El stack local tiene cero tablas en publicaciones. Las migraciones actuales no registran `public.payment_requests` ni `public.pey_qr_attempts`. El cliente escucha ambas y dispone de sondeo autenticado. |
+
+`SUPABASE_JWKS_URL` aparece en la configuración local actual. VARK en esta rama no lee ese nombre en tiempo de ejecución. JWKS sirve aquí para contrastar la identidad del destino. La publishable key, la clave privilegiada de la Data API y la credencial para administrar migraciones tienen alcances distintos. [Claves de Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
+
+## Procedimiento de aplicación posterior
+
+1. Confirma en Supabase Dashboard el proyecto y la rama principal que corresponden a la URL aprobada. Verifica la misma URL en Amplify antes de compilar. Habilita acceso de lectura al catálogo y al historial mediante una sesión autorizada o la API de gestión de solo lectura. Para el dry-run de CLI usa una conexión PostgreSQL autorizada al mismo destino. Conserva tokens, contraseñas y cadenas de conexión en el gestor de secretos. [API de consulta de solo lectura](https://supabase.com/docs/reference/api/v1-read-only-query)
+2. Obtén el historial con `supabase migration list --remote` en un checkout vinculado al proyecto verificado. Compara los 29 identificadores y revisa definiciones, columnas, índices, constraints, grants, funciones y sus firmas, triggers en `public` y `auth`, políticas y flags RLS, extensiones, cron y `pg_publication_tables`. Limita la comparación a metadatos y esquema. Si hay versiones remotas ajenas, huecos o cambios manuales, documenta la divergencia antes de reconciliarla. [CLI de Supabase](https://supabase.com/docs/reference/cli/introduction)
+3. Revisa los cambios pendientes en orden. Presta atención al backfill de propietarios, la actividad sobre solicitudes de pago, el cron y las funciones `SECURITY DEFINER`. Verifica que los esquemas privados queden fuera de la Data API. Ejecuta `supabase db push --remote --dry-run --skip-vault` contra el destino confirmado y archiva la lista resultante. El dry-run enumera cambios y deja pendiente la ejecución del SQL. Ensaya cualquier divergencia o cambio de Realtime con una copia de solo esquema en un entorno aislado.
+4. Antes de aplicar, confirma un respaldo recuperable, una ventana operativa y la aprobación explícita. Usa `supabase db push --remote --skip-vault` desde la revisión validada. Mantén excluidos los seeds y los roles personalizados. Si hay un fallo, conserva el historial tal como quedó, vuelve a consultar el catálogo y decide con el operador si corresponde una migración correctiva o restauración.
+5. Después de aplicar, repite la comparación hasta que el dry-run quede vacío. Verifica autorización, RLS, el trigger de Auth, cron y la credencial privilegiada con operaciones de lectura. Decide expresamente si habilitar Realtime para las dos tablas de Cobros. Si se habilita, versiona el cambio y comprueba que un negocio no reciba eventos de otro. Mantén el sondeo como respaldo. [Postgres Changes](https://supabase.com/docs/guides/realtime/postgres-changes)
+6. Configura la vista previa de Amplify con la URL HTTPS y la clave publicable verificadas. Añade la Secret key de Supabase con alcance `ALL`. Prueba registro, recuperación, inicio de sesión, aislamiento, Intelligence y Confirm antes de promover. Mantén el cobro real desactivado durante la primera vista previa.
+
+Para levantar el bloqueo hacen falta el historial y catálogo remotos de solo lectura, una credencial PostgreSQL autorizada para el dry-run y una Secret key de aplicación que el destino acepte. Ninguna migración remota se aplicó. La revisión remota usó metadatos y solicitudes de cero filas.
