@@ -9,7 +9,13 @@ if (tunnelHost && !validTunnel) {
 }
 const tunnelOrigins = validTunnel ? [tunnelHost] : [];
 
+const voicePhrases = ["./public/audio/vark-voice/phrases/*.mp3"];
+
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/app{,/**}": voicePhrases,
+    "/api/voice/tts": voicePhrases,
+  },
   async headers() {
     return [{ source: "/vark-sw.js", headers: [
       { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },

@@ -100,7 +100,7 @@ async function DashboardBody({ supabase, businessId }: { supabase: WorkspaceSess
         <dl className="vark-ledger-metrics">
           <div>
             <dt>Saldo pendiente</dt>
-            <dd className="text-action"><DashboardAmount value={summary?.total_pending ?? null} /></dd>
+            <dd className="text-action"><span className="ui-total"><DashboardAmount value={summary?.total_pending ?? null} /></span></dd>
           </div>
           <div>
             <dt>Cobrado hoy</dt>

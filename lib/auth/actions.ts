@@ -10,6 +10,12 @@ const PASSWORD_MIN_LENGTH = 8;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function siteOrigin(): Promise<string> {
+  const publicSite = process.env.NEXT_PUBLIC_SITE_URL;
+  if (publicSite && URL.canParse(publicSite)) {
+    const url = new URL(publicSite);
+    if (url.protocol === "https:" && !url.username && !url.password) return url.origin;
+  }
+
   const origin = (await headers()).get("origin");
   if (origin) {
     try {

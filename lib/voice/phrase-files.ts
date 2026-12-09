@@ -21,16 +21,16 @@ export function hasValidMp3Header(bytes: Uint8Array): boolean {
 export function phraseFilePath(id: VoicePhraseId, publicDir = path.join(process.cwd(), "public")): string | null {
   const entry = getVoicePhrase(id);
   if (!entry) return null;
-  return path.join(publicDir, entry.path.replace(/^\/+/, ""));
+  return path.join(/* turbopackIgnore: true */ publicDir, entry.path.replace(/^\/+/, ""));
 }
 
 export function hasValidPhraseAudioFile(id: VoicePhraseId, publicDir?: string): boolean {
   const filePath = phraseFilePath(id, publicDir);
-  if (!filePath || !existsSync(filePath)) return false;
+  if (!filePath || !existsSync(/* turbopackIgnore: true */ filePath)) return false;
   try {
-    const stat = statSync(filePath);
+    const stat = statSync(/* turbopackIgnore: true */ filePath);
     if (!stat.isFile() || stat.size < 64) return false;
-    const fd = openSync(filePath, "r");
+    const fd = openSync(/* turbopackIgnore: true */ filePath, "r");
     try {
       const header = new Uint8Array(4);
       const read = readSync(fd, header, 0, 4, 0);

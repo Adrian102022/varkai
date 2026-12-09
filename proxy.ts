@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { supabaseConfig } from "@/lib/db/supabase/env";
 import { requestDeadline, serviceUnavailable } from "@/lib/resilience/connection";
 
-const publicRoutes = ["/", "/registro", "/iniciar-sesion", "/recuperar-contrasena", "/verificar", "/auth/confirm", "/auth/confirm/error", "/voice/pcm-capture.js", "/manifest.webmanifest", "/vark-sw.js", "/vark-offline.html", "/vark-offline.js", "/vark-192.png", "/vark-512.png"];
+const publicRoutes = ["/", "/registro", "/iniciar-sesion", "/recuperar-contrasena", "/verificar", "/auth/confirm", "/auth/confirm/error", "/voice/pcm-capture.js", "/manifest.webmanifest", "/vark-sw.js", "/vark-offline.html", "/vark-offline.js", "/vark-192.png", "/vark-512.png", "/icon.svg", "/opengraph-image", "/llms.txt", "/robots.txt", "/sitemap.xml"];
 
 export async function proxy(request: NextRequest) {
   const url = request.nextUrl;
@@ -73,6 +73,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|sitemap\\.xml|robots\\.txt|api/.*).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|icon\\.svg|opengraph-image|sitemap\\.xml|robots\\.txt|llms\\.txt|api/.*).*)",
   ],
 };

@@ -1,7 +1,7 @@
 export type WorkspaceGlyphName =
   | "resumen" | "clientes" | "adeudos" | "acuerdos" | "cobros" | "inteligencia"
   | "reportes" | "notificaciones" | "negocio" | "preferencias" | "acerca"
-  | "mas" | "buscar" | "flecha" | "salir" | "voz" | "reversion";
+  | "mas" | "nuevo" | "buscar" | "flecha" | "salir" | "voz" | "reversion";
 
 const paths: Record<WorkspaceGlyphName, string> = {
   resumen: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -15,6 +15,7 @@ const paths: Record<WorkspaceGlyphName, string> = {
   negocio: "M4 10v10h16V10M3 10h18l-2-6H5zM9 20v-6h6v6",
   preferencias: "M4 6h6m4 0h6M4 12h12m4 0h1M4 18h3m4 0h9M10 4h4v4h-4zM16 10h4v4h-4zM7 16h4v4H7z",
   acerca: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-12.5h.01M11 12h1v4h1",
+  nuevo: "M12 5v14M5 12h14",
   mas: "M4 11h.01m8 0h.01m8 0h.01",
   buscar: "M16 16l4 4M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
   flecha: "M4 12h15m-6-6 6 6-6 6",
@@ -23,9 +24,9 @@ const paths: Record<WorkspaceGlyphName, string> = {
   voz: "M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0V5Zm-3 6a6 6 0 0 0 12 0m-6 6v4m-3 0h6",
 };
 
-export function WorkspaceGlyph({ name }: { name: WorkspaceGlyphName }) {
+export function WorkspaceGlyph({ name, size = 20 }: { name: WorkspaceGlyphName; size?: number }) {
   return (
-    <svg aria-hidden="true" className="shrink-0" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={name === "mas" ? 3 : 1.65} strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" className="shrink-0" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={name === "mas" ? 3 : 1.65} strokeLinecap="round" strokeLinejoin="round">
       <path d={paths[name]} />
     </svg>
   );

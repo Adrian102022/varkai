@@ -1,3 +1,4 @@
+import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AgreementForm } from "@/components/agreements/agreement-form";
@@ -91,7 +92,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
       description={!creating && !record ? "Consulta compromisos, próximas cuotas y pagos vencidos." : undefined} actions={
       <div className="flex flex-wrap gap-2">
         {id || creating ? <Link className="ui-button ui-button-secondary" href={overviewUrl}>Volver a acuerdos</Link>
-          : <Link className="ui-button ui-button-primary" href={agreementUrl(business, { vista: "nuevo", cliente: customer, adeudo: debt })}>Nuevo acuerdo</Link>}
+          : <Link className="ui-button ui-button-primary" href={agreementUrl(business, { vista: "nuevo", cliente: customer, adeudo: debt })}><WorkspaceGlyph name="nuevo" size={16} /> Nuevo acuerdo</Link>}
       </div>} />
 
     {error ? <p className="ui-alert ui-alert-error" role="alert">No se pudieron cargar los acuerdos. Recarga la página e inténtalo de nuevo.</p>
@@ -103,7 +104,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
         <SectionCard className="space-y-4 p-4 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0"><h2 className="text-xl font-semibold [overflow-wrap:anywhere]">{record.client_name}</h2>
-              <p className="text-sm text-muted [overflow-wrap:anywhere]">{record.concept} · {record.kind === "promise" ? "Promesa de pago" : "Plan de abonos"}</p></div>
+              <p className="text-sm text-muted [overflow-wrap:anywhere]">{record.concept}, {record.kind === "promise" ? "Promesa de pago" : "Plan de abonos"}</p></div>
             <AgreementStatus agreement={record} />
           </div>
           <Progress agreement={record} />
@@ -136,7 +137,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
             <ol className="divide-y divide-line">{history?.data?.map(entry => <li key={entry.id} className="py-3 text-sm">
               <p className="font-semibold">{events[entry.event]}</p>
               <p className="text-muted">{stamp(entry.created_at, timeZone ?? "America/Mexico_City")}
-                {entry.detail.amount && " · " + mxn(entry.detail.amount)}{entry.detail.origin && " · " + origins[entry.detail.origin]}</p>
+                {entry.detail.amount && ", " + mxn(entry.detail.amount)}{entry.detail.origin && ", " + origins[entry.detail.origin]}</p>
               {entry.detail.replacement && <Link className="ui-button ui-button-ghost" href={agreementUrl(business, { acuerdo: entry.detail.replacement })}>Ver nuevo calendario</Link>}
             </li>)}</ol>
           </SectionCard>
@@ -196,7 +197,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
               </div>
               <div className="min-w-0">
                 <Progress agreement={item} />
-                <p className="mt-1 text-sm tabular-nums">Saldo {mxn(item.balance)}{item.lifecycle === "open" && item.next_due ? " · Próxima cuota " + dateLabel(item.next_due) : ""}</p>
+                <p className="mt-1 text-sm tabular-nums">Saldo {mxn(item.balance)}{item.lifecycle === "open" && item.next_due ? ", próxima cuota " + dateLabel(item.next_due) : ""}</p>
               </div>
               <Link href={agreementUrl(business, { acuerdo: item.id }) + (mode === "reminders" ? "#recordatorio" : "")} className="ui-button ui-button-secondary justify-self-start">{mode === "reminders" ? "Revisar borrador" : "Ver acuerdo"}<span className="sr-only"> de {item.client_name}</span></Link>
             </li>)}</ul>

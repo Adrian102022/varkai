@@ -1,0 +1,5 @@
+# Estos archivos se comprueban contra los SHA-256 originales del benchmark 020.4.2.
+scripts/benchmark/scoring.mjs -text -whitespace
+scripts/benchmark/dataset.mjs -text -whitespace
+scripts/benchmark/cases.txt -text -whitespace
+scripts/benchmark/results/action-engine2-frozen/language.ts.txt -text -whitespace

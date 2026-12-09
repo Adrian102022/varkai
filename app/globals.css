@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./themes.css";
+@import "./landing.css";
 
 @theme {
   --font-sans: system-ui, "Segoe UI", sans-serif;
