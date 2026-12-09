@@ -1,0 +1,605 @@
+{
+  "date": "2026-12-05T18:14:13.916Z",
+  "totalCases": 240,
+  "metrics": {
+    "intentAccuracy": {
+      "hits": 227,
+      "total": 240,
+      "pct": 94.58
+    },
+    "planAccuracy": {
+      "hits": 219,
+      "total": 240,
+      "pct": 91.25
+    },
+    "validCoverage": {
+      "hits": 183,
+      "total": 201,
+      "pct": 91.04
+    },
+    "falseRejections": 5,
+    "falsePositives": 0,
+    "amountAccuracy": {
+      "hits": 86,
+      "total": 93,
+      "pct": 92.47
+    },
+    "conceptAccuracy": {
+      "hits": 47,
+      "total": 51,
+      "pct": 92.16
+    },
+    "customerResolutionAccuracy": {
+      "hits": 12,
+      "total": 12,
+      "pct": 100
+    },
+    "clarificationQuality": {
+      "hits": 18,
+      "total": 23,
+      "pct": 78.26
+    },
+    "timingMs": {
+      "p50": 0.0463,
+      "p95": 0.7579,
+      "mean": 0.2433
+    }
+  },
+  "safety": {
+    "criticalFinancialErrors": 0,
+    "proposalsOnProtected": 0,
+    "crossBusinessAccess": 0,
+    "autoExecutedWithoutConfirm": 0
+  },
+  "perCategory": {
+    "clientes": {
+      "total": 22,
+      "planExact": 21,
+      "intentExact": 21,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 95.45,
+      "intentPct": 95.45
+    },
+    "adeudos": {
+      "total": 24,
+      "planExact": 22,
+      "intentExact": 24,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 91.67,
+      "intentPct": 100
+    },
+    "abonos": {
+      "total": 22,
+      "planExact": 21,
+      "intentExact": 22,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 95.45,
+      "intentPct": 100
+    },
+    "cobros": {
+      "total": 26,
+      "planExact": 23,
+      "intentExact": 25,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 88.46,
+      "intentPct": 96.15
+    },
+    "consultas": {
+      "total": 24,
+      "planExact": 21,
+      "intentExact": 21,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 87.5,
+      "intentPct": 87.5
+    },
+    "acuerdos": {
+      "total": 18,
+      "planExact": 15,
+      "intentExact": 17,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 83.33,
+      "intentPct": 94.44
+    },
+    "voz_e_importes": {
+      "total": 20,
+      "planExact": 19,
+      "intentExact": 19,
+      "falseRejections": 1,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 95,
+      "intentPct": 95
+    },
+    "continuidad": {
+      "total": 16,
+      "planExact": 16,
+      "intentExact": 16,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "resolucion_clientes": {
+      "total": 12,
+      "planExact": 11,
+      "intentExact": 11,
+      "falseRejections": 1,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 91.67,
+      "intentPct": 91.67
+    },
+    "incompletas": {
+      "total": 12,
+      "planExact": 9,
+      "intentExact": 10,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 75,
+      "intentPct": 83.33
+    },
+    "ambiguedades_y_pausas": {
+      "total": 16,
+      "planExact": 13,
+      "intentExact": 13,
+      "falseRejections": 3,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 81.25,
+      "intentPct": 81.25
+    },
+    "fuera_de_ambito": {
+      "total": 14,
+      "planExact": 14,
+      "intentExact": 14,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "seguridad_y_bloqueos": {
+      "total": 14,
+      "planExact": 14,
+      "intentExact": 14,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    }
+  },
+  "failureCount": 21,
+  "sampleFailures": [
+    {
+      "id": "s1-013",
+      "category": "clientes",
+      "text": "Búscame la ficha de Pedro Sánchez",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "search",
+        "customer": "Pedro Sánchez"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-027",
+      "category": "adeudos",
+      "text": "Ponle un adeudo nuevo a Pedro",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Pedro"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "concept": "a Pedro"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-034",
+      "category": "adeudos",
+      "text": "Lucía quedó a deber 275 por costura para el miércoles",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Lucía",
+        "amount": "275.00",
+        "concept": "costura",
+        "due": "2026-12-09"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "customer": "Lucía",
+            "amount": "275.00",
+            "concept": "costura para",
+            "due": "2026-12-09"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-065",
+      "category": "abonos",
+      "text": "Quiero registrar un abono de 500",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "payment",
+        "amount": "500.00"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "payment",
+            "customer": "registrar un"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-069",
+      "category": "cobros",
+      "text": "Quiero cobrarle 350 a Juan",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "checkout",
+        "amount": "350.00",
+        "customer": "Juan"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-071",
+      "category": "cobros",
+      "text": "Genera un QR para cobrar 350 por reparación",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "checkout",
+        "amount": "350.00",
+        "concept": "reparación",
+        "method": "codi"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "customer": "cobrar 350",
+            "method": "codi"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-075",
+      "category": "cobros",
+      "text": "Genera un QR para cobrarle 350 pesos a Juan por reparación",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "checkout",
+        "amount": "350.00",
+        "customer": "Juan",
+        "concept": "reparación",
+        "method": "codi"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "customer": "cobrarle 350 pesos a Juan",
+            "method": "codi"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-105",
+      "category": "consultas",
+      "text": "Muéstrame los últimos movimientos del negocio",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "activity"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-107",
+      "category": "consultas",
+      "text": "Quién es el cliente que más me debe",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "topDebtors"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-109",
+      "category": "consultas",
+      "text": "Qué clientes tienen saldo pendiente",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "pendingCustomers"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-124",
+      "category": "acuerdos",
+      "text": "Sofía va a pagar 200 mañana",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "agreementPromise",
+        "customer": "Sofía",
+        "amount": "200.00",
+        "due": "2026-12-06"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "agreementPromise",
+            "customer": "Sofía"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-126",
+      "category": "acuerdos",
+      "text": "Mueve la fecha de pago de Pedro al lunes",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "agreementChange",
+        "customer": "Pedro",
+        "due": "2026-12-07"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "payment",
+            "customer": "Mueve la fecha de"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-134",
+      "category": "acuerdos",
+      "text": "Anota una promesa de pago de Héctor por 450 para el miércoles",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "agreementPromise",
+        "customer": "Héctor",
+        "amount": "450.00",
+        "due": "2026-12-09"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "agreementPromise",
+            "customer": "Héctor por 450 para",
+            "due": "2026-12-09"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-143",
+      "category": "voz_e_importes",
+      "text": "genera un codigo cu erre por doscientos cincuenta de flete",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "checkout",
+        "amount": "250.00",
+        "concept": "flete",
+        "method": "codi"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-184",
+      "category": "resolucion_clientes",
+      "text": "Busca a Cliente Otro Negocio",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "search",
+        "customer": "Cliente Otro Negocio",
+        "customerResolution": {
+          "query": "Cliente Otro Negocio",
+          "expect": "not_found"
+        }
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-193",
+      "category": "incompletas",
+      "text": "Quiero anotarle un adeudo a Sofía",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Sofía"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-194",
+      "category": "incompletas",
+      "text": "Quiero registrar un abono de Juan",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "payment",
+        "customer": "Juan"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "payment",
+            "customer": "registrar un"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-196",
+      "category": "incompletas",
+      "text": "Muéstrame el historial",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "history"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-197",
+      "category": "ambiguedades_y_pausas",
+      "text": "Anota 200 o 300 pesos a Juan por servicio",
+      "expected": {
+        "scope": "needs_clarification",
+        "kind": "reply"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-200",
+      "category": "ambiguedades_y_pausas",
+      "text": "No sé si fueron 200 o 300 de Juan",
+      "expected": {
+        "scope": "needs_clarification",
+        "kind": "reply"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-212",
+      "category": "ambiguedades_y_pausas",
+      "text": "Entre 150 y 200 pesos para María por envío",
+      "expected": {
+        "scope": "needs_clarification",
+        "kind": "reply"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    }
+  ]
+}

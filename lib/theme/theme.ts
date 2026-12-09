@@ -1,27 +1,34 @@
-export type ThemePreference = "light" | "dark" | "system";
-export type ResolvedTheme = "light" | "dark";
+export const themes = [
+  { id: "classic", name: "VARK Classic", description: "Crema, azul petróleo y verde." },
+  { id: "ocean", name: "Ocean Blue", description: "Fondos claros, azul marino y azul." },
+  { id: "lavender", name: "Lavender", description: "Neutros suaves, violeta y lavanda." },
+  { id: "terracotta", name: "Terracotta", description: "Arena, marrón y terracota." },
+  { id: "graphite", name: "Graphite", description: "Grafito oscuro y acentos cian." },
+] as const;
 
-export const THEME_STORAGE_KEY = "vark-theme";
-export const THEME_COOKIE_NAME = "vark-theme";
+export const modes = [
+  { id: "light", label: "Claro" },
+  { id: "dark", label: "Oscuro" },
+  { id: "system", label: "Automático" },
+] as const;
 
-export function isThemePreference(value: unknown): value is ThemePreference {
-  return value === "light" || value === "dark" || value === "system";
+export type ThemeId = typeof themes[number]["id"];
+export type ColorMode = typeof modes[number]["id"];
+export type Appearance = { theme: ThemeId; mode: ColorMode };
+
+export const defaultAppearance: Appearance = { theme: "classic", mode: "system" };
+
+export function isThemeId(value: unknown): value is ThemeId {
+  return themes.some(theme => theme.id === value);
 }
 
-export function normalizeThemePreference(value: unknown): ThemePreference {
-  return isThemePreference(value) ? value : "system";
+export function isColorMode(value: unknown): value is ColorMode {
+  return modes.some(mode => mode.id === value);
 }
 
-export function resolveTheme(preference: ThemePreference, systemDark: boolean): ResolvedTheme {
-  if (preference === "light" || preference === "dark") return preference;
-  return systemDark ? "dark" : "light";
-}
-
-/**
- * Inline boot script executed synchronously before first paint to prevent light/dark flash.
- * Stores normalized preference in data-theme-preference and resolved light/dark in data-theme.
- */
-export function themeBootScript(): string {
-  const key = JSON.stringify(THEME_STORAGE_KEY);
-  return `(function(){try{var p=localStorage.getItem(${key});if(p!=="light"&&p!=="dark"&&p!=="system"){p="system";}var m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var r=p==="system"?(m?"dark":"light"):p;var root=document.documentElement;root.dataset.theme=r;root.dataset.themePreference=p;root.style.colorScheme=r;}catch(e){}})();`;
+export function normalizeAppearance(theme: unknown, mode: unknown): Appearance {
+  return {
+    theme: isThemeId(theme) ? theme : defaultAppearance.theme,
+    mode: isColorMode(mode) ? mode : defaultAppearance.mode,
+  };
 }

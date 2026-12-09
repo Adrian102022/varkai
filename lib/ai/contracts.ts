@@ -51,11 +51,14 @@ export type TurnMemory = { u: string; a: string; op?: string };
 export type Slots = {
   customer?: string;
   debt?: string;
+  recentDebts?: string[];
   payment?: string;
   pending?: DraftIntent;
   pendingQuestion?: string;
   missingFields?: string[];
   review?: DraftIntent;
+  /** Operación que espera el alta de su cliente. Se retoma solo cuando el comerciante lo pide y pasa de nuevo por VARK Confirm. */
+  resume?: DraftIntent;
   selection?: { type: "customer" | "debt" | "payment"; ids: string[] };
   sale?: Pick<CheckoutDraft, "amount" | "concept" | "customer"> & { day: string };
   turns?: TurnMemory[];

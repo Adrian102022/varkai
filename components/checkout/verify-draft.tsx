@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { MotionAmount, MotionSpinner } from "@/components/motion/feedback";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { MotionSpinner } from "@/components/motion/feedback";
+import { SectionCard } from "@/components/ui/section-card";
+import { CheckoutSummary } from "./checkout-summary";
 import { checkoutTotal, moneyFromCents, toCents, type CheckoutLine } from "@/lib/domain/checkout/rules";
 import { createLocalRequest } from "@/lib/payments/actions";
 import { createPeyRequest } from "@/lib/payments/pey-actions";
@@ -28,10 +30,10 @@ function readCodiDraft(value: unknown): CodiDraft | undefined {
   return draft;
 }
 
-export function VerifyDraft({ business, mode, initialRequest, lines, debts, customers, preselected, storageKey, initialAllocation, initialClient, onRecorded }: {
+export function VerifyDraft({ business, mode, initialRequest, lines, debts, customers, preselected, storageKey, initialAllocation, initialClient, onRecorded, modality }: {
   business: string; mode: VerifyMode; initialRequest: string; lines: CheckoutLine[]; debts: VerifyDebtOption[];
   customers: {id: string; name: string; contact: string | null}[]; preselected?: string; storageKey: string;
-  initialAllocation?: string; initialClient?: string; onRecorded: () => void;
+  initialAllocation?: string; initialClient?: string; onRecorded: () => void; modality: ReactNode;
 }) {
   const live = mode === "pey";
   const { canSend, check } = useWorkspaceConnection();
@@ -47,6 +49,8 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
   const patch = (next: Partial<CodiDraft>) => saved.save({ ...fields, ...next });
   const [phone, setPhone] = useState("");
   const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const returningToDraft = useRef(false);
   const [review, setReview] = useState<{ items: string; total: string; breakdown: string }>();
   function recorded(href: string) {
     recovery.clear();
@@ -72,7 +76,13 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
     }
   }, {});
   const href = state.href;
-  useEffect(() => { if (review) reviewHeading.current?.focus(); }, [review]);
+  useEffect(() => {
+    if (review) reviewHeading.current?.focus();
+    else if (returningToDraft.current) {
+      reviewButton.current?.focus();
+      returningToDraft.current = false;
+    }
+  }, [review]);
 
   const items = lines.length === 1 && !lines[0].concept.trim() && !lines[0].unit_price.trim() && lines[0].quantity === "1" ? [] : lines;
   const sale = items.length ? checkoutTotal(items) : zero;
@@ -86,60 +96,76 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
     && Boolean(publicConcept) && (channel !== "push" || Boolean(recipient))
     && (!debtId || (selected && allocation !== null && allocation <= (toCents(selected.pending_amount) ?? zero)));
 
+  const fieldsDisabled = Boolean(review) || pending || Boolean(href);
+
   return (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold tracking-tight">VARK Pay</h3>
-      {live
-        ? <p className="ui-alert bg-info-bg text-info-text">Cobro real con CoDi. El dinero llega a la cuenta autorizada del negocio cuando el cliente paga.</p>
-        : <p className="ui-alert bg-warning-bg text-warning-ink">Simulación local · Sin operaciones bancarias</p>}
-      <fieldset disabled={Boolean(review) || pending || Boolean(href)} className="space-y-3">
-        <fieldset className="grid gap-2 sm:grid-cols-3">
-          <legend className="mb-2 text-sm font-semibold">Modalidad</legend>
-          {(live ? ["qr"] as const : ["qr", "push", "link"] as const).map(method => (
-            <label key={method} className="flex min-h-12 items-center gap-2 rounded-control border border-line px-3 text-sm font-semibold has-checked:border-action has-checked:bg-info-bg">
-              <input type="radio" name="vark-pay-method" value={method} checked={channel === method} onChange={() => patch({ channel: method })} className="size-4 accent-action" />
-              {payChannels[method]}
+    <>
+      <div className="vark-checkout-panels">
+        <SectionCard labelledBy="checkout-data-title" className="space-y-3 p-4 sm:p-5">
+          <h2 id="checkout-data-title" className="text-lg font-semibold tracking-tight">Datos del cobro</h2>
+          <fieldset disabled={fieldsDisabled} className="min-w-0 space-y-3">
+            <legend className="sr-only">Cliente y datos de la solicitud</legend>
+            <label className="block text-sm font-semibold">Adeudo anterior
+              <select className="ui-input mt-1" value={debtId} onChange={event => patch({ debtId: event.target.value, amount: "" })}>
+                <option value="">Sin adeudo anterior</option>
+                {debts.map(debt => <option value={debt.id} key={debt.id}>{debt.concept} · {debt.client_name}</option>)}
+              </select>
             </label>
-          ))}
-        </fieldset>
-        <label className="block text-sm font-semibold">Adeudo anterior
-          <select className="ui-input mt-1" value={debtId} onChange={event => patch({ debtId: event.target.value, amount: "" })}>
-            <option value="">Sin adeudo anterior</option>
-            {debts.map(debt => <option value={debt.id} key={debt.id}>{debt.concept} · {debt.client_name}</option>)}
-          </select>
-        </label>
-        {selected ? (
-          <label className="block text-sm font-semibold">Importe al adeudo
-            <input className="ui-input mt-1" inputMode="decimal" value={amount} onChange={event => patch({ amount: event.target.value })} />
-            <span className="mt-1 block text-xs text-muted">Saldo disponible {mxn(selected.pending_amount)}</span>
-          </label>
-        ) : (
-          <label className="block text-sm font-semibold">Cliente (opcional)
-            <select className="ui-input mt-1" value={client} onChange={event => {
-              const value = event.target.value;
-              const contact = customers.find(customer => customer.id === value)?.contact;
-              patch({ client: value });
-              setPhone(contact ? mexicanPhone(contact) ?? "" : "");
-            }}>
-              <option value="">Sin cliente</option>
-              {customers.map(customer => <option value={customer.id} key={customer.id}>{customer.name}</option>)}
-            </select>
-          </label>
-        )}
-        <label className="block text-sm font-semibold">Concepto visible al cliente
-          <input className="ui-input mt-1" value={concept} maxLength={publicConceptLimit} onChange={event => patch({ concept: event.target.value })} />
-        </label>
-        {channel === "push" && <label className="block text-sm font-semibold">Celular del destinatario
-          <input type="tel" inputMode="tel" autoComplete="off" maxLength={35} className="ui-input mt-1" value={phone}
-            aria-invalid={phone.length > 0 && !recipient} aria-describedby="vark-pay-phone-help" onChange={event => setPhone(event.target.value)} />
-          <span id="vark-pay-phone-help" className="mt-1 block text-xs text-muted">Ingresa un número mexicano de 10 dígitos.</span>
-        </label>}
-        <label className="block text-sm font-semibold">Notas (opcional)
-          <input className="ui-input mt-1" value={notes} maxLength={500} onChange={event => patch({ notes: event.target.value })} />
-        </label>
-      </fieldset>
+            {selected ? (
+              <label className="block text-sm font-semibold">Importe al adeudo
+                <input className="ui-input mt-1" inputMode="decimal" value={amount} onChange={event => patch({ amount: event.target.value })} />
+                <span className="mt-1 block text-xs text-muted">Saldo disponible {mxn(selected.pending_amount)}</span>
+              </label>
+            ) : (
+              <label className="block text-sm font-semibold">Cliente (opcional)
+                <select className="ui-input mt-1" value={client} onChange={event => {
+                  const value = event.target.value;
+                  const contact = customers.find(customer => customer.id === value)?.contact;
+                  patch({ client: value });
+                  setPhone(contact ? mexicanPhone(contact) ?? "" : "");
+                }}>
+                  <option value="">Sin cliente</option>
+                  {customers.map(customer => <option value={customer.id} key={customer.id}>{customer.name}</option>)}
+                </select>
+              </label>
+            )}
+            <label className="block text-sm font-semibold">Concepto visible al cliente
+              <input className="ui-input mt-1" value={concept} maxLength={publicConceptLimit} onChange={event => patch({ concept: event.target.value })} />
+            </label>
+            <label className="block text-sm font-semibold">Notas (opcional)
+              <input className="ui-input mt-1" value={notes} maxLength={500} onChange={event => patch({ notes: event.target.value })} />
+            </label>
+          </fieldset>
+        </SectionCard>
+        <SectionCard labelledBy="checkout-mode-title" className="space-y-3 p-4 sm:p-5">
+          {modality}
+          <div className="space-y-3 border-t border-line pt-3">
+            <h3 className="font-semibold">VARK Pay</h3>
+            {live
+              ? <p className="ui-alert bg-info-bg text-info-text">Cobro real con CoDi. El dinero llega a la cuenta autorizada del negocio cuando el cliente paga.</p>
+              : <p className="ui-alert bg-warning-bg text-warning-ink">Simulación local · Sin operaciones bancarias</p>}
+            <fieldset disabled={fieldsDisabled} className="min-w-0 space-y-3">
+              <legend className="sr-only">Configuración de VARK Pay</legend>
+              <fieldset className="flex min-w-0 flex-wrap gap-2">
+                <legend className="mb-2 text-sm font-semibold">Forma de solicitud</legend>
+                {(live ? ["qr"] as const : ["qr", "push", "link"] as const).map(method => (
+                  <label key={method} className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-control border border-field px-3 text-sm font-semibold has-checked:border-action has-checked:bg-mist has-disabled:cursor-not-allowed">
+                    <input type="radio" name="vark-pay-method" value={method} checked={channel === method} onChange={() => patch({ channel: method })} className="size-4 shrink-0 accent-action" />
+                    {payChannels[method]}
+                  </label>
+                ))}
+              </fieldset>
+              {channel === "push" && <label className="block text-sm font-semibold">Celular del destinatario
+                <input type="tel" inputMode="tel" autoComplete="off" maxLength={35} className="ui-input mt-1" value={phone}
+                  aria-invalid={phone.length > 0 && !recipient} aria-describedby="vark-pay-phone-help" onChange={event => setPhone(event.target.value)} />
+                <span id="vark-pay-phone-help" className="mt-1 block text-xs text-muted">Ingresa un número mexicano de 10 dígitos.</span>
+              </label>}
+            </fieldset>
+          </div>
+        </SectionCard>
+      </div>
       {review ? (
-        <form action={submit} aria-label="Confirmar solicitud pendiente" className="vark-motion-enter space-y-3">
+        <form action={submit} aria-label="Confirmar solicitud pendiente" className="vark-motion-enter ui-surface space-y-3 p-4 sm:p-5">
           <input type="hidden" name="request" value={recovery.id} />
           <input type="hidden" name="items" value={review.items} />
           <input type="hidden" name="client" value={debtId ? "" : client} />
@@ -150,7 +176,7 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
           <input type="hidden" name="pay_concept" value={publicConcept ?? ""} />
           {recipient && <input type="hidden" name="pay_phone" value={recipient} />}
           <div className="rounded-control bg-mist p-3 text-sm">
-            <h4 ref={reviewHeading} tabIndex={-1} className="font-semibold">Confirmar {payChannels[channel]}</h4>
+            <h2 ref={reviewHeading} tabIndex={-1} className="font-semibold">Confirmar {payChannels[channel]}</h2>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{review.total}</p>
             <p>{publicConcept}</p>
             {recipient && <p className="font-semibold">Destinatario {recipient}</p>}
@@ -164,23 +190,25 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
           <button type="submit" disabled={pending || Boolean(href) || !ready || review.items !== serialized || recovery.waiting || !canSend} className="ui-button ui-button-primary">
             {pending ? <><MotionSpinner /> Preparando solicitud…</> : live ? "Generar QR CoDi" : "Crear solicitud de prueba"}
           </button>
-          <button type="button" disabled={pending || Boolean(href)} onClick={() => setReview(undefined)} className="ui-button ui-button-ghost">Editar</button>
+          <button type="button" disabled={pending || Boolean(href)} onClick={() => {
+            returningToDraft.current = true;
+            setReview(undefined);
+          }} className="ui-button ui-button-ghost">Editar</button>
         </form>
       ) : (
-        <>
-          <p className="text-sm font-semibold">Total a solicitar <MotionAmount value={total !== null && total > zero ? moneyFromCents(total) : "—"} /></p>
-          <button type="button" className="ui-button ui-button-primary" disabled={!ready || !canSend || recovery.waiting} onClick={() => {
+        <CheckoutSummary method="codi" count={items.length} total={total !== null && total > zero ? moneyFromCents(total) : "—"}>
+          <button ref={reviewButton} type="button" className="ui-button ui-button-primary" disabled={!ready || !canSend || recovery.waiting} onClick={() => {
             if (total !== null && sale !== null && allocation !== null) setReview({
               items: serialized, total: moneyFromCents(total),
               breakdown: "Conceptos " + moneyFromCents(sale) + " · Adeudo " + moneyFromCents(allocation),
             });
           }}>Revisar solicitud</button>
-        </>
+        </CheckoutSummary>
       )}
       <RecoveryNotice waiting={!pending && recovery.waiting} looking={recovery.looking} message={recovery.message}
         verify={() => void recovery.verify(result => recorded(checkoutUrl(business, { pago: result.id })))} />
       <DraftNotice available={Boolean(saved.value)} saved={saved.saved} disabled={pending || recovery.waiting}
         discard={() => { saved.clear(); setPhone(""); setReview(undefined); }} />
-    </div>
+    </>
   );
 }

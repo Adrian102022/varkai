@@ -24,7 +24,7 @@ import { readPayQrImage } from "@/lib/payments/qr-image";
 import { qrDeadline } from "@/lib/payments/refresh";
 import { listRequests, readRequest, verifyPageSize } from "@/lib/payments/requests";
 
-export const metadata = { title: "Punto de cobro - VARK AI" };
+export const metadata = { title: "Cobros - VARK AI" };
 
 export default async function CheckoutPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -92,8 +92,8 @@ export default async function CheckoutPage({ searchParams }: {
   const debts = await readCheckoutDebts(supabase, businessId, [...rows.flatMap(row => row.debt_id ? [row.debt_id] : []), ...(linkedDebt ? [linkedDebt] : [])]);
   const eligible = new Map([...overdueDebts?.data ?? [], ...openDebts?.data ?? []].map(row => [row.id, row]));
   if (focusDebt?.data && focusDebt.data.status !== "pagado") eligible.set(focusDebt.data.id, focusDebt.data);
-  const title = paymentId ? "Detalle del pago" : paymentsTab ? "Historial de pagos" : operationId ? "Detalle de la operación" : history ? "Historial de cobros" : "Nuevo cobro";
-  const description = capturing ? "Agrega los conceptos y elige efectivo, fiado o CoDi." : paymentId ? "Consulta el estado y la evidencia registrada en VARK Verify." : undefined;
+  const title = paymentId ? "Detalle del pago" : paymentsTab ? "Historial de pagos" : operationId ? "Detalle de la operación" : history ? "Historial de cobros" : "Cobros";
+  const description = capturing ? "Registra ventas y administra tus cobros." : paymentId ? "Consulta el estado y la evidencia registrada en VARK Verify." : undefined;
 
   return (
     <WorkspaceContent>

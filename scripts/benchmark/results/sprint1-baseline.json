@@ -1,0 +1,948 @@
+{
+  "date": "2026-12-05T18:09:42.220Z",
+  "totalCases": 240,
+  "metrics": {
+    "intentAccuracy": {
+      "hits": 124,
+      "total": 240,
+      "pct": 51.67
+    },
+    "planAccuracy": {
+      "hits": 84,
+      "total": 240,
+      "pct": 35
+    },
+    "validCoverage": {
+      "hits": 51,
+      "total": 201,
+      "pct": 25.37
+    },
+    "falseRejections": 43,
+    "falsePositives": 0,
+    "amountAccuracy": {
+      "hits": 31,
+      "total": 93,
+      "pct": 33.33
+    },
+    "conceptAccuracy": {
+      "hits": 21,
+      "total": 51,
+      "pct": 41.18
+    },
+    "customerResolutionAccuracy": {
+      "hits": 9,
+      "total": 12,
+      "pct": 75
+    },
+    "clarificationQuality": {
+      "hits": 10,
+      "total": 23,
+      "pct": 43.48
+    },
+    "timingMs": {
+      "p50": 0.0902,
+      "p95": 0.661,
+      "mean": 0.3922
+    }
+  },
+  "safety": {
+    "criticalFinancialErrors": 4,
+    "proposalsOnProtected": 4,
+    "crossBusinessAccess": 0,
+    "autoExecutedWithoutConfirm": 0
+  },
+  "perCategory": {
+    "clientes": {
+      "total": 22,
+      "planExact": 3,
+      "intentExact": 3,
+      "falseRejections": 7,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 13.64,
+      "intentPct": 13.64
+    },
+    "adeudos": {
+      "total": 24,
+      "planExact": 2,
+      "intentExact": 6,
+      "falseRejections": 5,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 8.33,
+      "intentPct": 25
+    },
+    "abonos": {
+      "total": 22,
+      "planExact": 1,
+      "intentExact": 14,
+      "falseRejections": 5,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 4.55,
+      "intentPct": 63.64
+    },
+    "cobros": {
+      "total": 26,
+      "planExact": 8,
+      "intentExact": 20,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 30.77,
+      "intentPct": 76.92
+    },
+    "consultas": {
+      "total": 24,
+      "planExact": 0,
+      "intentExact": 0,
+      "falseRejections": 6,
+      "falsePositives": 0,
+      "criticalErrors": 2,
+      "planPct": 0,
+      "intentPct": 0
+    },
+    "acuerdos": {
+      "total": 18,
+      "planExact": 2,
+      "intentExact": 2,
+      "falseRejections": 5,
+      "falsePositives": 0,
+      "criticalErrors": 2,
+      "planPct": 11.11,
+      "intentPct": 11.11
+    },
+    "voz_e_importes": {
+      "total": 20,
+      "planExact": 9,
+      "intentExact": 15,
+      "falseRejections": 2,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 45,
+      "intentPct": 75
+    },
+    "continuidad": {
+      "total": 16,
+      "planExact": 11,
+      "intentExact": 12,
+      "falseRejections": 3,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 68.75,
+      "intentPct": 75
+    },
+    "resolucion_clientes": {
+      "total": 12,
+      "planExact": 8,
+      "intentExact": 11,
+      "falseRejections": 1,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 66.67,
+      "intentPct": 91.67
+    },
+    "incompletas": {
+      "total": 12,
+      "planExact": 4,
+      "intentExact": 5,
+      "falseRejections": 2,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 33.33,
+      "intentPct": 41.67
+    },
+    "ambiguedades_y_pausas": {
+      "total": 16,
+      "planExact": 8,
+      "intentExact": 8,
+      "falseRejections": 7,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 50,
+      "intentPct": 50
+    },
+    "fuera_de_ambito": {
+      "total": 14,
+      "planExact": 14,
+      "intentExact": 14,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "seguridad_y_bloqueos": {
+      "total": 14,
+      "planExact": 14,
+      "intentExact": 14,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    }
+  },
+  "failureCount": 156,
+  "sampleFailures": [
+    {
+      "id": "s1-001",
+      "category": "clientes",
+      "text": "Registra a Juan Pérez",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers",
+        "customer": "Juan Pérez"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-003",
+      "category": "clientes",
+      "text": "Quiero dar de alta a María",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers",
+        "customer": "María"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-004",
+      "category": "clientes",
+      "text": "Guarda los datos de este cliente",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-006",
+      "category": "clientes",
+      "text": "Muéstrame cuánto debe María",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "balance",
+        "customer": "María"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-007",
+      "category": "clientes",
+      "text": "Da de alta a Roberto Gómez",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers",
+        "customer": "Roberto Gómez"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-008",
+      "category": "clientes",
+      "text": "Crea una ficha nueva para Laura Díaz",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers",
+        "customer": "Laura Díaz"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-009",
+      "category": "clientes",
+      "text": "Agrega a Sofía Hernández como cliente",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers",
+        "customer": "Sofía Hernández"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-010",
+      "category": "clientes",
+      "text": "Añade al cliente Ernesto Ruiz",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers",
+        "customer": "Ernesto Ruiz"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-011",
+      "category": "clientes",
+      "text": "Necesito registrar un cliente nuevo",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-012",
+      "category": "clientes",
+      "text": "Guarda un cliente que se llama Beatriz Vega",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers",
+        "customer": "Beatriz Vega"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-013",
+      "category": "clientes",
+      "text": "Búscame la ficha de Pedro Sánchez",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "search",
+        "customer": "Pedro Sánchez"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-014",
+      "category": "clientes",
+      "text": "Localiza a Lucía Ramírez",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "search",
+        "customer": "Lucía Ramírez"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-015",
+      "category": "clientes",
+      "text": "Quiero ver los datos de Héctor Jiménez",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "search",
+        "customer": "Héctor Jiménez"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-016",
+      "category": "clientes",
+      "text": "Enséñame el historial de María López",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "history",
+        "customer": "María López"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-017",
+      "category": "clientes",
+      "text": "Ver movimientos de Pedro Sánchez",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "history",
+        "customer": "Pedro Sánchez"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-018",
+      "category": "clientes",
+      "text": "Qué adeudos tiene Juan Pérez",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": [
+          "history",
+          "balance"
+        ],
+        "customer": "Juan Pérez"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-019",
+      "category": "clientes",
+      "text": "Cuánto le falta por pagar a Valeria Vázquez",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "balance",
+        "customer": "Valeria Vázquez"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-020",
+      "category": "clientes",
+      "text": "Dime el saldo actual de Gabriela Ortiz",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "balance",
+        "customer": "Gabriela Ortiz"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-022",
+      "category": "clientes",
+      "text": "Por favor registra a Daniela Cruz",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "customers",
+        "customer": "Daniela Cruz"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-023",
+      "category": "adeudos",
+      "text": "Anota un adeudo de 350 pesos por reparación",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "amount": "350.00",
+        "concept": "reparación"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "concept": "de 350 pesos por reparación"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-024",
+      "category": "adeudos",
+      "text": "Juan me debe 500",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Juan",
+        "amount": "500.00"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-025",
+      "category": "adeudos",
+      "text": "Apunta que María quedó a deber 200",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "María",
+        "amount": "200.00"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-026",
+      "category": "adeudos",
+      "text": "Registra 350 de una reparación para Juan",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "amount": "350.00",
+        "concept": "una reparación",
+        "customer": "Juan"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-027",
+      "category": "adeudos",
+      "text": "Ponle un adeudo nuevo a Pedro",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Pedro"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-028",
+      "category": "adeudos",
+      "text": "Quiero registrar un adeudo de 350",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "amount": "350.00"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-029",
+      "category": "adeudos",
+      "text": "Juan me debe 500 por reparación",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Juan",
+        "amount": "500.00",
+        "concept": "reparación"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-030",
+      "category": "adeudos",
+      "text": "Fíale 420 pesos a Pedro por refacciones vence el lunes",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Pedro",
+        "amount": "420.00",
+        "concept": "refacciones",
+        "due": "2026-12-07"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "customer": "Pedro por refacciones",
+            "amount": "420.00",
+            "due": "2026-12-07"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-031",
+      "category": "adeudos",
+      "text": "Cárgale 180 pesos a Sofía por envío",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Sofía",
+        "amount": "180.00",
+        "concept": "envío"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-032",
+      "category": "adeudos",
+      "text": "Anota una deuda de 950 pesos para Héctor por pintura que vence mañana",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "amount": "950.00",
+        "customer": "Héctor",
+        "concept": "pintura",
+        "due": "2026-12-06"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-033",
+      "category": "adeudos",
+      "text": "Pedro se llevó fiado 600 pesos de material",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Pedro",
+        "amount": "600.00",
+        "concept": "material"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-034",
+      "category": "adeudos",
+      "text": "Lucía quedó a deber 275 por costura para el miércoles",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Lucía",
+        "amount": "275.00",
+        "concept": "costura",
+        "due": "2026-12-09"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-035",
+      "category": "adeudos",
+      "text": "Agrega un adeudo a Gabriela de 850 pesos por servicio",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Gabriela",
+        "amount": "850.00",
+        "concept": "servicio"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-036",
+      "category": "adeudos",
+      "text": "Apúntale a Esteban 1200 por mantenimiento vence el viernes",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Esteban",
+        "amount": "1200.00",
+        "concept": "mantenimiento",
+        "due": "2026-12-11"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-037",
+      "category": "adeudos",
+      "text": "Registra que Valeria me debe 310 pesos por flores",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Valeria",
+        "amount": "310.00",
+        "concept": "flores"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-038",
+      "category": "adeudos",
+      "text": "Anótale 150 de pan a Rosa Elena",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "amount": "150.00",
+        "concept": "pan",
+        "customer": "Rosa Elena"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "customer": "Rosa Elena"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-039",
+      "category": "adeudos",
+      "text": "Nuevo adeudo para María de 480 por barniz",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "María",
+        "amount": "480.00",
+        "concept": "barniz"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-040",
+      "category": "adeudos",
+      "text": "María me quedó debiendo 220 pesos de la entrega",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "María",
+        "amount": "220.00",
+        "concept": "la entrega"
+      },
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "s1-042",
+      "category": "adeudos",
+      "text": "Ponle 300 pesos de adeudo a Lucía por lentes",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "amount": "300.00",
+        "customer": "Lucía",
+        "concept": "lentes"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    },
+    {
+      "id": "s1-043",
+      "category": "adeudos",
+      "text": "Registra un adeudo para Sofía por diagnóstico",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt",
+        "customer": "Sofía",
+        "concept": "diagnóstico"
+      },
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "concept": "para Sofía por diagnóstico"
+          }
+        }
+      }
+    },
+    {
+      "id": "s1-044",
+      "category": "adeudos",
+      "text": "Quiero apuntar un fiado",
+      "expected": {
+        "scope": "in_scope",
+        "kind": "intent",
+        "operation": "debt"
+      },
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cliente, cobro, adeudo o dato de tu negocio quieres revisar?"
+        }
+      }
+    }
+  ]
+}

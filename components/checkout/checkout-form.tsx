@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { MotionAmount, MotionSpinner } from "@/components/motion/feedback";
+import { CheckoutSummary } from "./checkout-summary";
 import { VerifyDraft, type VerifyDebtOption, type VerifyMode } from "./verify-draft";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionCard } from "@/components/ui/section-card";
@@ -23,13 +24,6 @@ type Line = CheckoutLine & { id: number; exiting?: boolean };
 type State = Awaited<ReturnType<typeof submitCheckout>> | null;
 const field = "ui-input mt-1.5 block w-full min-w-0";
 const blank = { concept: "", unit_price: "", quantity: "1" };
-
-function CheckoutTotal({ total }: { total: bigint | null }) {
-  return <div className="vark-checkout-total">
-    <h2 className="text-sm font-semibold text-muted">Total de la operación</h2>
-    <p aria-live="polite" className="text-2xl font-semibold tracking-tight text-action tabular-nums [overflow-wrap:anywhere] xl:mt-1 xl:text-3xl"><MotionAmount value={total === null ? "—" : moneyFromCents(total)} /></p>
-  </div>;
-}
 
 type CheckoutFields = { rows: Line[]; method: CheckoutMethod; clientId: string; received: string; dueDate: string; notes: string };
 function readCheckoutDraft(value: unknown): CheckoutFields | undefined {
@@ -63,6 +57,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
   const returningToDraft = useRef(false);
   const lineList = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<number | null>(null);
+  const pendingMethodFocus = useRef<CheckoutMethod | null>(null);
   const defaults: CheckoutFields = {
     rows: [assistantDraft && !assistantDraft.debtOnly
       ? { id: 0, concept: assistantDraft.concept, unit_price: assistantDraft.amount, quantity: "1" } : { id: 0, ...blank }],
@@ -187,14 +182,39 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
     );
   }
 
+  const modality = (
+    <fieldset>
+      <legend id="checkout-mode-title" className="mb-3 text-lg font-semibold tracking-tight">Modalidad</legend>
+      <div className="grid grid-cols-3 gap-2">
+        {(Object.entries(checkoutMethods) as [CheckoutMethod, string][]).map(([value, label]) => (
+          <label key={value} className="relative min-w-0">
+            <input type="radio" name="checkout-mode" value={value} checked={method === value} className="peer sr-only"
+              ref={node => {
+                if (node && pendingMethodFocus.current === value) {
+                  pendingMethodFocus.current = null;
+                  node.focus();
+                }
+              }} onChange={event => {
+                if ((method === "codi" || value === "codi") && document.activeElement === event.currentTarget) {
+                  pendingMethodFocus.current = value;
+                }
+                patch({ method: value });
+                setValidation("");
+              }} />
+            <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-field px-1 text-center text-sm font-semibold hover:bg-subtle peer-checked:border-action peer-checked:bg-mist peer-checked:text-action peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action">{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+  const formattedTotal = total === null ? "—" : moneyFromCents(total);
+
   return (
     <div onChange={() => setValidation("")} className="vark-checkout-layout">
-      <CheckoutTotal total={total} />
       {recovery.waiting && outcome}
-      <SectionCard>
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-4 sm:px-6">
-          <h2 className="text-lg font-semibold tracking-tight">Conceptos</h2>
-          <span className="text-sm text-muted">{lines.length} {lines.length === 1 ? "concepto" : "conceptos"}</span>
+      <SectionCard labelledBy="checkout-detail-title">
+        <header className="border-b border-line px-4 py-3 sm:px-5 sm:py-4">
+          <h2 id="checkout-detail-title" className="text-lg font-semibold tracking-tight">Detalle del cobro</h2>
         </header>
         <div ref={lineList} className="divide-y divide-line">
           {rows.map(line => {
@@ -202,15 +222,15 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
             const subtotal = lineSubtotal(line);
             return (
               <fieldset key={line.id} data-checkout-line={line.id} inert={line.exiting}
-                className={"min-w-0 px-4 py-3 sm:px-6 " + (line.exiting ? "vark-motion-exit" : line.id > 0 ? "vark-motion-enter" : "")}
+                className={"min-w-0 px-4 py-3 sm:px-5 " + (line.exiting ? "vark-motion-exit" : line.id > 0 ? "vark-motion-enter" : "")}
                 onAnimationEnd={line.exiting ? event => {
                   if (event.target === event.currentTarget && event.animationName === "vark-exit") {
                     setRows(current => current.filter(item => item.id !== line.id));
                   }
                 } : undefined}>
                 <legend className="sr-only">Concepto {index + 1}</legend>
-                <div className="grid grid-cols-[minmax(0,1fr)_minmax(4.5rem,0.57fr)] items-end gap-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(6.25rem,0.7fr)_minmax(4.5rem,0.45fr)]">
-                  <label className="col-span-2 block min-w-0 text-sm font-semibold lg:col-auto">Concepto
+                <div className="vark-checkout-line-fields">
+                  <label className="vark-checkout-line-concept block min-w-0 text-sm font-semibold">Concepto
                     <input value={line.concept} maxLength={120} placeholder="Ej. Reparación de celular" className={field}
                       ref={node => {
                         if (node && pendingFocus.current === line.id) {
@@ -225,72 +245,80 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
                   <label className="block min-w-0 text-sm font-semibold">Cantidad
                     <input value={line.quantity} inputMode="numeric" className={field} onChange={event => updateLine(line.id, "quantity", event.target.value)} />
                   </label>
-                </div>
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm text-muted">Subtotal <strong className="text-ink tabular-nums"><MotionAmount value={subtotal === null ? "—" : moneyFromCents(subtotal)} /></strong></p>
-                  {(lines.length > 1 || line.exiting) && <button type="button" aria-label={"Quitar concepto " + (index + 1)} className="ui-button ui-button-ghost text-error-text" onClick={() => removeLine(line.id, index)}>Quitar</button>}
+                  <div className="vark-checkout-line-amount">
+                    <p className="min-w-0 text-xs text-muted">Subtotal <strong className="block text-sm text-ink tabular-nums [overflow-wrap:anywhere]"><MotionAmount value={subtotal === null ? "—" : moneyFromCents(subtotal)} /></strong></p>
+                    {(lines.length > 1 || line.exiting) && <button type="button" aria-label={"Quitar concepto " + (index + 1)} className="ui-button ui-button-ghost text-error-text" onClick={() => removeLine(line.id, index)}>Quitar</button>}
+                  </div>
                 </div>
               </fieldset>
             );
           })}
         </div>
-        <div className="border-t border-line px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-5">
           <button type="button" disabled={lines.length >= maxCheckoutItems} onClick={() => {
             const id = Math.max(0, ...rows.map(row => row.id)) + 1;
             pendingFocus.current = id;
             setValidation("");
             setRows(current => [...current, { id, ...blank }]);
           }} className="ui-button ui-button-secondary"><span aria-hidden="true">+</span> Agregar concepto</button>
+          <p className="min-w-0 text-sm text-muted">Total de conceptos <strong className="ml-2 text-ink tabular-nums [overflow-wrap:anywhere]"><MotionAmount value={formattedTotal} /></strong></p>
         </div>
       </SectionCard>
 
-      <SectionCard className="vark-checkout-settlement space-y-4 p-4 sm:p-5">
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Modalidad</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {(Object.entries(checkoutMethods) as [CheckoutMethod, string][]).map(([value, label]) => (
-              <label key={value} className="min-w-0">
-                <input type="radio" name="checkout-mode" value={value} checked={method === value} onChange={() => { patch({ method: value }); setValidation(""); }} className="peer sr-only" />
-                <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-field px-1 text-center text-sm font-semibold hover:bg-subtle peer-checked:border-action peer-checked:bg-mist peer-checked:text-action peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action">{label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div key={method} className="vark-motion-fade space-y-4">
-        {method === "codi" ? (
-          verifyDebts && verifyMode ? <VerifyDraft business={businessId} mode={verifyMode} initialRequest={initialRequest} lines={lines} debts={verifyDebts}
+      {method === "codi" ? (
+        verifyDebts && verifyMode ? <VerifyDraft business={businessId} mode={verifyMode} initialRequest={initialRequest} lines={lines} debts={verifyDebts}
             customers={customers} preselected={selectedDebt} initialAllocation={assistantDraft?.allocation} initialClient={assistantDraft?.customer}
-            storageKey={draftKey + ":pay"} onRecorded={savedDraft.clear} /> :
-            <EmptyState title="QR CoDi no disponible" description={coDiUnavailableReason ?? "Vuelve a abrir Cobros para consultar el estado de CoDi."} />
-        ) : (
+            storageKey={draftKey + ":pay"} onRecorded={savedDraft.clear} modality={modality} /> : (
           <>
-            <label className="block text-sm font-semibold">{method === "credit" ? "Cliente" : "Cliente (opcional)"}
-              <select value={clientId} onChange={event => patch({ clientId: event.target.value })} className={field}>
-                <option value="">{method === "credit" ? "Selecciona un cliente" : "Sin cliente"}</option>
-                {customers.map(customer => <option key={customer.id} value={customer.id}>{customer.name}</option>)}
-              </select>
-            </label>
-            {method === "credit" && !customers.length && <p className="text-sm text-muted"><Link href={newCustomer} className="ui-button ui-button-ghost">Registrar un cliente</Link></p>}
-            {method === "credit" ? (
-              <label className="block text-sm font-semibold">Fecha de vencimiento<input value={dueDate} onChange={event => patch({ dueDate: event.target.value })} type="date" className={field} /></label>
-            ) : (
-              <div className="grid grid-cols-2 items-end gap-2">
-                <label className="block min-w-0 text-sm font-semibold">Efectivo recibido<input value={received} onChange={event => patch({ received: event.target.value })} inputMode="decimal" placeholder="0.00" className={field} /></label>
-                <p className="min-w-0 rounded-control bg-canvas px-3 py-2 text-xs text-muted">Cambio <strong className="block text-sm text-ink tabular-nums [overflow-wrap:anywhere]"><MotionAmount value={change === null ? "—" : moneyFromCents(change)} /></strong></p>
-              </div>
-            )}
-            <details className="vark-disclosure rounded-control border border-line px-3">
-              <summary className="min-h-12 cursor-pointer py-3 text-sm font-semibold text-action">Agregar notas (opcional)</summary>
-              <label className="block pb-3 text-sm font-semibold">Notas<textarea value={notes} onChange={event => patch({ notes: event.target.value })} maxLength={500} rows={2} className={field} /></label>
-            </details>
-            {validation && <p role="alert" className="ui-alert ui-alert-error">{validation}</p>}
-            <button ref={reviewButton} type="button" className="ui-button ui-button-primary w-full" disabled={!canSend || recovery.waiting} onClick={openReview}>Revisar operación</button>
+            <div className="vark-checkout-panels">
+              <SectionCard labelledBy="checkout-data-title" className="space-y-3 p-4 sm:p-5">
+                <h2 id="checkout-data-title" className="text-lg font-semibold tracking-tight">Datos del cobro</h2>
+                <EmptyState title="QR CoDi no disponible" description={coDiUnavailableReason ?? "Vuelve a abrir Cobros para consultar el estado de CoDi."} />
+              </SectionCard>
+              <SectionCard labelledBy="checkout-mode-title" className="p-4 sm:p-5">{modality}</SectionCard>
+            </div>
+            <CheckoutSummary method={method} count={lines.length} total={formattedTotal} />
           </>
-        )}
-        <DraftNotice available={Boolean(savedDraft.value)} saved={savedDraft.saved} disabled={recovery.waiting} discard={savedDraft.clear} />
-        {method === "cash" && <p className="text-xs text-muted"><StatusBadge>Registro manual</StatusBadge></p>}
-        </div>
-      </SectionCard>
+        )
+      ) : (
+        <>
+          <div className="vark-checkout-panels">
+            <SectionCard labelledBy="checkout-data-title" className="space-y-3 p-4 sm:p-5">
+              <h2 id="checkout-data-title" className="text-lg font-semibold tracking-tight">Datos del cobro</h2>
+              <label className="block text-sm font-semibold">{method === "credit" ? "Cliente" : "Cliente (opcional)"}
+                <select value={clientId} onChange={event => patch({ clientId: event.target.value })} className={field}>
+                  <option value="">{method === "credit" ? "Selecciona un cliente" : "Sin cliente"}</option>
+                  {customers.map(customer => <option key={customer.id} value={customer.id}>{customer.name}</option>)}
+                </select>
+              </label>
+              {method === "credit" && !customers.length && <p className="text-sm text-muted"><Link href={newCustomer} className="ui-button ui-button-ghost">Registrar un cliente</Link></p>}
+              <details className="vark-disclosure border-t border-line">
+                <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-semibold text-action">Agregar notas (opcional)</summary>
+                <label className="block pb-2 text-sm font-semibold">Notas<textarea value={notes} onChange={event => patch({ notes: event.target.value })} maxLength={500} rows={2} className={field} /></label>
+              </details>
+            </SectionCard>
+            <SectionCard labelledBy="checkout-mode-title" className="space-y-3 p-4 sm:p-5">
+              {modality}
+              <div key={method} className="vark-motion-fade space-y-3 border-t border-line pt-3">
+                {method === "credit" ? (
+                  <label className="block text-sm font-semibold">Fecha de vencimiento<input value={dueDate} onChange={event => patch({ dueDate: event.target.value })} type="date" className={field} /></label>
+                ) : (
+                  <div className="grid grid-cols-2 items-end gap-2">
+                    <label className="block min-w-0 text-sm font-semibold">Efectivo recibido<input value={received} onChange={event => patch({ received: event.target.value })} inputMode="decimal" placeholder="0.00" className={field} /></label>
+                    <p className="min-w-0 rounded-control bg-canvas px-3 py-2 text-xs text-muted">Cambio <strong className="block text-sm text-ink tabular-nums [overflow-wrap:anywhere]"><MotionAmount value={change === null ? "—" : moneyFromCents(change)} /></strong></p>
+                  </div>
+                )}
+                {method === "cash" && <p className="text-xs text-muted"><StatusBadge>Registro manual</StatusBadge></p>}
+              </div>
+            </SectionCard>
+          </div>
+          {validation && <p role="alert" className="ui-alert ui-alert-error">{validation}</p>}
+          <CheckoutSummary method={method} count={lines.length} total={formattedTotal}>
+            <button ref={reviewButton} type="button" className="ui-button ui-button-primary" disabled={!canSend || recovery.waiting} onClick={openReview}>Revisar operación</button>
+          </CheckoutSummary>
+        </>
+      )}
+      <DraftNotice available={Boolean(savedDraft.value)} saved={savedDraft.saved} disabled={recovery.waiting} discard={savedDraft.clear} />
     </div>
   );
 }

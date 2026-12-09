@@ -2,7 +2,7 @@
 export type VoicePhase = "idle" | "connecting" | "listening" | "transcribing" | "interpreting" | "awaiting" | "speaking" | "error";
 export type VoiceSession = { phase: VoicePhase; partial: string; final: string; error?: string };
 export type VoiceEvent =
-  | { type: "start" } | { type: "connected" } | { type: "speech-started" } | { type: "partial"; text: string }
+  | { type: "start" } | { type: "retrying" } | { type: "connected" } | { type: "speech-started" } | { type: "partial"; text: string }
   | { type: "eager" } | { type: "resume" } | { type: "final"; text: string } | { type: "cancel" } | { type: "silence" }
   | { type: "reply"; offer: boolean; audio: boolean } | { type: "playback-end" } | { type: "stop-playback" }
   | { type: "review-closed" } | { type: "failure"; message: string };
@@ -19,11 +19,20 @@ export function micOpen(phase: VoicePhase) {
   return capturing.has(phase);
 }
 
+export function appendDictation(draft: string, transcript: string) {
+  const separator = draft && !/\s$/.test(draft) ? " " : "";
+  const remaining = 500 - draft.length - separator.length;
+  const addition = transcript.trim().slice(0, Math.max(0, remaining)).trimEnd();
+  return addition ? draft + separator + addition : draft;
+}
+
 /** `submit` solo aparece con una transcripción final: los parciales nunca se interpretan. */
 export function reduceVoice(state: VoiceSession, event: VoiceEvent): { state: VoiceSession; submit?: string; closeMic?: boolean } {
   switch (event.type) {
     case "start":
       return ["idle", "error"].includes(state.phase) ? { state: { phase: "connecting", partial: "", final: "" } } : { state };
+    case "retrying":
+      return capturing.has(state.phase) ? { state: { phase: "connecting", partial: "", final: "" } } : { state };
     case "connected":
       return state.phase === "connecting" ? { state: { ...state, phase: "listening" } } : { state };
     case "speech-started": case "resume":

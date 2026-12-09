@@ -447,9 +447,10 @@ test("continuidad conversacional completa la misma intención CoDi y cobro sin d
   });
   assert.equal(noStale.scope, "out_of_scope");
 
-  // Verifica que actions.ts conserva Slots.turns acotado y que interpretTurn nunca emite QR sin VARK Confirm.
+  // Verifica que turn-runner.ts conserva Slots.turns acotado y que actions.ts nunca emite QR sin VARK Confirm.
   const actionsSource = readFileSync(new URL("../../lib/ai/actions.ts", import.meta.url), "utf8");
-  assert.match(actionsSource, /nextTurns/);
+  const runnerSource = readFileSync(new URL("../../lib/ai/turn-runner.ts", import.meta.url), "utf8");
+  assert.match(runnerSource, /nextTurns/);
   assert.match(actionsSource, /issued\.qrStatus === "created" \? \{ audioPhraseId: "codi_qr_generated"/);
   const toolsSource = readFileSync(new URL("../../lib/ai/tools.ts", import.meta.url), "utf8");
   assert.match(toolsSource, /verifiedConfirmed \? \{ audioPhraseId: "payment_confirmed"/);

@@ -4,6 +4,17 @@ import { revalidatePath } from "next/cache";
 import { requireWorkspaceUser } from "@/lib/businesses/server";
 import { isCustomerId } from "@/lib/domain/customers/rules";
 import type { BusinessOperationState } from "@/lib/businesses/actions";
+import { isColorMode, isThemeId } from "@/lib/theme/theme";
+
+export async function saveAppearance(account: string, theme: unknown, mode: unknown): Promise<boolean> {
+  if ((theme !== null && !isThemeId(theme)) || (mode !== null && !isColorMode(mode))) return false;
+  if (theme === null && mode === null) return false;
+
+  const { supabase, user } = await requireWorkspaceUser("/app/preferencias");
+  if (user.id !== account) return false;
+  const { error } = await supabase.rpc("save_appearance_preference", { p_theme: theme, p_mode: mode });
+  return !error;
+}
 
 export async function saveVoicePreference(_previous: BusinessOperationState, form: FormData): Promise<BusinessOperationState> {
   const { supabase } = await requireWorkspaceUser("/app/preferencias");

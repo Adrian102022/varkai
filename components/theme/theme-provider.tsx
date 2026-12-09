@@ -1,131 +1,83 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
-import {
-  normalizeThemePreference,
-  resolveTheme,
-  THEME_COOKIE_NAME,
-  THEME_STORAGE_KEY,
-  type ResolvedTheme,
-  type ThemePreference,
-} from "@/lib/theme/theme";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { saveAppearance } from "@/app/app/preferencias/actions";
+import type { Appearance } from "@/lib/theme/theme";
 
-type ThemeContextValue = {
-  preference: ThemePreference;
-  resolved: ResolvedTheme;
-  systemDark: boolean;
-  mounted: boolean;
-  setTheme: (next: ThemePreference) => void;
+type SaveStatus = "idle" | "saving" | "saved" | "error";
+
+const messages: Record<SaveStatus, string> = {
+  idle: "",
+  saving: "Guardando apariencia…",
+  saved: "Apariencia guardada.",
+  error: "No pudimos guardar la apariencia. Vuelve a elegirla para reintentar.",
 };
 
-const ThemeContext = createContext<ThemeContextValue | null>(null);
-const listeners = new Set<() => void>();
+const ThemeContext = createContext<{
+  appearance: Appearance;
+  changeAppearance: (change: Partial<Appearance>) => Promise<void>;
+  message: string;
+  failed: boolean;
+} | null>(null);
 
-function notifyListeners() {
-  for (const listener of listeners) listener();
-}
+export function ThemeProvider({ account, initial, readError, children }: {
+  account: string;
+  initial: Appearance;
+  readError: boolean;
+  children: ReactNode;
+}) {
+  const [appearance, setAppearance] = useState(initial);
+  const [status, setStatus] = useState<SaveStatus>("idle");
+  const saved = useRef(initial);
+  const desired = useRef(initial);
+  const saving = useRef(false);
 
-function readStoredPreference(): ThemePreference {
-  try {
-    return normalizeThemePreference(window.localStorage.getItem(THEME_STORAGE_KEY));
-  } catch {
-    return "system";
+  async function changeAppearance(change: Partial<Appearance>) {
+    desired.current = { ...desired.current, ...change };
+    setAppearance(desired.current);
+    if (saving.current) return;
+
+    saving.current = true;
+    setStatus("saving");
+    // Send one write at a time and keep the user's latest selection while a write is in flight.
+    while (true) {
+      const next = desired.current;
+      const theme = next.theme !== saved.current.theme ? next.theme : null;
+      const mode = next.mode !== saved.current.mode ? next.mode : null;
+      if (theme === null && mode === null) {
+        setStatus("saved");
+        break;
+      }
+      const success = await saveAppearance(account, theme, mode).catch(() => false);
+      if (success) {
+        saved.current = next;
+      } else if (desired.current === next) {
+        desired.current = saved.current;
+        setAppearance(saved.current);
+        setStatus("error");
+        break;
+      }
+    }
+    saving.current = false;
   }
-}
 
-function readSystemDark(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-
-function applyDocumentTheme(preference: ThemePreference, systemDark: boolean): ResolvedTheme {
-  const resolved = resolveTheme(preference, systemDark);
-  const root = document.documentElement;
-  root.dataset.theme = resolved;
-  root.dataset.themePreference = preference;
-  root.style.colorScheme = resolved;
-  return resolved;
-}
-
-function persistThemePreference(preference: ThemePreference) {
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, preference);
-  } catch {
-    /* Storage may be blocked in strict privacy contexts. */
-  }
-  try {
-    document.cookie = `${THEME_COOKIE_NAME}=${preference}; path=/; max-age=31536000; SameSite=Lax`;
-  } catch {
-    /* Cookie write may fail cleanly without blocking state. */
-  }
-}
-
-function subscribeThemeStore(callback: () => void) {
-  listeners.add(callback);
-  if (typeof window === "undefined") {
-    return () => {
-      listeners.delete(callback);
-    };
-  }
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const onExternalChange = () => callback();
-  const onStorageChange = (event: StorageEvent) => {
-    if (event.key === null || event.key === THEME_STORAGE_KEY) callback();
-  };
-  media.addEventListener("change", onExternalChange);
-  window.addEventListener("storage", onStorageChange);
-  return () => {
-    listeners.delete(callback);
-    media.removeEventListener("change", onExternalChange);
-    window.removeEventListener("storage", onStorageChange);
-  };
-}
-
-function subscribeClientMount() {
-  return () => {};
-}
-
-const serverPreference = (): ThemePreference => "system";
-const serverSystemDark = () => false;
-const clientMounted = () => true;
-const serverMounted = () => false;
-
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const preference = useSyncExternalStore(subscribeThemeStore, readStoredPreference, serverPreference);
-  const systemDark = useSyncExternalStore(subscribeThemeStore, readSystemDark, serverSystemDark);
-  const mounted = useSyncExternalStore(subscribeClientMount, clientMounted, serverMounted);
-
-  useEffect(() => {
-    applyDocumentTheme(preference, systemDark);
-  }, [preference, systemDark]);
-
-  const setTheme = useCallback((next: ThemePreference) => {
-    const normalized = normalizeThemePreference(next);
-    const currentSystemDark = readSystemDark();
-    persistThemePreference(normalized);
-    applyDocumentTheme(normalized, currentSystemDark);
-    notifyListeners();
-  }, []);
-
-  const resolved = resolveTheme(preference, systemDark);
+  const failed = status === "error" || (status === "idle" && readError);
+  const message = status === "idle" && readError
+    ? "No pudimos cargar la apariencia de tu cuenta."
+    : messages[status];
 
   return (
-    <ThemeContext.Provider value={{ preference, resolved, systemDark, mounted, setTheme }}>
-      {children}
+    <ThemeContext.Provider value={{ appearance, changeAppearance, failed, message }}>
+      <div data-vark-appearance="" data-theme={appearance.theme} data-mode={appearance.mode}>
+        {children}
+        <p role="status" className="sr-only">{message}</p>
+      </div>
     </ThemeContext.Provider>
   );
 }
 
-export function useTheme(): ThemeContextValue {
+export function useTheme() {
   const value = useContext(ThemeContext);
-  if (!value) {
-    return {
-      preference: "system",
-      resolved: "light",
-      systemDark: false,
-      mounted: false,
-      setTheme: () => {},
-    };
-  }
+  if (!value) throw new Error("ThemeProvider is required in the workspace");
   return value;
 }

@@ -1,17 +1,23 @@
 "use client";
 
 import { type FormEvent, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import { MotionSpinner } from "@/components/motion/feedback";
 import { SectionCard } from "@/components/ui/section-card";
 import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
-import { CriticalBlock, VarkConfirm } from "@/components/confirm/vark-confirm";
+import { CriticalBlock } from "@/components/confirm/vark-confirm";
 import { VarkVoice, type VoiceHandle } from "@/components/voice/vark-voice";
 import { ResponseAudio } from "@/components/voice/playback";
 import type { VoiceAvailability } from "@/lib/voice/actions";
+import { appendDictation } from "@/lib/voice/session";
 import { useVarkAssistant } from "./assistant-provider";
 import { DraftNotice } from "@/components/resilience/draft";
 import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
 import { Response, ReviewCard } from "./message-view";
+
+const VarkConfirm = dynamic(() => import("@/components/confirm/vark-confirm").then(mod => mod.VarkConfirm), {
+  ssr: false,
+});
 
 const suggestions = [
   ["Cuentas por cobrar", "¿Cuánto me deben en total?"],
@@ -24,7 +30,7 @@ export function IntelligencePanel({
   business,
   businessName,
   simulation = false,
-  voice,
+  voice: voiceProp,
 }: {
   business: string;
   businessName: string;
@@ -33,16 +39,17 @@ export function IntelligencePanel({
   voice?: VoiceAvailability;
 }) {
   const {
+    voice: providerVoice,
     demo,
     toggleDemo,
-    reviewText,
-    setReviewText,
     text,
     setText,
     connectionError,
     draftSaved,
     messages,
     working,
+    turnPhase,
+    turnPhaseLabel,
     busy,
     review,
     reviewing,
@@ -51,11 +58,13 @@ export function IntelligencePanel({
     playback,
     registerVoiceHandle,
     sendTurn,
+    cancelPendingTurn,
     confirmTurn,
     cancelTurn,
     correctTurn,
     resetConversation,
   } = useVarkAssistant();
+  const voice = voiceProp ?? providerVoice;
   const { canSend } = useWorkspaceConnection();
 
   const voiceControl = useRef<VoiceHandle>(null);
@@ -92,13 +101,9 @@ export function IntelligencePanel({
     await sendTurn(instruction, { consumeDraft, autoplay: voice?.autoplay !== false });
   }
 
-  async function voiceRequest(transcript: string) {
-    if (reviewText) {
-      setText(transcript);
-      window.setTimeout(() => input.current?.focus(), 0);
-      return;
-    }
-    await request(transcript);
+  function receiveDictation(transcript: string) {
+    setText(appendDictation(text, transcript));
+    input.current?.focus();
   }
 
   // La autorización solo sale del botón de VARK Confirm, con la huella de la versión mostrada.
@@ -165,7 +170,18 @@ export function IntelligencePanel({
               <p className="vark-thread-user">
                 {message.instruction}
               </p>
-              {!message.reply && <p className="vark-thread-pending" role="status"><MotionSpinner /> Consultando el negocio…</p>}
+              {!message.reply && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="vark-thread-pending" role="status">
+                    <MotionSpinner /> {turnPhaseLabel || "Consultando información…"}
+                  </p>
+                  {working && (
+                    <button type="button" onClick={cancelPendingTurn} className="ui-button ui-button-ghost min-h-8 px-2 py-1 text-xs">
+                      Cancelar
+                    </button>
+                  )}
+                </div>
+              )}
               {message.reply && (
                 <div className="vark-thread-reply">
                   <p className="vark-thread-author">VARK AI</p>
@@ -244,13 +260,14 @@ export function IntelligencePanel({
           {voice?.enabled && voice?.listen !== false && (
             <div>
               <VarkVoice
-                  onInterrupted={partial => { if (!text.trim()) setText(partial); }}
+                key={business}
                 compact
                 business={business}
                 speaks={voice.speaks}
+                cartesia={voice.cartesia}
                 busy={working}
                 reviewOpen={Boolean(reviewing?.reply?.offer)}
-                onFinal={voiceRequest}
+                onFinal={receiveDictation}
                 ref={voiceControl}
                 playing={Boolean(playback.playing)}
                 playbackError={Boolean(
@@ -265,16 +282,10 @@ export function IntelligencePanel({
                 }}
                 onStop={playback.stop}
               />
-              <label className="flex min-h-11 w-fit items-center gap-2 text-xs text-muted">
-                <input
-                  type="checkbox"
-                  checked={reviewText}
-                  onChange={event => setReviewText(event.target.checked)}
-                  className="size-4"
-                />
-                Revisar el texto dictado antes de enviarlo
-              </label>
             </div>
+          )}
+          {turnPhase !== "idle" && !working && turnPhaseLabel && (
+            <p role="status" aria-live="polite" className="sr-only">{turnPhaseLabel}</p>
           )}
           {connectionError && <p role="status" className="text-xs text-muted">{connectionError}</p>}
           <DraftNotice available={Boolean(text.trim()) && !demo} saved={draftSaved} discard={() => setText("")} disabled={working} />
@@ -306,28 +317,30 @@ export function IntelligencePanel({
           </button>
         )}
       </aside>
-      <VarkConfirm
-        offer={reviewing?.reply?.offer ?? null}
-        business={businessName}
-        simulation={simulation}
-        pending={busy}
-        audio={
-          reviewing && (
-            <ResponseAudio
-              id={review?.result ? reviewing.id + ":confirm" : String(reviewing.id)}
-              spoken={(review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spoken}
-              error={voice?.speaks ? (review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spokenError : undefined}
-              playback={playback}
-              onPlay={stopCapture}
-            />
-          )
-        }
-        result={review?.result}
-        onAuthorize={authorize}
-        onCorrect={correct}
-        onCancel={cancel}
-        onClose={closeReview}
-      />
+      {Boolean(reviewing?.reply?.offer) && (
+        <VarkConfirm
+          offer={reviewing?.reply?.offer ?? null}
+          business={businessName}
+          simulation={simulation}
+          pending={busy}
+          audio={
+            reviewing && (
+              <ResponseAudio
+                id={review?.result ? reviewing.id + ":confirm" : String(reviewing.id)}
+                spoken={(review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spoken}
+                error={voice?.speaks ? (review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spokenError : undefined}
+                playback={playback}
+                onPlay={stopCapture}
+              />
+            )
+          }
+          result={review?.result}
+          onAuthorize={authorize}
+          onCorrect={correct}
+          onCancel={cancel}
+          onClose={closeReview}
+        />
+      )}
     </div>
   );
 }

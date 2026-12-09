@@ -12,6 +12,10 @@ export function voiceState() {
   return readVoiceConfig(process.env);
 }
 
+export function browserVoiceEnabled() {
+  return process.env.VARK_VOICE_ENABLED === "1";
+}
+
 export function ttsState(): ElevenLabsState {
   return readElevenLabsConfig(process.env);
 }

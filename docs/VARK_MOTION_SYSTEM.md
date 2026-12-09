@@ -18,6 +18,8 @@ La curva `--motion-ease` es `cubic-bezier(0.22, 1, 0.36, 1)`. Los indicadores qu
 
 ## Componentes
 
+- El asistente flotante desplaza sus accesos 2 px al pasar el cursor. El micrófono combina un indicador de actividad con un pulso discreto durante la escucha o la reproducción. Con movimiento reducido, se conservan el icono y el texto de estado.
+
 - `MotionAmount` recibe una cadena ya formateada. Cada cambio muestra inmediatamente el importe exacto y anima su énfasis. El cálculo permanece en el dominio y el árbol accesible conserva su región de anuncio.
 - `FinancialMotionStatus` admite `pending`, `processing`, `confirmed`, `failed`, `expired` y `review`. `manual` identifica el efectivo registrado. `confirmed` dibuja el check SVG exclusivamente cuando el consumidor recibe el estado verificado.
 - `VoiceMotionIndicator` representa la fase con una onda gráfica. En VARK Voice, el medidor del micrófono toma amplitud del analizador de audio cada 60 ms durante la captura. La preferencia de movimiento reducido retira el medidor y conserva el estado textual.

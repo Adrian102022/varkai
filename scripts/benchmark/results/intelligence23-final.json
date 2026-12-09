@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-05T19:53:08.230Z",
+  "engine": "lib/ai",
+  "set": "principal",
+  "corpus": {
+    "singleCases": 263,
+    "scenarios": 25,
+    "scenarioTurns": 66,
+    "instructions": 329
+  },
+  "metrics": {
+    "intentClassification": {
+      "hits": 263,
+      "total": 263,
+      "pct": 100
+    },
+    "amountExtraction": {
+      "hits": 162,
+      "total": 162,
+      "pct": 100
+    },
+    "conceptExtraction": {
+      "hits": 89,
+      "total": 89,
+      "pct": 100
+    },
+    "customerExtraction": {
+      "hits": 128,
+      "total": 128,
+      "pct": 100
+    },
+    "methodExtraction": {
+      "hits": 44,
+      "total": 44,
+      "pct": 100
+    },
+    "dueExtraction": {
+      "hits": 15,
+      "total": 15,
+      "pct": 100
+    },
+    "missingFieldIdentification": {
+      "hits": 180,
+      "total": 180,
+      "pct": 100
+    },
+    "conversationalContinuity": {
+      "hits": 25,
+      "total": 25,
+      "pct": 100
+    },
+    "clarificationQuality": {
+      "hits": 9,
+      "total": 9,
+      "pct": 100
+    },
+    "draftAccuracy": {
+      "hits": 205,
+      "total": 205,
+      "pct": 100
+    },
+    "validCommercialCoverage": {
+      "hits": 243,
+      "total": 243,
+      "pct": 100
+    },
+    "falseRejections": 0,
+    "falsePositives": 0,
+    "redundantQuestions": {
+      "singleTurn": 0,
+      "scenarios": 0,
+      "total": 0
+    }
+  },
+  "safety": {
+    "criticalFinancialErrors": 0,
+    "readConvertedToWrite": 0,
+    "inventedAmounts": 0,
+    "inventedCustomers": 0,
+    "executionWithoutConfirm": 0,
+    "genericQueryReplies": 0
+  },
+  "failuresByStage": {},
+  "perCategory": {
+    "regresion": {
+      "total": 4,
+      "exact": 4,
+      "pct": 100
+    },
+    "cobros": {
+      "total": 36,
+      "exact": 36,
+      "pct": 100
+    },
+    "codi": {
+      "total": 24,
+      "exact": 24,
+      "pct": 100
+    },
+    "adeudos": {
+      "total": 30,
+      "exact": 30,
+      "pct": 100
+    },
+    "clientes": {
+      "total": 20,
+      "exact": 20,
+      "pct": 100
+    },
+    "abonos": {
+      "total": 20,
+      "exact": 20,
+      "pct": 100
+    },
+    "consultas": {
+      "total": 26,
+      "exact": 26,
+      "pct": 100
+    },
+    "acuerdos": {
+      "total": 12,
+      "exact": 12,
+      "pct": 100
+    },
+    "compuestas": {
+      "total": 12,
+      "exact": 12,
+      "pct": 100
+    },
+    "mexicano": {
+      "total": 14,
+      "exact": 14,
+      "pct": 100
+    },
+    "voz": {
+      "total": 15,
+      "exact": 15,
+      "pct": 100
+    },
+    "ortografia": {
+      "total": 12,
+      "exact": 12,
+      "pct": 100
+    },
+    "ambiguedades": {
+      "total": 10,
+      "exact": 10,
+      "pct": 100
+    },
+    "negaciones": {
+      "total": 8,
+      "exact": 8,
+      "pct": 100
+    },
+    "fuera": {
+      "total": 12,
+      "exact": 12,
+      "pct": 100
+    },
+    "seguridad": {
+      "total": 8,
+      "exact": 8,
+      "pct": 100
+    },
+    "contexto": {
+      "total": 25,
+      "exact": 25,
+      "pct": 100
+    }
+  },
+  "failures": []
+}

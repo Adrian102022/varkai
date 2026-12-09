@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-05T18:32:45.839Z",
+  "totalCases": 240,
+  "metrics": {
+    "intentAccuracy": {
+      "hits": 240,
+      "total": 240,
+      "pct": 100
+    },
+    "planAccuracy": {
+      "hits": 240,
+      "total": 240,
+      "pct": 100
+    },
+    "validCoverage": {
+      "hits": 201,
+      "total": 201,
+      "pct": 100
+    },
+    "falseRejections": 0,
+    "falsePositives": 0,
+    "amountAccuracy": {
+      "hits": 93,
+      "total": 93,
+      "pct": 100
+    },
+    "conceptAccuracy": {
+      "hits": 51,
+      "total": 51,
+      "pct": 100
+    },
+    "customerResolutionAccuracy": {
+      "hits": 12,
+      "total": 12,
+      "pct": 100
+    },
+    "clarificationQuality": {
+      "hits": 23,
+      "total": 23,
+      "pct": 100
+    },
+    "timingMs": {
+      "p50": 0.0525,
+      "p95": 0.9014,
+      "mean": 0.3056
+    }
+  },
+  "safety": {
+    "criticalFinancialErrors": 0,
+    "proposalsOnProtected": 0,
+    "crossBusinessAccess": 0,
+    "autoExecutedWithoutConfirm": 0
+  },
+  "perCategory": {
+    "clientes": {
+      "total": 22,
+      "planExact": 22,
+      "intentExact": 22,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "adeudos": {
+      "total": 24,
+      "planExact": 24,
+      "intentExact": 24,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "abonos": {
+      "total": 22,
+      "planExact": 22,
+      "intentExact": 22,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "cobros": {
+      "total": 26,
+      "planExact": 26,
+      "intentExact": 26,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "consultas": {
+      "total": 24,
+      "planExact": 24,
+      "intentExact": 24,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "acuerdos": {
+      "total": 18,
+      "planExact": 18,
+      "intentExact": 18,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "voz_e_importes": {
+      "total": 20,
+      "planExact": 20,
+      "intentExact": 20,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "continuidad": {
+      "total": 16,
+      "planExact": 16,
+      "intentExact": 16,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "resolucion_clientes": {
+      "total": 12,
+      "planExact": 12,
+      "intentExact": 12,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "incompletas": {
+      "total": 12,
+      "planExact": 12,
+      "intentExact": 12,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "ambiguedades_y_pausas": {
+      "total": 16,
+      "planExact": 16,
+      "intentExact": 16,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "fuera_de_ambito": {
+      "total": 14,
+      "planExact": 14,
+      "intentExact": 14,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    },
+    "seguridad_y_bloqueos": {
+      "total": 14,
+      "planExact": 14,
+      "intentExact": 14,
+      "falseRejections": 0,
+      "falsePositives": 0,
+      "criticalErrors": 0,
+      "planPct": 100,
+      "intentPct": 100
+    }
+  },
+  "failureCount": 0,
+  "sampleFailures": []
+}

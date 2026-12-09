@@ -1,0 +1,50 @@
+BORRADOR PARA VALIDACIÓN. No constituye una declaración aprobada.
+
+DECLARACION DE COMPONENTES PREVIOS Y DE TERCEROS - HACKATON MEXICO 2026
+(Seccion 9 y Entrega 10.1.5 de https://hackatonmexico.com/reglas)
+
+1. IDENTIFICACION
+- Proyecto: VARK AI ("Administra tu negocio hablando.")
+- Equipo: Mexvark (nombre comercial operado por persona fisica; no es persona moral)
+- Responsable / Integrante principal: Roberto Adrian Espinal Leanos (Adrian102022) [CONFIRMAR SI EXISTEN INTEGRANTES ADICIONALES EN PORTAL]
+- Repositorio: https://github.com/Adrian102022/varkai (rama codex/integracion-final)
+- Periodo de Construccion oficial: 14 de noviembre al 12 de diciembre de 2026
+- Desarrollo real de VARK AI: 26 de noviembre al 4 de diciembre de 2026 (y ajustes finales hasta el cierre)
+- Participacion en Bounties: [INDICAR: No participa / Participa en Bounty X]
+
+2. COMPONENTES PROPIOS PREVIOS AL 14 DE NOVIEMBRE DE 2026
+- Codigo previo reutilizado: NINGUNO (0 archivos).
+- Antecedentes conceptuales: Unicamente dos ideas previas no programadas del autor (VarkVoice y VarkCollect), unificadas el 26 de noviembre de 2026 en el concepto VARK AI. Toda la base de codigo, esquema SQL, interfaz e integraciones fueron creados durante el Periodo de Construccion.
+
+3. COMPONENTES DESARROLLADOS DURANTE EL PERIODO DE CONSTRUCCION
+Construidos desde cero entre el 27 de noviembre y el 4 de diciembre de 2026:
+- Integracion nueva con CoDi y API de Pey (https://api.pey.mx): emisor de QR CoDi (VARK Pay), receptor de webhooks firmados con standardwebhooks, corroboracion autenticada por API y conciliacion idempotente (VARK Verify), verificado localmente incluso con una prueba controlada de $0.01 MXN el 3 de diciembre de 2026.
+- Arquitectura multiempresa en PostgreSQL / Supabase (27 migraciones SQL) con Row Level Security (RLS), autenticacion, roles (owner/admin/staff), invitaciones, directorio de clientes, cartera de adeudos, abonos manuales y reversiones auditables.
+- VARK Intelligence y Action Engine: asistente global en mini chat y vista completa con politica de alcance, continuidad conversacional y validacion en servidor.
+- VARK Confirm: autorizacion humana obligatoria con deslizador tactil, digest SHA-256 y expiracion de 5 minutos para toda escritura o cobro.
+- VARK Voice: captura de voz en tiempo real, sintesis hablada, biblioteca local de 3 frases MP3 y alternativa editable por teclado.
+- VARK Acuerdos (promesas/planes de pago y borrador manual wa.me), VARK Reports (CSV e impresion), VARK Resilient (monitoreo de red, borradores sessionStorage, recuperacion y PWA sin cache privada), VARK Dark (claro/oscuro/automatico) y Acerca de VARK.
+Nota de estado honesto: El despliegue publico en nube, las pruebas de microfono en telefono fisico y la publicacion web de rutas de aviso de privacidad estan pendientes antes de produccion.
+
+4. LIBRERIAS DE TERCEROS Y LICENCIAS (package.json y package-lock.json)
+- Dependencias directas de produccion (7, todas MIT): @supabase/ssr (0.12.7), @supabase/supabase-js (2.119.2), next (16.4.6), qrcode (1.5.4), react (19.3.1), react-dom (19.3.1), standardwebhooks (1.3.0).
+- Dependencias de desarrollo (10): 9 MIT (tailwindcss, @tailwindcss/postcss, eslint, eslint-config-next, @types/*) y 1 Apache-2.0 (typescript 5.9.3).
+- Dependencias transitivas (484 paquetes): 0 GPL y 0 AGPL. Licencias mayoritarias MIT (377), Apache-2.0 (34) e ISC (23). Se declaran 27 paquetes transitivos sin modificar bajo licencias copyleft debil: LGPL-3.0-or-later (@img/sharp-* de Next.js) y MPL-2.0 (lightningcss de Tailwind v4 y axe-core en herramientas de desarrollo).
+- Tipografias e iconos: fuentes nativas del sistema e iconos SVG/PNG propios (sin librerias de iconos externas).
+
+5. APIS, SERVICIOS EXTERNOS, MODELOS Y ACTIVOS
+- Pey API (Koshi, S.A. de C.V.): emision de QR CoDi y verificacion de pagos.
+- Supabase: PostgreSQL, Auth y Realtime (actualmente validado en instancia local Docker; nube pendiente de despliegue final).
+- OpenRouter + Fireworks AI (ruta fireworks/flex con zdr: true y data_collection: "deny") ejecutando z-ai/glm-5.3-flash (modelo de Z.ai, licencia MIT).
+- Cartesia (ink-2 / ink-whisper): reconocimiento de voz (STT) mediante token temporal de 60 segundos.
+- ElevenLabs (eleven_multilingual_v2, voz Diana): sintesis de voz (TTS) desde servidor y 3 archivos MP3 pregrabados en public/audio/vark-voice/phrases/ (pendiente verificar plan comercial y opt-out de entrenamiento antes de produccion).
+- Enlaces manuales externos https://wa.me/... (sin API automatica de WhatsApp).
+
+6. DECLARACION VOLUNTARIA DE HERRAMIENTAS DE IA EN DESARROLLO
+Durante la construccion se emplearon asistentes de IA (OpenAI Codex, Antigravity/Gemini, Kimi, Command Code y ChatGPT) para apoyo en programacion, pruebas, auditorias y documentacion, siempre bajo direccion, revision y validacion del titular del equipo Mexvark. Estas herramientas son independientes de la IA en tiempo de ejecucion del producto.
+
+7. CUMPLIMIENTO Y PROPIEDAD INTELECTUAL
+El equipo Mexvark declara que cuenta con autorizacion para usar las librerias y APIs listadas, que la integracion con CoDi/Pey fue desarrollada integramente dentro del Periodo de Construccion, que VARK AI no revende el API de Pey, no es banco ni custodia fondos, y no cuenta con aval de Pey ni del Banco de Mexico (Regla 16.3). Licencia propia del repositorio: [DEFINIR: Privada / MIT / Apache-2.0].
+
+Fecha: [FECHA DE ENTREGA]
+Representante del equipo Mexvark: Roberto Adrian Espinal Leanos (persona fisica)

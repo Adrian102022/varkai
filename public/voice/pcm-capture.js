@@ -1,5 +1,5 @@
 // VARK Voice · AudioWorklet que convierte el micrófono a PCM s16le mono a 16 kHz, en tramas de 100 ms.
-// El audio solo viaja a Cartesia por el WebSocket de la sesión; no se guarda en ningún lado.
+// Entrega PCM al adaptador de Vosk o Cartesia. El procesador no almacena audio.
 class VarkPcmCapture extends AudioWorkletProcessor {
   constructor(options) {
     super();

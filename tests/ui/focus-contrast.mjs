@@ -1,48 +1,51 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { themes } from "../../lib/theme/theme.ts";
 
-const css = await readFile(new URL("../../app/globals.css", import.meta.url), "utf8");
-const lightBlock = css.match(/@theme\s*\{([\s\S]*?)\n\}/)?.[1];
-const darkBlock = css.match(/:root\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/)?.[1];
-assert.ok(lightBlock && darkBlock, "Faltan bloques de tema claro y oscuro en globals.css");
-
-function token(block, name) {
-  const value = block.match(new RegExp("--color-" + name + ":\\s*#([0-9a-f]{6});", "i"))?.[1];
-  assert.ok(value, "Falta el color " + name);
-  return value;
-}
+const css = await readFile(new URL("../../app/themes.css", import.meta.url), "utf8");
+const shared = css.match(/^:root \{([\s\S]*?)^}/m)?.[1];
+assert.ok(shared, "Faltan los estados semánticos en themes.css");
 
 function luminance(hex) {
-  const channels = hex.match(/../g).map((pair) => {
+  const channels = hex.match(/../g).map(pair => {
     const value = Number.parseInt(pair, 16) / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 }
 
-function checkContrast(block, foreground, background, minimum = 3) {
-  const colors = [luminance(token(block, foreground)), luminance(token(block, background))];
-  const ratio = (Math.max(...colors) + 0.05) / (Math.min(...colors) + 0.05);
-  assert.ok(ratio >= minimum, `${foreground} sobre ${background} debe alcanzar ${minimum}:1 (actual ${ratio.toFixed(2)}:1)`);
-  return ratio.toFixed(2);
-}
+const textPairs = [
+  ...["canvas", "paper", "elevated", "subtle", "mist", "receipt"].flatMap(surface => [["ink", surface], ["muted", surface]]),
+  ...["canvas", "paper", "elevated", "subtle", "mist"].map(surface => ["action", surface]),
+  ["action-ink", "action"], ["action-ink", "action-hover"], ["mint-ink", "mint"],
+  ["petrol-ink", "petrol"], ["petrol-ink", "warning"], ["petrol-ink", "warning-hover"],
+  ["on-dark", "petrol"], ["on-dark", "nav"], ["success-text", "success-bg"],
+  ["warning-ink", "warning-bg"], ["info-text", "info-bg"], ["error-text", "error-bg"],
+];
+const controlPairs = [
+  ...["canvas", "paper", "elevated", "subtle", "mist"].flatMap(surface => [["focus", surface], ["field", surface]]),
+  ["mint", "petrol"], ["mint", "nav"], ["action", "subtle"], ["error-text", "subtle"],
+  ["chart-paid", "subtle"], ["error-text", "paper"],
+];
 
-const darkFocus = css.match(/\.bg-petrol\s+:focus-visible\s*\{[^}]*outline-color:\s*var\(--color-([\w-]+)\)/)?.[1];
-assert.ok(darkFocus, "Las superficies petróleo requieren un color de foco propio");
-
-for (const [mode, block] of [["claro", lightBlock], ["oscuro", darkBlock]]) {
-  const pairs = [
-    ["muted", "canvas"], ["muted", "paper"], ["muted", "subtle"], ["action-ink", "action"],
-    ["mint-ink", "mint"], ["ink", "canvas"], ["ink", "paper"], ["ink", "subtle"], ["action", "mist"],
-    ["petrol-ink", "petrol"], ["on-dark", "petrol"], ["on-dark", "nav"], ["success-text", "success-bg"],
-    ["warning-ink", "warning-bg"], ["info-text", "info-bg"], ["error-text", "error-bg"], ["petrol-ink", "warning"],
-  ];
-  for (const [text, background] of pairs) {
-    checkContrast(block, text, background, 4.5);
+for (const { id, name } of themes) {
+  const block = css.match(new RegExp(`^\\[data-theme="${id}"\\][^{]*\\{([\\s\\S]*?)^}`, "m"))?.[1];
+  assert.ok(block, `Faltan los colores de ${name}`);
+  for (const mode of id === "graphite" ? [1] : [0, 1]) {
+    const token = name => {
+      const value = `${block}${shared}`.match(new RegExp(`--vark-${name}: ([^;]+);`))?.[1];
+      const colors = value?.match(/#[\da-f]{6}/gi);
+      assert.ok(colors, `Falta el color ${name}`);
+      return luminance((colors[mode] ?? colors[0]).slice(1));
+    };
+    const label = `${name} ${mode ? "oscuro" : "claro"}`;
+    const minimum = (pairs, threshold) => Math.min(...pairs.map(([foreground, background]) => {
+      const a = token(foreground);
+      const b = token(background);
+      const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      assert.ok(contrast >= threshold, `${label}: ${foreground}/${background} ${contrast.toFixed(2)} < ${threshold}`);
+      return contrast;
+    })).toFixed(2);
+    console.log(`${label}: texto ${minimum(textPairs, 4.5)}:1, controles ${minimum(controlPairs, 3)}:1`);
   }
-  const focusCanvas = checkContrast(block, "focus", "canvas");
-  const focusPetrol = checkContrast(block, darkFocus, "petrol");
-  checkContrast(block, "field", "paper");
-  checkContrast(block, "focus", "paper");
-  console.log(`OK ${mode}: foco (${focusCanvas}:1 / ${focusPetrol}:1), texto y estados WCAG AA`);
 }

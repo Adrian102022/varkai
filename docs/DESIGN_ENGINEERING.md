@@ -143,3 +143,33 @@ Impeccable orientó la auditoría de colores fijos, separación entre texto (`--
 ## 2026-12-05 · Acerca de VARK (`/app/acerca-de`)
 
 Design Taste Frontend e Impeccable guiaron el encabezado petróleo con diagrama geométrico del ecosistema, la cuadrícula de los 8 módulos de VARK separada de los 11 proveedores tecnológicos auditados y la verificación de contraste y reflujo a 390, 768 y 1440 px en modo claro y oscuro. Emil Design Engineering definió la elevación sutil de tarjetas y la apertura limpia del diálogo `<dialog>` con retorno de foco y soporte para `prefers-reduced-motion`. Humanizer guio los textos comerciales en español de México dentro de cada ficha modal.
+
+## 2026-12-05 · Apariencia por cuenta
+
+La auditoría de Impeccable y la revisión con UI/UX Pro Max y Web Design Guidelines localizaron tres puntos en el selector anterior. La elección vivía en el navegador, el color y el modo compartían un valor, y las opciones simulaban radios sin navegación nativa con flechas. Design Taste Frontend orientó la cuadrícula y el peso de las muestras. Emil Design Engineering guio la aplicación inmediata, la retención de foco y el aviso de guardado sin animar toda la interfaz. Humanizer orientó las etiquetas y los mensajes en español de México.
+
+Se usaron el detector de Impeccable sobre los archivos de apariencia, la matriz de contraste con las variables CSS y un recorrido de Chromium con cuentas ficticias en Supabase Local, teclado y movimiento reducido. El detector devolvió cero hallazgos. [Paletas y arquitectura](DESIGN_SYSTEM.md#apariencia-por-cuenta).
+
+## 2026-12-05 · Captura en Cobros
+
+Impeccable reprodujo el diseño previo en Chromium a 1440 y 390 px. En escritorio, conceptos ocupaba 669 px y la columna de registro 432 px. En móvil, el total aparecía antes de la captura. Design Taste Frontend guio la anchura de las filas y el equilibrio de los paneles. Emil Design Engineering orientó el orden del foco, la devolución al editar y el uso del movimiento existente. Humanizer, UI/UX Pro Max y Web Design Guidelines orientaron etiquetas, formularios, reflujo y teclado. La revisión de React Best Practices comprobó los nuevos límites de componentes y el uso de refs.
+
+| Antes | Ahora | Motivo |
+| --- | --- | --- |
+| Total, datos y acción en una columna lateral | Conceptos a todo el ancho, dos paneles de igual ancho y resumen en el flujo | Mantener juntos los importes de cada fila y dejar el espacio inferior al asistente y la navegación. |
+| Campos CoDi agrupados con las opciones de VARK Pay | Datos de cliente y adeudo en un panel. Canal y celular en Modalidad | Ordenar los datos de la solicitud sin alterar cómo se validan o se envían. |
+| La edición de una solicitud CoDi retiraba el control enfocado | El foco vuelve al botón Revisar solicitud | Retomar la operación con el teclado sin volver a recorrer el formulario. |
+
+El detector de Impeccable devolvió cero hallazgos en los archivos de la captura. Se revisó el contraste en los tokens existentes y el flujo en Chromium con cuentas del entorno local de pruebas. [Sistema de diseño](DESIGN_SYSTEM.md).
+
+## 2026-12-06 · Selector de reconocimiento de VARK Voice
+
+El control reutiliza botones, campos y colores del compositor. Design Taste Frontend y UI/UX Pro Max guiaron la jerarquía y el reflujo a 390 px. Humanizer se aplicó al texto de privacidad, permiso y cancelación. Emil Design Eng orientó la respuesta inmediata al clic y la forma de onda visible solo cuando hay muestras. React Best Practices verificó el estado compartido, la liberación de recursos y la carga diferida de Vosk.
+
+Se comprobó el flujo con audio sintético, teclado, movimiento reducido y un negocio ficticio en Chromium y Firefox. El final devuelve el foco a la entrada de texto en el panel y el mini chat. El detector estático de Impeccable devolvió cero hallazgos en las tres superficies revisadas. [Pruebas y tiempos](VARK_VOICE.md#mediciones-de-laboratorio).
+
+## 2026-12-06 · Asistente flotante
+
+Impeccable y Design Taste Frontend guiaron la comparación del botón anterior con el grupo de dos accesos sobre las superficies autenticadas. Emil Design Eng y VARK Motion System orientaron el movimiento del micrófono y la alternativa estática. UI/UX Pro Max, Web Design Guidelines y Humanizer se aplicaron al reflujo, al foco y a las etiquetas de estado. React Best Practices orientó la reutilización del controlador de voz.
+
+Se midieron las dimensiones y el contraste en Chromium con datos ficticios. Se revisaron teclado, movimiento reducido, separación de la navegación y acceso al botón de revisión de Cobros tras desplazar la página. El código conserva los márgenes de áreas seguras mediante CSS. El detector de Impeccable devolvió cero hallazgos. [Método y resultados](CONTEXTO_Y_CONTINUIDAD.md#2026-12-06--codex--asistente-flotante-y-micrófono-directo).

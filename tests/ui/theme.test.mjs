@@ -1,59 +1,29 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { runInNewContext } from "node:vm";
-import {
-  isThemePreference,
-  normalizeThemePreference,
-  resolveTheme,
-  THEME_STORAGE_KEY,
-  themeBootScript,
-} from "../../lib/theme/theme.ts";
+import { defaultAppearance, isColorMode, isThemeId, modes, normalizeAppearance, themes } from "../../lib/theme/theme.ts";
 
-test("normaliza y resuelve preferencias de tema Claro, Oscuro y Automático", () => {
-  assert.equal(isThemePreference("light"), true);
-  assert.equal(isThemePreference("dark"), true);
-  assert.equal(isThemePreference("system"), true);
-  assert.equal(isThemePreference("sepia"), false);
-
-  assert.equal(normalizeThemePreference("dark"), "dark");
-  assert.equal(normalizeThemePreference("unexpected"), "system");
-  assert.equal(normalizeThemePreference(null), "system");
-
-  assert.equal(resolveTheme("light", true), "light");
-  assert.equal(resolveTheme("dark", false), "dark");
-  assert.equal(resolveTheme("system", false), "light");
-  assert.equal(resolveTheme("system", true), "dark");
+test("normaliza selecciones ausentes o desconocidas y conserva cada modo de Graphite", () => {
+  assert.deepEqual(normalizeAppearance(null, undefined), defaultAppearance);
+  assert.deepEqual(normalizeAppearance("dark", "light"), { theme: "classic", mode: "light" });
+  for (const { id: theme } of themes) {
+    assert.equal(isThemeId(theme), true);
+    for (const { id: mode } of modes) {
+      assert.equal(isColorMode(mode), true);
+      assert.deepEqual(normalizeAppearance(theme, mode), { theme, mode });
+    }
+  }
+  for (const value of [{}, ["light"], "inventado", null]) {
+    assert.equal(isThemeId(value), false);
+    assert.equal(isColorMode(value), false);
+  }
 });
 
-test("el script previo a hidratación aplica tema sin flash inicial según almacenamiento o sistema", () => {
-  const script = themeBootScript();
-  const root = { dataset: {}, style: {} };
-  runInNewContext(script, {
-    localStorage: { getItem: key => (key === THEME_STORAGE_KEY ? "dark" : null) },
-    window: { matchMedia: () => ({ matches: false }) },
-    document: { documentElement: root },
-  });
-  assert.equal(root.dataset.theme, "dark");
-  assert.equal(root.dataset.themePreference, "dark");
-  assert.equal(root.style.colorScheme, "dark");
-
-  const systemRoot = { dataset: {}, style: {} };
-  runInNewContext(script, {
-    localStorage: { getItem: () => null },
-    window: { matchMedia: () => ({ matches: true }) },
-    document: { documentElement: systemRoot },
-  });
-  assert.equal(systemRoot.dataset.theme, "dark");
-  assert.equal(systemRoot.dataset.themePreference, "system");
-  assert.equal(systemRoot.style.colorScheme, "dark");
-});
-
-test("root layout usa suppressHydrationWarning y el selector de tema vive en preferencias", () => {
-  const layout = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
-  const preferences = readFileSync(new URL("../../app/app/preferencias/page.tsx", import.meta.url), "utf8");
-  assert.match(layout, /suppressHydrationWarning/);
-  assert.match(layout, /themeBootScript/);
-  assert.match(layout, /ThemeProvider/);
-  assert.match(preferences, /ThemeSelector/);
+test("el catálogo y los predeterminados coinciden con la base de datos", () => {
+  const sql = readFileSync(new URL("../../supabase/migrations/20261205213000_preferencias_apariencia.sql", import.meta.url), "utf8");
+  for (const [column, entries, fallback] of [["theme_id", themes, defaultAppearance.theme], ["color_mode", modes, defaultAppearance.mode]]) {
+    const allowed = sql.match(new RegExp(`check \\(${column} in \\(([^)]+)\\)\\)`))?.[1];
+    assert.deepEqual(allowed?.split(", "), entries.map(({ id }) => `'${id}'`));
+    assert.match(sql, new RegExp(`add column ${column} text not null default '${fallback}'`));
+  }
 });

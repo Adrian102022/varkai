@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ResilienceInstall } from "@/components/resilience/install";
-import { ThemeProvider } from "@/components/theme/theme-provider";
-import { themeBootScript } from "@/lib/theme/theme";
 import "./globals.css";
 import "./motion.css";
 
@@ -15,15 +13,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-MX" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
-      </head>
+    <html lang="es-MX">
       <body className="min-h-screen bg-canvas text-ink antialiased">
-        <ThemeProvider>
-          {children}
-          <ResilienceInstall />
-        </ThemeProvider>
+        {children}
+        <ResilienceInstall />
       </body>
     </html>
   );

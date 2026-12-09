@@ -1,0 +1,185 @@
+/* Palette scopes are also used by the appearance previews. */
+@theme inline {
+  --color-canvas: var(--vark-canvas);
+  --color-paper: var(--vark-paper);
+  --color-elevated: var(--vark-elevated);
+  --color-ink: var(--vark-ink);
+  --color-muted: var(--vark-muted);
+  --color-line: var(--vark-line);
+  --color-field: var(--vark-field);
+  --color-mint: var(--vark-mint);
+  --color-mint-ink: var(--vark-mint-ink);
+  --color-mist: var(--vark-mist);
+  --color-nav: var(--vark-nav);
+  --color-subtle: var(--vark-subtle);
+  --color-receipt: var(--vark-receipt);
+  --color-petrol: var(--vark-petrol);
+  --color-on-dark: var(--vark-on-dark);
+  --color-action: var(--vark-action);
+  --color-action-hover: var(--vark-action-hover);
+  --color-action-ink: var(--vark-action-ink);
+  --color-focus: var(--vark-focus);
+  --color-petrol-ink: var(--vark-petrol-ink);
+  --color-warning: var(--vark-warning);
+  --color-warning-hover: var(--vark-warning-hover);
+  --color-warning-bg: var(--vark-warning-bg);
+  --color-warning-ink: var(--vark-warning-ink);
+  --color-error-bg: var(--vark-error-bg);
+  --color-error-text: var(--vark-error-text);
+  --color-success-bg: var(--vark-success-bg);
+  --color-success-text: var(--vark-success-text);
+  --color-info-bg: var(--vark-info-bg);
+  --color-info-text: var(--vark-info-text);
+  --color-chart-paid: var(--vark-chart-paid);
+}
+
+:root {
+  color-scheme: light dark;
+  --vark-petrol-ink: light-dark(#ffffff, #f7f7f8);
+  --vark-warning: light-dark(#8b3023, #a73830);
+  --vark-warning-hover: light-dark(#a42d26, #af3a34);
+  --vark-warning-bg: light-dark(#f7ead9, #352510);
+  --vark-warning-ink: light-dark(#814715, #f5c284);
+  --vark-error-bg: light-dark(#fee2e2, #3a161a);
+  --vark-error-text: light-dark(#b91c1c, #fca5a5);
+  --vark-success-bg: light-dark(#d1fae5, #123526);
+  --vark-success-text: light-dark(#065f46, #86efac);
+  --vark-info-bg: light-dark(#e4eff5, #152b38);
+  --vark-info-text: light-dark(#254f63, #93d2f2);
+  --vark-chart-paid: light-dark(#18855d, #7ae6a5);
+}
+
+:root,
+[data-theme="classic"] {
+  --vark-canvas: light-dark(#f7f5ee, #0c1412);
+  --vark-paper: light-dark(#ffffff, #121d1a);
+  --vark-elevated: light-dark(#ffffff, #182723);
+  --vark-ink: light-dark(#102f2b, #ebf3ef);
+  --vark-muted: light-dark(#49605a, #a7bdb4);
+  --vark-line: light-dark(#dce4dd, #2d463c);
+  --vark-field: light-dark(#718278, #6c8a7f);
+  --vark-mint: light-dark(#bdebd0, #bdebd0);
+  --vark-mint-ink: light-dark(#102f2b, #0c2821);
+  --vark-mist: light-dark(#e4f2e8, #1a332a);
+  --vark-nav: light-dark(#234940, #17372f);
+  --vark-subtle: light-dark(#edf2ed, #162420);
+  --vark-receipt: light-dark(#f5eee0, #29251b);
+  --vark-petrol: light-dark(#102f2b, #102822);
+  --vark-on-dark: light-dark(#d8e5e1, #cde0d9);
+  --vark-action: light-dark(#0b6046, #3cd49a);
+  --vark-action-hover: light-dark(#074b37, #5be0ac);
+  --vark-action-ink: light-dark(#ffffff, #071c15);
+  --vark-focus: light-dark(#1d705f, #57dfab);
+}
+
+[data-theme="ocean"],
+:root:has([data-vark-appearance][data-theme="ocean"]) {
+  --vark-canvas: light-dark(#f0f5fa, #0c1523);
+  --vark-paper: light-dark(#ffffff, #142033);
+  --vark-elevated: light-dark(#f8fcff, #1c2c43);
+  --vark-ink: light-dark(#142d49, #edf5ff);
+  --vark-muted: light-dark(#485f76, #aabfd6);
+  --vark-line: light-dark(#d6e2ee, #33485f);
+  --vark-field: light-dark(#647e95, #708ca8);
+  --vark-mint: light-dark(#badaff, #badaff);
+  --vark-mint-ink: light-dark(#132e51, #132e51);
+  --vark-mist: light-dark(#e0edfb, #183957);
+  --vark-nav: light-dark(#274c75, #213f66);
+  --vark-subtle: light-dark(#e8f0f8, #17283c);
+  --vark-receipt: light-dark(#e9eff9, #222e48);
+  --vark-petrol: light-dark(#102d4f, #102540);
+  --vark-on-dark: light-dark(#d6e9ff, #d4e6ff);
+  --vark-action: light-dark(#1a549e, #8bbfff);
+  --vark-action-hover: light-dark(#17457e, #acd2ff);
+  --vark-action-ink: light-dark(#ffffff, #0b2039);
+  --vark-focus: light-dark(#245eac, #95c4ff);
+}
+
+[data-theme="lavender"],
+:root:has([data-vark-appearance][data-theme="lavender"]) {
+  --vark-canvas: light-dark(#f5f2f8, #17121f);
+  --vark-paper: light-dark(#fffdff, #21192c);
+  --vark-elevated: light-dark(#fffaff, #2b203c);
+  --vark-ink: light-dark(#312044, #f6edff);
+  --vark-muted: light-dark(#655473, #c5b4d7);
+  --vark-line: light-dark(#e6dced, #493957);
+  --vark-field: light-dark(#816e90, #947fa7);
+  --vark-mint: light-dark(#e7d2ff, #e7d2ff);
+  --vark-mint-ink: light-dark(#382052, #382052);
+  --vark-mist: light-dark(#efe4fb, #36264e);
+  --vark-nav: light-dark(#543b73, #432d60);
+  --vark-subtle: light-dark(#eee8f4, #2b2139);
+  --vark-receipt: light-dark(#f4e7ef, #352438);
+  --vark-petrol: light-dark(#36224e, #2a1b3f);
+  --vark-on-dark: light-dark(#efe0ff, #e5d4f7);
+  --vark-action: light-dark(#61369e, #caa7ff);
+  --vark-action-hover: light-dark(#4b277e, #dbbfff);
+  --vark-action-ink: light-dark(#ffffff, #251339);
+  --vark-focus: light-dark(#7543af, #d2b2ff);
+}
+
+[data-theme="terracotta"],
+:root:has([data-vark-appearance][data-theme="terracotta"]) {
+  --vark-canvas: light-dark(#f8f1e7, #1c1512);
+  --vark-paper: light-dark(#fffdf8, #261d18);
+  --vark-elevated: light-dark(#fffaf1, #352721);
+  --vark-ink: light-dark(#3e2b23, #fff0e6);
+  --vark-muted: light-dark(#6a554b, #d0b8aa);
+  --vark-line: light-dark(#e9dbce, #513d32);
+  --vark-field: light-dark(#886c5f, #a28372);
+  --vark-mint: light-dark(#f6d3b9, #f6d3b9);
+  --vark-mint-ink: light-dark(#45271b, #45271b);
+  --vark-mist: light-dark(#f7e2d3, #442b21);
+  --vark-nav: light-dark(#6a4433, #503426);
+  --vark-subtle: light-dark(#f3e8dc, #30231d);
+  --vark-receipt: light-dark(#f2e3ce, #382b1d);
+  --vark-petrol: light-dark(#442c23, #352119);
+  --vark-on-dark: light-dark(#f9e4d6, #f1d7c9);
+  --vark-action: light-dark(#934322, #ffb18d);
+  --vark-action-hover: light-dark(#76361c, #ffc4a8);
+  --vark-action-ink: light-dark(#ffffff, #33190e);
+  --vark-focus: light-dark(#9b4927, #ffb894);
+}
+
+[data-theme="graphite"],
+:root:has([data-vark-appearance][data-theme="graphite"]) {
+  --vark-canvas: #111518;
+  --vark-paper: #191f24;
+  --vark-elevated: #242e36;
+  --vark-ink: #edf5f8;
+  --vark-muted: #aabad0;
+  --vark-line: #354650;
+  --vark-field: #739098;
+  --vark-mint: #b3edf3;
+  --vark-mint-ink: #092f37;
+  --vark-mist: #203b43;
+  --vark-nav: #27444f;
+  --vark-subtle: #202a30;
+  --vark-receipt: #282b30;
+  --vark-petrol: #142a33;
+  --vark-on-dark: #d2e9ed;
+  --vark-action: #73dce8;
+  --vark-action-hover: #a2edf4;
+  --vark-action-ink: #092930;
+  --vark-focus: #85e5ed;
+}
+
+:root,
+[data-theme] {
+  --vark-sidebar: var(--vark-subtle);
+  --vark-card: var(--vark-paper);
+  --vark-input: var(--vark-paper);
+}
+
+[data-mode="light"],
+:root:has([data-vark-appearance][data-mode="light"]:not([data-theme="graphite"])) {
+  color-scheme: light;
+}
+
+[data-mode="dark"],
+[data-theme="graphite"],
+:root:has([data-vark-appearance]:is([data-mode="dark"], [data-theme="graphite"])) {
+  color-scheme: dark;
+}
+
+[data-mode="system"]:not([data-theme="graphite"]) { color-scheme: light dark; }

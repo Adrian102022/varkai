@@ -128,6 +128,17 @@ function writeStoredChat(userId: string, businessId: string, scope: string | und
   }
 }
 
+export type AssistantTurnPhase = "idle" | "preparing" | "interpreting" | "ready" | "clarify" | "error";
+
+export const assistantTurnPhaseLabels: Record<AssistantTurnPhase, string> = {
+  idle: "",
+  preparing: "Preparando Intelligence…",
+  interpreting: "Interpretando solicitud…",
+  ready: "Respuesta disponible",
+  clarify: "Necesita aclaración",
+  error: "Error recuperable",
+};
+
 export type VarkAssistantValue = {
   userId: string;
   businessId?: string;
@@ -141,13 +152,13 @@ export type VarkAssistantValue = {
   setOpen: (next: boolean) => void;
   demo: boolean;
   toggleDemo: () => void;
-  reviewText: boolean;
-  setReviewText: (next: boolean) => void;
   text: string;
   setText: (value: string) => void;
   messages: AssistantMessage[];
   scope?: string;
   working: boolean;
+  turnPhase: AssistantTurnPhase;
+  turnPhaseLabel: string;
   connectionError: string;
   draftSaved: boolean;
   busy: boolean;
@@ -161,6 +172,7 @@ export type VarkAssistantValue = {
   registerLauncherElement: (element: HTMLButtonElement | null) => void;
   focusLauncher: () => void;
   sendTurn: (instruction: string, options?: { consumeDraft?: boolean; autoplay?: boolean }) => Promise<void>;
+  cancelPendingTurn: () => void;
   confirmTurn: (options?: { autoplay?: boolean }) => void;
   cancelTurn: (options?: { autoplay?: boolean }) => void;
   correctTurn: () => void;
@@ -220,8 +232,8 @@ export function VarkAssistantProvider({
   }
 
   const [demo, setDemo] = useState(false);
-  const [reviewText, setReviewText] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
+  const [turnPhase, setTurnPhase] = useState<AssistantTurnPhase>("idle");
   const [connectionError, setConnectionError] = useState("");
   const { canSend, check } = useWorkspaceConnection();
   const [busy, start] = useTransition();
@@ -233,8 +245,11 @@ export function VarkAssistantProvider({
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const demoStage = useRef("initial");
   const locking = useRef(false);
+  const requestToken = useRef(0);
+  const pendingTurnRef = useRef<{ businessId: string; isDemoMode: boolean; id: number; instruction: string } | null>(null);
   const serial = useRef(0);
   const verifiedScopes = useRef(new Set<string>());
+  const warmedScopes = useRef(new Map<string, Promise<{ scope?: string; error?: string }>>());
 
   const storedDraft = useSyncExternalStore(
     subscribeStorage,
@@ -299,15 +314,48 @@ export function VarkAssistantProvider({
     };
   }, [userId, businessId, storedChat.scope, canSend]);
 
+  // Precalienta el scope del negocio sin consumir créditos ni llamar modelos cuando el usuario abre Intelligence o el mini chat.
+  useEffect(() => {
+    if (!canSend || !businessId || (!isFullView && !open)) return;
+    const currentScope = buckets[businessId]?.scope ?? storedChat.scope;
+    if (currentScope) return;
+    const warmKey = userId + ":" + businessId;
+    if (warmedScopes.current.has(warmKey)) return;
+    let cancelled = false;
+    const promise = openConversation(businessId);
+    warmedScopes.current.set(warmKey, promise);
+    void promise
+      .then(session => {
+        if (cancelled || !session.scope) return;
+        writeStoredChat(userId, businessId, session.scope, []);
+        setBuckets(previous => {
+          const current = previous[businessId] ?? emptyBucket();
+          if (current.scope) return previous;
+          return { ...previous, [businessId]: { ...current, scope: session.scope } };
+        });
+      })
+      .catch(() => { warmedScopes.current.delete(warmKey); });
+    return () => {
+      cancelled = true;
+    };
+  }, [buckets, businessId, canSend, isFullView, open, storedChat.scope, userId]);
+
   const activeBucket = businessId ? buckets[businessId] : undefined;
-  const businessMessages = activeBucket?.businessMessages ?? storedChat.messages;
+  const businessMessages = useMemo(
+    () => activeBucket?.businessMessages ?? storedChat.messages,
+    [activeBucket?.businessMessages, storedChat.messages],
+  );
   const businessText = activeBucket?.businessText ?? storedDraft;
   const scope = activeBucket?.scope ?? storedChat.scope;
-  const modeMessages = demo ? (activeBucket?.demoMessages ?? []) : businessMessages;
+  const modeMessages = useMemo(
+    () => (demo ? (activeBucket?.demoMessages ?? []) : businessMessages),
+    [demo, activeBucket?.demoMessages, businessMessages],
+  );
   const text = demo ? (activeBucket?.demoText ?? "") : businessText;
   const review = businessId ? reviewByBusiness[businessId] : undefined;
   const reviewing = review ? modeMessages.find(item => item.id === review.id) : undefined;
   const working = busy || voiceBusy;
+  const speechEnabled = voice.speaks || voice.cartesia === true;
 
   const setText = useCallback((value: string) => {
     if (!businessId) return;
@@ -384,13 +432,35 @@ export function VarkAssistantProvider({
     setDemo(previous => !previous);
   }, [playback]);
 
+  const cancelPendingTurn = useCallback(() => {
+    if (!locking.current) return;
+    requestToken.current++;
+    const active = pendingTurnRef.current;
+    pendingTurnRef.current = null;
+    locking.current = false;
+    setVoiceBusy(false);
+    setTurnPhase("idle");
+    if (active) {
+      if (!text.trim()) setText(active.instruction);
+      patchMessage(
+        active.businessId,
+        active.isDemoMode,
+        active.isDemoMode ? [] : storedChat.messages,
+        active.isDemoMode ? undefined : storedChat.scope,
+        active.id,
+        { reply: { error: true, message: "Consulta cancelada. Puedes corregir o enviar otra instrucción." } },
+      );
+    }
+  }, [patchMessage, setText, storedChat.messages, storedChat.scope, text]);
+
   const sendTurn = useCallback(async (instruction: string, options?: { consumeDraft?: boolean; autoplay?: boolean }) => {
     const targetBusiness = businessId;
     if (!targetBusiness || !instruction.trim()) return;
-    if (locking.current) { setConnectionError("La consulta anterior sigue pendiente. Espera su resultado antes de reenviar."); return; }
+    if (locking.current) { setConnectionError("La consulta anterior sigue pendiente. Espera su resultado o cancélala antes de reenviar."); return; }
     if (!canSendNow(canSend)) {
       if (!text.trim()) setText(instruction);
       setConnectionError(needsConnection);
+      setTurnPhase("error");
       return;
     }
     setConnectionError("");
@@ -408,10 +478,13 @@ export function VarkAssistantProvider({
     const maxExisting = (buckets[targetBusiness]?.businessMessages ?? fallbackMessages).reduce((max, item) => Math.max(max, item.id), 0);
     if (maxExisting > serial.current) serial.current = maxExisting;
     const id = ++serial.current;
+    const token = ++requestToken.current;
+    pendingTurnRef.current = { businessId: targetBusiness, isDemoMode, id, instruction };
 
     setModeMessages(targetBusiness, isDemoMode, fallbackMessages, fallbackScope, previous => [...previous.slice(-7), { id, instruction }]);
     locking.current = true;
     setVoiceBusy(true);
+    setTurnPhase(currentScope || isDemoMode ? "interpreting" : "preparing");
 
     let detached = false;
     const request = (async () => {
@@ -422,11 +495,16 @@ export function VarkAssistantProvider({
         demoStage.current = demoResult.stage;
         result = demoResult;
       } else {
-        const session = resolvedScope ? { scope: resolvedScope } : await openConversation(targetBusiness);
+        const warmKey = userId + ":" + targetBusiness;
+        const inFlight = warmedScopes.current.get(warmKey);
+        const session = resolvedScope
+          ? { scope: resolvedScope }
+          : await (inFlight ?? openConversation(targetBusiness));
         if (!session.scope) return { result: { reply: { error: true, message: session.error ?? "No se pudo abrir la conversación." }, speech: "" }, resolvedScope };
         resolvedScope = session.scope;
+        if (requestToken.current === token) setTurnPhase("interpreting");
         const routeContext = { section };
-        result = voice.enabled
+        result = speechEnabled
           ? await interpretVoiceTurn(targetBusiness, resolvedScope, instruction, routeContext)
           : { reply: await interpretTurn(targetBusiness, resolvedScope, instruction, routeContext), speech: "" };
       }
@@ -436,6 +514,7 @@ export function VarkAssistantProvider({
 
     try {
       const { result, resolvedScope } = await withDeadline(request, 32_000);
+      if (requestToken.current !== token) return;
       const nextScope = result.reply.reopen ? null : resolvedScope;
       if (options?.consumeDraft && !result.reply.error) {
         if (!isDemoMode) writeStoredDraft(userId, targetBusiness, "");
@@ -448,6 +527,9 @@ export function VarkAssistantProvider({
         });
       }
       patchMessage(targetBusiness, isDemoMode, fallbackMessages, fallbackScope, id, { reply: result.reply, audio: result }, nextScope);
+      if (result.reply.error) setTurnPhase("error");
+      else if (result.reply.choose || (!result.reply.offer && /\?$/.test(result.reply.message.trim()))) setTurnPhase("clarify");
+      else setTurnPhase("ready");
       if (result.reply.offer) {
         setReviewByBusiness(previous => ({ ...previous, [targetBusiness]: { id } }));
       }
@@ -455,18 +537,23 @@ export function VarkAssistantProvider({
         void playback.play(String(id), result.spoken);
       }
     } catch {
+      if (requestToken.current !== token) return;
       detached = true;
-      void request.then(() => { locking.current = false; }, () => { locking.current = false; });
+      void request.then(() => { if (requestToken.current === token) locking.current = false; }, () => { if (requestToken.current === token) locking.current = false; });
       check();
+      setTurnPhase("error");
       if (!text.trim()) setText(instruction);
       patchMessage(targetBusiness, isDemoMode, fallbackMessages, fallbackScope, id, {
         reply: { error: true, message: "Se interrumpió la consulta. Reenvía el texto cuando se restablezca la conexión." },
       });
     } finally {
-      if (!detached) locking.current = false;
-      setVoiceBusy(false);
+      if (requestToken.current === token) {
+        pendingTurnRef.current = null;
+        if (!detached) locking.current = false;
+        setVoiceBusy(false);
+      }
     }
-  }, [buckets, businessId, canSend, check, demo, patchMessage, playback, section, setModeMessages, setText, storedChat.messages, storedChat.scope, text, userId, voice.autoplay, voice.enabled, voice.speaks]);
+  }, [buckets, businessId, canSend, check, demo, patchMessage, playback, section, setModeMessages, setText, speechEnabled, storedChat.messages, storedChat.scope, text, userId, voice.autoplay, voice.speaks]);
   const confirmTurn = useCallback((options?: { autoplay?: boolean }) => {
     const targetBusiness = businessId;
     const currentReview = targetBusiness ? reviewByBusiness[targetBusiness] : undefined;
@@ -488,7 +575,7 @@ export function VarkAssistantProvider({
     start(async () => {
       let confirmation: Reply;
       try {
-        if (voice.enabled) {
+        if (speechEnabled) {
           const spoken = await withDeadline(authorizeWithSpeech(targetBusiness, currentScope, offer.id, offer.digest), 50_000);
           confirmation = spoken.reply;
           patchMessage(targetBusiness, false, fallbackMessages, fallbackScope, id, { confirmationAudio: spoken });
@@ -517,7 +604,7 @@ export function VarkAssistantProvider({
         router.refresh();
       }
     });
-  }, [buckets, businessId, canSend, check, patchMessage, playback, reviewByBusiness, router, storedChat.messages, storedChat.scope, voice.autoplay, voice.enabled]);
+  }, [buckets, businessId, canSend, check, patchMessage, playback, reviewByBusiness, router, speechEnabled, storedChat.messages, storedChat.scope, voice.autoplay]);
 
   const cancelTurn = useCallback((options?: { autoplay?: boolean }) => {
     const targetBusiness = businessId;
@@ -540,7 +627,7 @@ export function VarkAssistantProvider({
     start(async () => {
       let confirmation: Reply;
       try {
-        if (voice.enabled) {
+        if (speechEnabled) {
           const spoken = await cancelWithSpeech(targetBusiness, currentScope, offer.id);
           confirmation = spoken.reply;
           patchMessage(targetBusiness, false, fallbackMessages, fallbackScope, id, { confirmationAudio: spoken });
@@ -558,7 +645,7 @@ export function VarkAssistantProvider({
       patchMessage(targetBusiness, false, fallbackMessages, fallbackScope, id, { confirmation, closed: "cancelled" });
       setReviewByBusiness(previous => ({ ...previous, [targetBusiness]: undefined }));
     });
-  }, [buckets, businessId, canSend, patchMessage, playback, reviewByBusiness, storedChat.messages, storedChat.scope, voice.autoplay, voice.enabled, voice.speaks]);
+  }, [buckets, businessId, canSend, patchMessage, playback, reviewByBusiness, speechEnabled, storedChat.messages, storedChat.scope, voice.autoplay, voice.speaks]);
 
   const correctTurn = useCallback(() => {
     if (!businessId || !reviewing) return;
@@ -589,7 +676,10 @@ export function VarkAssistantProvider({
     router.push("/app/inteligencia?" + new URLSearchParams({ negocio: businessId }).toString());
   }, [businessId, router]);
 
-  const value: VarkAssistantValue = {
+  const draftSaved = Boolean(!demo && businessId && text && storedDraft === text);
+  const turnPhaseLabel = assistantTurnPhaseLabels[turnPhase];
+
+  const value = useMemo<VarkAssistantValue>(() => ({
     userId,
     businessId,
     businessName,
@@ -602,15 +692,15 @@ export function VarkAssistantProvider({
     setOpen,
     demo,
     toggleDemo,
-    reviewText,
-    setReviewText,
     text,
     setText,
     messages: modeMessages,
     scope,
     working,
+    turnPhase,
+    turnPhaseLabel,
     connectionError,
-    draftSaved: Boolean(!demo && businessId && text && readStoredDraft(userId, businessId) === text),
+    draftSaved,
     busy,
     review,
     reviewing,
@@ -622,12 +712,52 @@ export function VarkAssistantProvider({
     registerLauncherElement,
     focusLauncher,
     sendTurn,
+    cancelPendingTurn,
     confirmTurn,
     cancelTurn,
     correctTurn,
     resetConversation,
     expandToFullView,
-  };
+  }), [
+    busy,
+    businessId,
+    businessName,
+    cancelPendingTurn,
+    cancelTurn,
+    closeReview,
+    confirmTurn,
+    connectionError,
+    correctTurn,
+    demo,
+    draftSaved,
+    expandToFullView,
+    focusLauncher,
+    isFullView,
+    modeMessages,
+    open,
+    openReview,
+    playback,
+    registerLauncherElement,
+    registerVoiceHandle,
+    resetConversation,
+    review,
+    reviewing,
+    scope,
+    section,
+    sectionInfo,
+    sendTurn,
+    setOpen,
+    setText,
+    simulation,
+    stopCapture,
+    text,
+    toggleDemo,
+    turnPhase,
+    turnPhaseLabel,
+    userId,
+    voice,
+    working,
+  ]);
 
   return (
     <VarkAssistantContext.Provider value={value}>

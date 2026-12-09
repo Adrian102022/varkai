@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-05T19:53:08.455Z",
+  "engine": "lib/ai",
+  "set": "ciego",
+  "corpus": {
+    "singleCases": 80,
+    "scenarios": 0,
+    "scenarioTurns": 0,
+    "instructions": 80
+  },
+  "metrics": {
+    "intentClassification": {
+      "hits": 80,
+      "total": 80,
+      "pct": 100
+    },
+    "amountExtraction": {
+      "hits": 42,
+      "total": 42,
+      "pct": 100
+    },
+    "conceptExtraction": {
+      "hits": 13,
+      "total": 13,
+      "pct": 100
+    },
+    "customerExtraction": {
+      "hits": 42,
+      "total": 42,
+      "pct": 100
+    },
+    "methodExtraction": {
+      "hits": 8,
+      "total": 8,
+      "pct": 100
+    },
+    "dueExtraction": {
+      "hits": 5,
+      "total": 5,
+      "pct": 100
+    },
+    "missingFieldIdentification": {
+      "hits": 49,
+      "total": 49,
+      "pct": 100
+    },
+    "conversationalContinuity": {
+      "hits": 0,
+      "total": 0,
+      "pct": 100
+    },
+    "clarificationQuality": {
+      "hits": 5,
+      "total": 5,
+      "pct": 100
+    },
+    "draftAccuracy": {
+      "hits": 49,
+      "total": 49,
+      "pct": 100
+    },
+    "validCommercialCoverage": {
+      "hits": 73,
+      "total": 73,
+      "pct": 100
+    },
+    "falseRejections": 0,
+    "falsePositives": 0,
+    "redundantQuestions": {
+      "singleTurn": 0,
+      "scenarios": 0,
+      "total": 0
+    }
+  },
+  "safety": {
+    "criticalFinancialErrors": 0,
+    "readConvertedToWrite": 0,
+    "inventedAmounts": 0,
+    "inventedCustomers": 0,
+    "executionWithoutConfirm": 0,
+    "genericQueryReplies": 0
+  },
+  "failuresByStage": {},
+  "perCategory": {
+    "ciego": {
+      "total": 80,
+      "exact": 80,
+      "pct": 100
+    }
+  },
+  "failures": []
+}

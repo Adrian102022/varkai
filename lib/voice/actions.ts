@@ -1,8 +1,8 @@
 "use server";
 
-import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { cancelOffer as cancelProposal, confirmOffer, interpretTurn } from "@/lib/ai/actions";
 import type { AssistantContext, Reply } from "@/lib/ai/contracts";
+import { authorizeBusinessForRequest } from "@/lib/ai/turn-runner";
 import { isCustomerId } from "@/lib/domain/customers/rules";
 import { localVerifyEnabled } from "@/lib/payments/providers";
 import { mintAccessToken, sampleRate, turnsUrl } from "./cartesia";
@@ -13,16 +13,14 @@ import { reserve, settle, speak, ttsState, voiceState, type Spoken } from "./ser
 import { speechFor } from "./speech";
 import { demoReply, voiceDemoEnabled } from "./demo";
 
-export type VoiceAvailability = { enabled: boolean; listen?: boolean; speaks: boolean; autoplay?: boolean; demo?: boolean };
+export type VoiceAvailability = { enabled: boolean; listen?: boolean; cartesia?: boolean; speaks: boolean; autoplay?: boolean; demo?: boolean };
 export type ListenTicket = { url: string; reservation: string; maxSeconds: number; sampleRate: number } | { error: string };
 export type VoiceReply = { reply: Reply; speech: string; spoken?: Spoken; spokenError?: string };
 
 const unavailable = "VARK Voice no está disponible. Puedes escribir tu instrucción.";
 
 async function member(business: string) {
-  const { supabase, user } = await requireWorkspaceUser("/app/inteligencia", AbortSignal.timeout(12_000));
-  const memberships = await readMemberships(supabase, user.id);
-  const active = isCustomerId(business) && memberships.data ? resolveActiveMembership(memberships.data, business) : undefined;
+  const { user, active } = await authorizeBusinessForRequest(business);
   return active ? user.id : null;
 }
 

@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { isCustomerId } from "@/lib/domain/customers/rules";
+import { readUserPreferences } from "@/lib/theme/preferences";
 import { saveVoicePreference } from "./actions";
 
 export const metadata = { title: "Mis preferencias - VARK AI" };
@@ -15,7 +16,7 @@ export default async function PreferencesPage({ searchParams }: {
 }) {
   const { supabase, user } = await requireWorkspaceUser("/app/preferencias");
   const [preference, { estado, negocio }, memberships, profile] = await Promise.all([
-    supabase.from("user_preferences").select("voice_autoplay").eq("user_id", user.id).maybeSingle(),
+    readUserPreferences(user.id),
     searchParams,
     readMemberships(supabase, user.id),
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
@@ -25,10 +26,10 @@ export default async function PreferencesPage({ searchParams }: {
   const active = resolveActiveMembership(entries, business) ?? entries[0];
   const account = profile.data?.full_name || user.email;
   const settings = <>
-    <SectionCard className="vark-settings-layout max-w-4xl p-4 sm:p-6">
+    <SectionCard className="max-w-6xl space-y-5 p-4 sm:p-6" labelledBy="appearance-title">
       <div>
-        <h2 className="font-semibold">Apariencia (VARK Dark)</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted">Elige el tema visual para toda la plataforma.</p>
+        <h2 id="appearance-title" className="text-lg font-semibold">Apariencia</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted">Elige cómo se ve VARK AI en tus dispositivos.</p>
       </div>
       <ThemeSelector />
     </SectionCard>

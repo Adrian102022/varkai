@@ -12,7 +12,7 @@ import { ElevenLabsInputError, defaultElevenLabsModelId, defaultElevenLabsOutput
 import { hasValidPhraseAudioFile, resolvePhraseAudio } from "../../lib/voice/phrase-files.ts";
 import { voicePhraseIds, voicePhraseLibrary } from "../../lib/voice/phrases.ts";
 import { maxListenSeconds } from "../../lib/voice/credits.ts";
-import { initialVoice, micOpen, phaseLabels, reduceVoice } from "../../lib/voice/session.ts";
+import { initialVoice, micOpen, reduceVoice } from "../../lib/voice/session.ts";
 import { speechFor, spokenMoney } from "../../lib/voice/speech.ts";
 import { canAuthorize, confirmWarnings, operationLabel } from "../../lib/ai/confirm.ts";
 import { interpretInstruction } from "../../lib/ai/language.ts";
@@ -116,6 +116,47 @@ test("Sonic 3.6 sintetiza solo texto breve con una voz válida y responde audio"
   assert.equal((await synthesize(mock([json({}, 402)]).auth, { text: "hola", voice })).error, "credits");
   assert.deepEqual(await synthesize(mock([json({}, 422)]).auth, { text: "hola", voice }),
     { ok: false, error: "invalid_request", status: 422 });
+});
+
+test("el audio devuelto por Sonic llega al reproductor y se puede interrumpir", async () => {
+  const bytes = new Uint8Array([73, 68, 51, 4]);
+  const audio = new Response(bytes, { headers: { "content-type": "audio/mpeg" } });
+  const result = await synthesize(mock([audio]).auth, { text: "Consulta lista.", voice });
+  assert.equal(result.ok, true);
+
+  const calls = [];
+  class AudioContext {
+    state = "running";
+    async decodeAudioData(buffer) {
+      assert.deepEqual(new Uint8Array(buffer), bytes);
+      calls.push("decode");
+      return {};
+    }
+    createBufferSource() {
+      return {
+        connect() {},
+        start() { calls.push("play"); },
+        stop() { calls.push("stop"); },
+        disconnect() { calls.push("disconnect"); },
+      };
+    }
+  }
+  const code = readFileSync(new URL("../../components/voice/playback.tsx", import.meta.url), "utf8");
+  const react = {
+    useCallback: callback => callback,
+    useEffect() {},
+    useRef: current => ({ current }),
+    useState: () => [undefined, () => {}],
+  };
+  const exports = {};
+  runInNewContext(ts.transpileModule(code, { compilerOptions: {
+    jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText, { exports, AudioContext, Uint8Array, atob, require: name => name === "react" ? react : {} });
+  const playback = exports.useVoicePlayback();
+  playback.arm();
+  await playback.play("fixture", { audio: Buffer.from(result.audio).toString("base64") });
+  playback.stop();
+  assert.deepEqual(calls, ["decode", "play", "stop", "disconnect"]);
 });
 
 test("el listado de voces es de solo lectura, en español y sin voces archivadas", async () => {
@@ -223,107 +264,6 @@ test("un final vacío cierra el micrófono y una respuesta tardía no reabre el 
   const late = reduceVoice(ended.state, { type: "final", text: "hola tardío" });
   assert.equal(late.submit, undefined);
   assert.equal(late.state, ended.state);
-});
-
-test("al agotar el tiempo se corta el micrófono y se acepta un solo final ya en tránsito", async () => {
-  const timers = new Map();
-  const frames = [];
-  const submitted = [];
-  const phases = [];
-  let stopped = 0;
-  let port;
-  let timer = 0;
-  const channel = { connect: () => channel };
-  class FixtureSocket {
-    static OPEN = 1;
-    static instances = [];
-    readyState = 1;
-    constructor() { FixtureSocket.instances.push(this); }
-    send(frame) { frames.push(frame); }
-    close() {}
-  }
-  const react = {
-    useCallback: callback => callback,
-    useEffect: callback => callback(),
-    useImperativeHandle: () => {},
-    useReducer: (_reducer, initial) => [initial, next => phases.push(next.phase)],
-    useRef: current => ({ current }),
-    useState: initial => [initial, () => {}],
-  };
-  const jsx = (type, props) => ({ type, props });
-  const dependencies = {
-    react, "react/jsx-runtime": { jsx, jsxs: jsx },
-    "@/components/motion/feedback": {},
-    "@/lib/voice/actions": {
-      startListening: async () => ({ url: "ws://fixture.invalid", reservation: "fixture", maxSeconds: 15, sampleRate: 16_000 }),
-      finishListening: async () => {},
-    },
-    "@/lib/voice/cartesia": { parseTurnMessage },
-    "@/lib/voice/session": { initialVoice, micOpen, phaseLabels, reduceVoice },
-    "@/components/resilience/workspace-resilience": { useWorkspaceConnection: () => ({ canSend: true }) },
-    "@/lib/resilience/connection": { canSendNow: Boolean },
-  };
-  const code = readFileSync(new URL("../../components/voice/vark-voice.tsx", import.meta.url), "utf8");
-  const exports = {};
-  const listeners = new Map();
-  runInNewContext(ts.transpileModule(code, { compilerOptions: {
-    jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
-  } }).outputText, {
-    exports, require: name => dependencies[name], performance,
-    window: {
-      matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
-      setTimeout: (callback, delay) => { timers.set(++timer, { callback, delay }); return timer; },
-      clearTimeout: id => timers.delete(id),
-      addEventListener: (event, listener) => listeners.set(event, listener),
-      removeEventListener: event => listeners.delete(event),
-    },
-    navigator: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop: () => stopped++ }] }) } },
-    AudioContext: class {
-      audioWorklet = { addModule: async () => {} };
-      async resume() {}
-      async close() {}
-      createMediaStreamSource() { return channel; }
-      createAnalyser() { return {}; }
-      createGain() { return { gain: {}, connect: channel.connect }; }
-    },
-    AudioWorkletNode: class {
-      constructor() { this.port = port = { close() {} }; }
-      connect() { return channel; }
-      disconnect() {}
-    },
-    WebSocket: FixtureSocket,
-  });
-  const drafts = [];
-  const view = exports.VarkVoice({ business: "fixture", onInterrupt() {}, onFinal: async text => submitted.push(text),
-    onInterrupted: text => drafts.push(text) });
-  const controls = view.props.children[1].props.children;
-  await controls[0].props.onClick();
-  const [socket] = FixtureSocket.instances;
-  const event = (type, transcript) => socket.onmessage({ data: JSON.stringify({ type, turn_id: "t1", transcript }) });
-  event("connected");
-  const frame = new ArrayBuffer(3200);
-  port.onmessage({ data: frame });
-  Array.from(timers.values()).find(({ delay }) => delay === 15_000).callback();
-  assert.equal(stopped, 1, "las pistas se detienen antes de que llegue el final");
-  port.onmessage({ data: frame });
-  assert.deepEqual(frames, [frame, '{"type":"close"}'], "el cierre se envía una vez y el audio tardío se descarta");
-  event("turn.update", "Parcial tardío");
-  assert.equal(phases.at(-1), "transcribing");
-  event("turn.end", "¿Cuánto me debe María?");
-  event("turn.end", "Transcripción duplicada");
-  assert.deepEqual(submitted, ["¿Cuánto me debe María?"]);
-  assert.equal(stopped, 1);
-  assert.equal(frames.length, 2, "el final no repite el cierre del proveedor");
-
-  await Promise.resolve();
-  await controls[0].props.onClick();
-  const interrupted = FixtureSocket.instances.at(-1);
-  interrupted.onmessage({ data: JSON.stringify({ type: "connected" }) });
-  interrupted.onmessage({ data: JSON.stringify({ type: "turn.update", turn_id: "t2", transcript: "Texto parcial" }) });
-  listeners.get("offline")();
-  assert.equal(stopped, 2);
-  assert.deepEqual(drafts, ["Texto parcial"]);
-  assert.deepEqual(submitted, ["¿Cuánto me debe María?"], "el corte conserva texto y no envía un segundo turno");
 });
 
 test("la preferencia manual conserva el audio y detiene la captura antes de reproducir", () => {

@@ -19,7 +19,7 @@ import { debtUrl, mxn } from "@/lib/domain/debts/rules";
 import { debtOverview, listDebts } from "@/lib/domain/debts/store";
 import { readActivePaymentSnapshot } from "@/lib/payments/active";
 import { localSimulationAvailable } from "@/lib/payments/providers";
-import { voiceState } from "@/lib/voice/server";
+import { browserVoiceEnabled } from "@/lib/voice/server";
 
 export const metadata = {
   title: "Resumen de cobranza - VARK AI",
@@ -125,7 +125,7 @@ async function DashboardBody({ supabase, businessId }: { supabase: WorkspaceSess
           </span>
           <span className="min-w-0">
             <span className="block font-semibold">Pregúntale a VARK AI</span>
-            <span className="mt-0.5 block text-sm text-on-dark">Consulta un saldo o prepara un cobro {voiceState().enabled ? "por voz o por escrito" : "por escrito"}.</span>
+            <span className="mt-0.5 block text-sm text-on-dark">Consulta un saldo o prepara un cobro {browserVoiceEnabled() ? "por voz o por escrito" : "por escrito"}.</span>
           </span>
           <WorkspaceGlyph name="flecha" />
         </Link>

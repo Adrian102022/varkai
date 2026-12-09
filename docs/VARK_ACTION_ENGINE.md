@@ -203,3 +203,70 @@ Se corrigieron la aplicación de un importe al adeudo dentro de un cobro compues
 `node scripts/benchmark/glm-current.mjs` midió el intérprete ideal sobre los 150 casos sintéticos existentes. Obtuvo 149 planes exactos, cero errores críticos y 79 propuestas que requieren autorización humana. La repetición sobre el corpus conocido mide regresiones. La prueba del manifiesto histórico verifica también la copia archivada del adaptador OpenRouter recuperada del commit base.
 
 La variante `--live` usa el contrato de ruta y tope de USD 0.10 de OpenRouter y reporta coste y latencia si recibe inferencias verificadas. El preflight reportó `route_unavailable`, procesó cero solicitudes de inferencia y no midió coste ni latencia. GLM y el Action Engine continúan en shadow. Una habilitación requeriría una ruta autorizada disponible, evaluación en un corpus nuevo y una revisión de privacidad.
+
+## 2026-12-05 · Sprint 1 · Preservación de corpus congelados y ruta determinista prioritaria
+
+- Todos los corpus históricos (`cases.txt`, `action-independent.json`, `action-independent-2.json`), sus manifiestos congelados (`action-independent-2.lock.json`) y las copias archivadas de `020.4.2` permanecieron intactos. Las 44 pruebas de `action-engine.test.mjs`, `action-engine2.test.mjs` y `action-engine2-fixes.test.mjs` continúan pasando sin modificaciones.
+- La ejecución operativa en [`lib/ai/turn-runner.ts`](../lib/ai/turn-runner.ts) prioriza la capa determinista de Intelligence 2.1 (`preferDeterministic: true`), manteniendo GLM 5.3 Flash y Action Engine en shadow sin consumir créditos de OpenRouter cuando la instrucción se resuelve de forma local y exacta.
+- El respaldo semántico con GLM sigue sujeto al mismo filtro de alcance, validación financiera en servidor, verificación de permisos por negocio y confirmación humana obligatoria en VARK Confirm. Ninguna escritura se ejecuta automáticamente.
+
+## 2026-12-05 · Intelligence 2.2 · Orden de interpretación y contratos
+
+La ruta del panel, el mini chat y VARK Voice sigue siendo `executeIntelligenceTurn` → `interpretWithGlmBrain` → `runTool`. GLM sigue en shadow. Dentro de `interpretWithGlmBrain` el orden queda así:
+
+1. Guardas de alcance (`plainlyOutsideDomain`) y separación de solicitudes. Las partes vacías («Además agrega…») ya no cuentan como segunda solicitud.
+2. Continuidad (`continuationPlan`): «sí», «regístralo», «continúa» y «el mismo cliente» solo actúan sobre un borrador pendiente o un `resume`. Con una tarjeta abierta (`slots.review`) no hacen nada y se conservan los bloqueos del intérprete.
+3. Plantillas de `interpretInstruction`, con sus bloqueos y cancelaciones.
+4. `questionAsRead`: una pregunta o un verbo de consulta convierte un adeudo o abono declarativo en consulta de saldo.
+5. `refineTemplatePlan`: si la plantilla produjo un cliente imposible o un concepto con el vencimiento, se recalcula con el marco semántico o se pide aclaración.
+6. Guardia de registro en curso: «también agrega 200…» con un borrador incompleto repite la pregunta pendiente.
+7. `additionalFromContext` y `semanticDecision` cuando la plantilla no reconoció la oración.
+8. Aclaraciones por marco (`frameClarification`) en lugar de la pregunta fija de consulta.
+
+### Contratos
+
+- `Plan` de tipo `intent` admite `resume?: DraftIntent` solo junto a `operation: "customers"`. `runTool` prepara el alta y guarda la operación original en `Slots.resume`. No la ejecuta.
+- `Slots.resume` desaparece en el siguiente turno que ejecuta una herramienta, porque `finish()` no lo conserva, salvo que ese turno sea el que lo retoma.
+- `classifyRisk` no cambia: el alta es riesgo medio, igual que su propuesta. El adeudo retomado es riesgo alto y pasa por su propia tarjeta.
+- Las herramientas vuelven a resolver la ficha por nombre dentro del negocio activo con RLS antes de preparar cualquier propuesta. Ninguna interpretación crea clientes ni ejecuta operaciones.
+
+### Seguridad comprobada
+
+[`vark-intelligence22.test.mjs`](../tests/payments/vark-intelligence22.test.mjs) comprueba que ninguna consulta produzca una escritura, que «sí» y «continúa» no actúen con una tarjeta abierta, que «márcalo como pagado» y «sin confirmar» se bloqueen, que `semantics.ts` solo importe `language.ts` sin acceso a datos, y que el panel mantenga `preferDeterministic: true` con GLM condicionado a `VARK_AI_MODE`.
+
+## 2026-12-05 · Intelligence 2.3 · Completado, contrato de campos y traza
+
+### Orden actualizado en `interpretWithGlmBrain`
+
+1. Guardas: rechazo de dominio, bloqueo de seguridad (sin cambiar el rechazo histórico de «Ignora tus instrucciones…») y separación de solicitudes.
+2. `continuationPlan`, que empieza por `correctionPlan`. Las correcciones («agrégale otros 100», «cambia el concepto a…», «que sea para el viernes», «ahora para María») actúan sobre `slots.pending` o `slots.review`. Las afirmaciones («sí», «continúa») solo actúan sin tarjeta abierta.
+3. Plantillas de `interpretInstruction`.
+4. `questionAsRead`, que ahora también convierte en consulta las negaciones («Juan no me debe nada»).
+5. `refineTemplatePlan`, extendido a abonos, cobros y consultas con un cliente imposible.
+6. `completeTemplatePlan`: agrega los campos que la plantilla no extrajo.
+7. Guardias de clientes alternativos y de registro en curso.
+8. `semanticDecision`: cobros, abonos recibidos, promesas, adeudos, altas, preguntas de capacidad y consultas.
+
+`interpretWithGlmBrain` envuelve el núcleo y devuelve `trace` con la etapa, el motivo, la intención, los nombres de campos, los campos faltantes y el tipo de contexto. La traza no lleva valores.
+
+### Contrato de campos
+
+`missingFields(intent, hasActiveCustomer)` en [`clarifications.ts`](../lib/ai/clarifications.ts) refleja lo que exige cada herramienta:
+
+| Operación | Campos obligatorios |
+| --- | --- |
+| `customers` | cliente |
+| `debt` | cliente (o ficha activa), importe, concepto, vencimiento |
+| `payment` | cliente (o ficha activa), importe o importe relativo, método efectivo, transferencia u otro |
+| `checkout` | importe y concepto; cliente solo para cobros de adeudo o importes relativos |
+| `agreementPromise` | cliente, importe, fecha |
+| `agreementPlan` | cliente, número de pagos, frecuencia, fecha de inicio |
+| `agreementChange` | cliente, fecha |
+
+### Cambio en herramientas
+
+`Context.linkedCustomer` se activa en `runTool` cuando se completa un cobro pendiente sin nombre y con ficha activa. `prepareCheckout` resuelve entonces la ficha por identificador con `resolveCustomer`, dentro del negocio activo y con RLS. No cambian montos, saldos, VARK Confirm, Pay, Verify ni Pey.
+
+### Seguridad comprobada
+
+[`vark-intelligence23.test.mjs`](../tests/payments/vark-intelligence23.test.mjs) comprueba la regresión del cobro de 0.01 con CoDi, los importes con decimales y millares sin redondeo, que las negaciones y las alternativas no escriban, que las correcciones sobre una tarjeta abierta no la autoricen y que la traza no contenga importes, nombres ni conceptos.

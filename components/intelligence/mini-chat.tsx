@@ -1,36 +1,48 @@
 "use client";
 
-import { type FormEvent, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef } from "react";
-import { CriticalBlock, VarkConfirm } from "@/components/confirm/vark-confirm";
+import { type FormEvent, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { CriticalBlock } from "@/components/confirm/vark-confirm";
 import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import { MotionSpinner } from "@/components/motion/feedback";
 import { ResponseAudio } from "@/components/voice/playback";
-import { VarkVoice, type VoiceHandle } from "@/components/voice/vark-voice";
+import { useVarkVoice, type VoiceHandle } from "@/components/voice/vark-voice";
 import type { AssistantSuggestion } from "@/lib/ai/context";
-import { useVarkAssistant } from "./assistant-provider";
+import { preloadPcmWorklet } from "@/lib/voice/audio-engine";
+import { appendDictation } from "@/lib/voice/session";
+import { useVarkAssistant, type VarkAssistantValue } from "./assistant-provider";
 import { DraftNotice } from "@/components/resilience/draft";
 import { useWorkspaceConnection } from "@/components/resilience/workspace-resilience";
-import { Response, ReviewCard } from "./message-view";
+import { Response, ReviewCard, type AssistantMessage } from "./message-view";
+import { AssistantLauncher } from "./assistant-launcher";
+
+const VarkConfirm = dynamic(() => import("@/components/confirm/vark-confirm").then(mod => mod.VarkConfirm), {
+  ssr: false,
+});
 
 export function VarkMiniChat() {
+  const assistant = useVarkAssistant();
+  const { businessId, businessName, isFullView } = assistant;
+  if (!businessId || !businessName || isFullView) return null;
+  return <MiniChat key={businessId} businessId={businessId} businessName={businessName} assistant={assistant} />;
+}
+
+function MiniChat({ businessId, businessName, assistant }: { businessId: string; businessName: string; assistant: VarkAssistantValue }) {
   const {
-    businessId,
-    businessName,
     simulation,
     voice,
+    section,
     sectionInfo,
-    isFullView,
     open,
     setOpen,
     demo,
-    reviewText,
-    setReviewText,
     text,
     setText,
     connectionError,
     draftSaved,
     messages,
     working,
+    turnPhaseLabel,
     busy,
     review,
     reviewing,
@@ -42,38 +54,48 @@ export function VarkMiniChat() {
     registerLauncherElement,
     focusLauncher,
     sendTurn,
+    cancelPendingTurn,
     confirmTurn,
     cancelTurn,
     correctTurn,
     resetConversation,
     expandToFullView,
-  } = useVarkAssistant();
+  } = assistant;
   const { canSend } = useWorkspaceConnection();
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const voiceRef = useRef<VoiceHandle>(null);
+  const micRef = useRef<HTMLButtonElement>(null);
+  const directInput = useRef<HTMLTextAreaElement>(null);
+  const directHeading = useRef<HTMLHeadingElement>(null);
+  const [voicePanel, setVoicePanel] = useState<"draft" | "result" | null>(null);
+  const [previousTurn, setPreviousTurn] = useState<number>();
   const isVoiceListening = useCallback(() => Boolean(voiceRef.current?.isListening?.()), []);
   const wasReviewOpen = useRef(false);
   const reviewOpen = Boolean(review);
+  const voiceEnabled = voice.enabled && voice.listen !== false;
 
-  // Register active voice handle when mini chat is mounted.
-  useEffect(() => {
-    if (!open || isFullView) return;
-    registerVoiceHandle(voiceRef.current);
-    return () => registerVoiceHandle(null);
-  }, [open, isFullView, registerVoiceHandle]);
+  const bindVoice = useCallback((handle: VoiceHandle | null) => {
+    voiceRef.current = handle;
+    registerVoiceHandle(handle);
+  }, [registerVoiceHandle]);
 
-  // Focus composer when opening mini chat.
+  useEffect(() => { stopCapture(); }, [section, stopCapture]);
+
   useEffect(() => {
-    if (!open || isFullView) return;
+    if (!open) return;
+    if (voiceEnabled) void preloadPcmWorklet();
     const frame = requestAnimationFrame(() => inputRef.current?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [open, isFullView]);
+  }, [open, voiceEnabled]);
 
-  // Return focus to mini chat composer after VARK Confirm closes.
+  const closeVoicePanel = useCallback(() => {
+    setVoicePanel(null);
+    requestAnimationFrame(() => micRef.current?.focus());
+  }, []);
+
   useEffect(() => {
-    if (isFullView) return;
     if (reviewOpen) {
       wasReviewOpen.current = true;
     } else if (wasReviewOpen.current) {
@@ -82,8 +104,18 @@ export function VarkMiniChat() {
         const frame = requestAnimationFrame(() => inputRef.current?.focus());
         return () => cancelAnimationFrame(frame);
       }
+      const frame = requestAnimationFrame(() => (directHeading.current ?? micRef.current)?.focus());
+      return () => cancelAnimationFrame(frame);
     }
-  }, [isFullView, open, reviewOpen]);
+  }, [open, reviewOpen]);
+
+  useEffect(() => {
+    if (open || !voicePanel || reviewOpen) return;
+    const frame = requestAnimationFrame(() => {
+      (voicePanel === "draft" ? directInput.current : directHeading.current)?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, reviewOpen, voicePanel]);
 
   // Auto-scroll conversation log when messages or pending state change.
   useEffect(() => {
@@ -94,19 +126,18 @@ export function VarkMiniChat() {
 
   // Close mini chat on Escape when VARK Confirm is not open.
   useEffect(() => {
-    if (!open || isFullView || reviewOpen) return;
+    if ((!open && !voicePanel) || reviewOpen) return;
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (isVoiceListening()) return;
-      setOpen(false);
-      focusLauncher();
+      if (open) {
+        setOpen(false);
+        focusLauncher();
+      } else closeVoicePanel();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, isFullView, reviewOpen, isVoiceListening, setOpen, focusLauncher]);
-
-  // Don't show floating widget on full view (/app/inteligencia) or when no active business exists.
-  if (!businessId || !businessName || isFullView) return null;
+  }, [open, voicePanel, reviewOpen, isVoiceListening, setOpen, focusLauncher, closeVoicePanel]);
 
   const latestMessage = messages.at(-1);
   const hasPendingOffer = Boolean(
@@ -137,13 +168,10 @@ export function VarkMiniChat() {
     void sendTurn(suggestion.instruction);
   }
 
-  async function handleVoiceFinal(transcript: string) {
-    if (reviewText) {
-      setText(transcript);
-      window.setTimeout(() => inputRef.current?.focus(), 0);
-      return;
-    }
-    await sendTurn(transcript);
+  function receiveDictation(transcript: string) {
+    setText(appendDictation(text, transcript));
+    if (open) inputRef.current?.focus();
+    else setVoicePanel("draft");
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -160,35 +188,98 @@ export function VarkMiniChat() {
     }
   }
 
+  function renderReply(message: AssistantMessage, latest: boolean, onNavigate: () => void, fromVoice = false) {
+    const reply = message.reply;
+    if (!reply) return null;
+    return (
+      <div className="vark-thread-reply">
+        <p className="vark-thread-author">VARK AI</p>
+        {reply.blocked ? <CriticalBlock message={reply.message} /> : (
+          <Response compact reply={reply} pending={busy} onNavigate={onNavigate}
+            choose={latest ? number => {
+              if (fromVoice) setPreviousTurn(message.id);
+              void sendTurn("Opción " + number);
+            } : undefined} />
+        )}
+        <ResponseAudio id={String(message.id)} spoken={message.audio?.spoken}
+          error={voice.speaks ? message.audio?.spokenError : undefined} playback={playback} onPlay={stopCapture} />
+        {reply.offer && (
+          <ReviewCard compact offer={reply.offer}
+            state={message.closed === "cancelled" ? "Cancelada" : message.closed === "correcting" ? "En corrección"
+              : message.confirmation && !message.confirmation.error ? "Autorizada" : "Sin autorizar"}
+            onReview={latest && !message.closed && (!message.confirmation || message.confirmation.error)
+              ? () => openReview(message.id) : undefined} />
+        )}
+        {message.confirmation && <Response compact reply={message.confirmation} pending={busy} onNavigate={onNavigate} />}
+        <ResponseAudio id={message.id + ":confirm"} spoken={message.confirmationAudio?.spoken}
+          error={voice.speaks ? message.confirmationAudio?.spokenError : undefined} playback={playback} onPlay={stopCapture} />
+      </div>
+    );
+  }
+
+  const { capture, composer } = useVarkVoice({
+    ref: voiceEnabled ? bindVoice : undefined,
+    compact: true, enabled: voiceEnabled, business: businessId, speaks: voice.speaks, cartesia: voice.cartesia,
+    busy: working, reviewOpen, playing: Boolean(playback.playing),
+    playbackError: Boolean(voice.speaks && (playback.failure || latestMessage?.audio?.spokenError || latestMessage?.confirmationAudio?.spokenError)),
+    onFinal: receiveDictation, onInterrupt: () => { playback.arm(); playback.stop(); }, onStop: playback.stop,
+  });
+
+  const directMessage = voicePanel === "result" && latestMessage?.id !== previousTurn ? latestMessage : undefined;
+  const editDictation = voicePanel === "draft" || Boolean(connectionError && !working && !directMessage);
+  const directPanel = voicePanel && (
+      <section id="vark-direct-voice-panel" aria-labelledby="vark-direct-voice-title"
+        className="vark-assistant-float-panel vark-direct-voice rounded-panel border border-line bg-paper text-ink shadow-float">
+        <header className="flex items-center justify-between gap-3 border-b border-line py-1 ps-4 pe-2">
+          <h2 id="vark-direct-voice-title" ref={directHeading} tabIndex={-1} className="text-sm font-semibold">
+            {editDictation ? "Revisa el dictado" : "Respuesta de VARK AI"}
+          </h2>
+          <button type="button" onClick={closeVoicePanel} className="ui-button ui-button-ghost min-h-11 px-2.5 text-xs">Cerrar</button>
+        </header>
+        <div className="vark-direct-voice-content space-y-3 p-3.5">
+          {editDictation ? (
+            <form className="space-y-3" onSubmit={event => {
+              event.preventDefault();
+              if (!text.trim() || !canSend || working || reviewOpen) return;
+              setPreviousTurn(latestMessage?.id);
+              setVoicePanel("result");
+              void sendTurn(text, { consumeDraft: true });
+            }}>
+              <textarea ref={directInput} name="dictado" autoComplete="off" aria-label="Instrucción dictada" value={text} onChange={event => setText(event.target.value)}
+                maxLength={500} rows={3} className="ui-input w-full text-base" />
+              {!canSend && <p role="status" className="text-xs text-muted">El dictado queda en el borrador. Podrás enviarlo al recuperar la conexión.</p>}
+              <button type="submit" disabled={!text.trim() || !canSend || working || reviewOpen}
+                className="ui-button ui-button-primary min-h-11 w-full">Enviar instrucción</button>
+            </form>
+          ) : directMessage?.reply ? (
+            <>
+              {renderReply(directMessage, true, () => setVoicePanel(null), true)}
+              {directMessage.reply.error && text.trim() && (
+                <button type="button" className="ui-button ui-button-secondary min-h-11 text-sm" onClick={() => setVoicePanel("draft")}>Editar dictado</button>
+              )}
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p role="status" className="inline-flex items-center gap-2 text-sm text-muted"><MotionSpinner /> Procesando instrucción…</p>
+              <button type="button" onClick={cancelPendingTurn} className="ui-button ui-button-ghost min-h-11 text-xs">Cancelar consulta</button>
+            </div>
+          )}
+          {connectionError && <p role="status" className="text-xs text-muted">{connectionError}</p>}
+        </div>
+      </section>
+  );
+
   return (
     <>
       {!open && (
-        <button
-          ref={registerLauncherElement}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-expanded={false}
-          aria-controls="vark-mini-chat-panel"
-          aria-label={hasPendingOffer ? "Abrir VARK AI (tienes una operación pendiente por revisar)" : "Abrir asistente VARK AI"}
-          className="vark-fab print:hidden fixed right-[max(1rem,env(safe-area-inset-right))] z-40 inline-flex min-h-12 items-center gap-2 rounded-panel border border-on-dark/20 bg-petrol px-2.5 py-1.5 text-sm font-semibold text-petrol-ink shadow-float hover:bg-nav focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus sm:right-6"
-        >
-          <span className="relative vark-assistant-icon">
-            <WorkspaceGlyph name="inteligencia" />
-            <span
-              aria-hidden="true"
-              className={
-                "absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-petrol " +
-                (hasPendingOffer ? "bg-warning-bg" : "bg-mint")
-              }
-            />
-          </span>
-          <span className="flex flex-col items-start text-left leading-none">
-            <span className="tracking-tight">VARK AI</span>
-            <span className="mt-0.5 text-[0.7rem] font-medium text-on-dark">
-              {hasPendingOffer ? "Por autorizar" : "Asistente"}
-            </span>
-          </span>
-        </button>
+        <AssistantLauncher voice={voiceEnabled ? capture : undefined} pendingOffer={hasPendingOffer} bindChat={registerLauncherElement}
+          bindMic={element => { micRef.current = element; }} panel={directPanel}
+          onChat={() => { setVoicePanel(null); setOpen(true); }}
+          onVoice={() => {
+            if (!voiceEnabled || capture.phase === "interpreting" || capture.phase === "awaiting") return;
+            if (capture.phase === "idle" || capture.phase === "error") setVoicePanel(null);
+            capture.toggle();
+          }} />
       )}
 
       {open && (
@@ -314,114 +405,25 @@ export function VarkMiniChat() {
                     {message.instruction}
                   </p>
                   {!message.reply && (
-                    <p role="status" className="inline-flex items-center gap-2 rounded-control bg-subtle px-3 py-2 text-xs font-medium text-muted">
-                      <MotionSpinner /> Consultando el negocio…
-                    </p>
-                  )}
-                  {message.reply && (
-                    <div className="vark-thread-reply">
-                      <p className="vark-thread-author">VARK AI</p>
-                      {!message.reply.blocked && (
-                        <Response
-                          compact
-                          reply={message.reply}
-                          pending={busy}
-                          onNavigate={() => setOpen(false)}
-                          choose={
-                            index === messages.length - 1
-                              ? number => void sendTurn("Opción " + (number + 1))
-                              : undefined
-                          }
-                        />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p role="status" className="inline-flex items-center gap-2 rounded-control bg-subtle px-3 py-2 text-xs font-medium text-muted">
+                        <MotionSpinner /> {turnPhaseLabel || "Consultando información…"}
+                      </p>
+                      {working && (
+                        <button type="button" onClick={cancelPendingTurn} className="ui-button ui-button-ghost min-h-8 px-2 py-1 text-xs">
+                          Cancelar
+                        </button>
                       )}
-                      {message.reply.blocked && <CriticalBlock message={message.reply.message} />}
-                      <ResponseAudio
-                        id={String(message.id)}
-                        spoken={message.audio?.spoken}
-                        error={voice.speaks ? message.audio?.spokenError : undefined}
-                        playback={playback}
-                        onPlay={stopCapture}
-                      />
-                      {message.reply.offer && (
-                        <ReviewCard
-                          compact
-                          offer={message.reply.offer}
-                          state={
-                            message.closed === "cancelled"
-                              ? "Cancelada"
-                              : message.closed === "correcting"
-                                ? "En corrección"
-                                : message.confirmation && !message.confirmation.error
-                                  ? "Autorizada"
-                                  : "Sin autorizar"
-                          }
-                          onReview={
-                            index === messages.length - 1 &&
-                            !message.closed &&
-                            (!message.confirmation || Boolean(message.confirmation.error))
-                              ? () => openReview(message.id)
-                              : undefined
-                          }
-                        />
-                      )}
-                      {message.confirmation && (
-                        <Response
-                          compact
-                          reply={message.confirmation}
-                          pending={busy}
-                          onNavigate={() => setOpen(false)}
-                        />
-                      )}
-                      <ResponseAudio
-                        id={message.id + ":confirm"}
-                        spoken={message.confirmationAudio?.spoken}
-                        error={voice.speaks ? message.confirmationAudio?.spokenError : undefined}
-                        playback={playback}
-                        onPlay={stopCapture}
-                      />
                     </div>
                   )}
+                  {renderReply(message, index === messages.length - 1, () => setOpen(false))}
                 </article>
               ))
             )}
           </div>
 
           <footer className="shrink-0 space-y-2.5 border-t border-line bg-paper p-3">
-            {voice.enabled && voice.listen !== false && (
-              <div className="space-y-1.5">
-                <VarkVoice
-                  onInterrupted={partial => { if (!text.trim()) setText(partial); }}
-                  ref={voiceRef}
-                  compact
-                  business={businessId}
-                  speaks={voice.speaks}
-                  busy={working}
-                  reviewOpen={Boolean(reviewing?.reply?.offer)}
-                  playing={Boolean(playback.playing)}
-                  playbackError={Boolean(
-                    voice.speaks &&
-                      (playback.failure ||
-                        messages.at(-1)?.audio?.spokenError ||
-                        messages.at(-1)?.confirmationAudio?.spokenError),
-                  )}
-                  onFinal={handleVoiceFinal}
-                  onInterrupt={() => {
-                    playback.arm();
-                    playback.stop();
-                  }}
-                  onStop={playback.stop}
-                />
-                <label className="flex min-h-9 w-fit items-center gap-2 px-0.5 text-xs text-muted">
-                  <input
-                    type="checkbox"
-                    checked={reviewText}
-                    onChange={event => setReviewText(event.target.checked)}
-                    className="size-4"
-                  />
-                  Revisar dictado antes de enviar
-                </label>
-              </div>
-            )}
+            {voiceEnabled && composer}
 
             <form onSubmit={handleSubmit} className="flex items-end gap-2 pt-0.5">
               <div className="min-w-0 flex-1">
@@ -475,28 +477,33 @@ export function VarkMiniChat() {
         </section>
       )}
 
-      <VarkConfirm
-        offer={reviewing?.reply?.offer ?? null}
-        business={businessName}
-        simulation={simulation}
-        pending={busy}
-        audio={
-          reviewing && (
-            <ResponseAudio
-              id={review?.result ? reviewing.id + ":confirm" : String(reviewing.id)}
-              spoken={(review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spoken}
-              error={voice.speaks ? (review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spokenError : undefined}
-              playback={playback}
-              onPlay={stopCapture}
-            />
-          )
-        }
-        result={review?.result}
-        onAuthorize={() => confirmTurn()}
-        onCorrect={correctTurn}
-        onCancel={() => cancelTurn()}
-        onClose={closeReview}
-      />
+      {Boolean(reviewing?.reply?.offer) && (
+        <VarkConfirm
+          offer={reviewing?.reply?.offer ?? null}
+          business={businessName}
+          simulation={simulation}
+          pending={busy}
+          audio={
+            reviewing && (
+              <ResponseAudio
+                id={review?.result ? reviewing.id + ":confirm" : String(reviewing.id)}
+                spoken={(review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spoken}
+                error={voice.speaks ? (review?.result ? reviewing.confirmationAudio : reviewing.audio)?.spokenError : undefined}
+                playback={playback}
+                onPlay={stopCapture}
+              />
+            )
+          }
+          result={review?.result}
+          onAuthorize={() => confirmTurn()}
+          onCorrect={() => {
+            correctTurn();
+            if (!open && voicePanel === "result") setVoicePanel("draft");
+          }}
+          onCancel={() => cancelTurn()}
+          onClose={closeReview}
+        />
+      )}
     </>
   );
 }

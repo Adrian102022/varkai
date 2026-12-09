@@ -37,7 +37,7 @@
   }
 
   .ui-input:focus-visible:not([aria-invalid="true"]) {
-    border-color: var(--color-focus);
+    border-color: var(--vark-focus);
   }
 
   .vark-nav-link {
@@ -59,7 +59,7 @@
   .vark-nav-link[data-nav="mobile"]::after { inset: auto 34% 2px; }
   .vark-nav-pending { position: absolute; inset: auto 35% 2px; height: 2px; border-radius: 2px; background: currentColor; }
 
-  .vark-disclosure > summary::marker { color: var(--color-action); }
+  .vark-disclosure > summary::marker { color: var(--vark-action); }
 
   .vark-spinner {
     display: inline-block;
@@ -84,7 +84,17 @@
       transition: background-color var(--motion-fast) var(--motion-ease), scale var(--motion-instant) var(--motion-ease), translate var(--motion-fast) var(--motion-ease);
     }
 
-    .vark-fab:active:not(:disabled) { scale: 0.97; }
+    .vark-fab:active:not([aria-disabled="true"]) { scale: 0.97; }
+
+    .vark-launcher-wave > span { animation: vark-wave 760ms var(--motion-ease) infinite alternate; }
+    .vark-launcher-wave > span:nth-child(2) { animation-delay: 110ms; }
+    .vark-launcher-wave > span:nth-child(3) { animation-delay: 210ms; }
+    .vark-launcher-mic[data-voice-phase="speaking"] .vark-launcher-wave > span { animation-duration: 1050ms; }
+
+    .vark-assistant-float-panel {
+      transform-origin: bottom right;
+      animation: vark-popover-enter var(--motion-normal) var(--motion-ease) backwards;
+    }
 
     .vark-workspace-popover { animation: vark-fade var(--motion-fast) var(--motion-ease); }
 
@@ -161,7 +171,7 @@
   .vark-motion-exit { animation: vark-exit max(1ms, var(--motion-fast)) var(--motion-ease) forwards; }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .vark-fab:hover:not(:disabled) { translate: 0 -1px; }
+    .vark-fab:hover:not([aria-disabled="true"]) { translate: 0 -2px; }
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
