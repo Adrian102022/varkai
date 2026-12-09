@@ -67,6 +67,8 @@ Vosk y Web Speech no requieren variables adicionales. Vosk descarga el modelo fi
 
 ## Supabase Auth
 
+Consulta el [flujo de confirmación, plantillas y SMTP](AUTH_AMPLIFY.md).
+
 Antes de la primera vista previa, completa el [diagnóstico y procedimiento de Supabase remoto](SUPABASE_REMOTE_READINESS.md).
 
 1. Confirma el proyecto y el estado de sus migraciones antes de habilitar escritura. Revisa RLS y prueba el aislamiento entre dos negocios con cuentas ficticias.

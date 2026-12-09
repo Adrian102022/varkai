@@ -2,23 +2,26 @@ import Link from "next/link";
 import { AuthFrame } from "@/components/auth/auth-frame";
 
 export const metadata = {
-  title: "Error de confirmación - VARK AI",
+  title: "Verificar enlace - VARK AI",
+  robots: { index: false, follow: false },
 };
 
 function errorMessage(code: string | string[] | undefined) {
   switch (code) {
     case "invalid_link":
-      return "El enlace está incompleto. Abre el enlace completo del correo.";
+      return "Faltan datos para verificar el enlace. Solicita otro o vuelve a abrir el enlace completo del correo.";
     case "otp_expired":
-      return "Este enlace caducó, ya se usó o no es válido.";
+      return "El enlace caducó o ya se usó. Si tu cuenta ya está confirmada, puedes iniciar sesión.";
+    case "pkce_unavailable":
+      return "Abre el enlace en el navegador donde lo solicitaste, o solicita un correo nuevo.";
+    case "rate_limited":
+      return "Se alcanzó un límite de intentos. Espera antes de volver a intentarlo.";
     case "verification_timeout":
-      return "Supabase tardó demasiado en responder. Intenta iniciar sesión o solicita un enlace nuevo.";
+      return "La verificación tardó demasiado. Intenta iniciar sesión o solicita otro enlace.";
     case "session_missing":
-      return "Supabase verificó el enlace, pero no abrió una sesión. Intenta iniciar sesión.";
+      return "No se abrió una sesión. Intenta iniciar sesión o solicita otro enlace.";
     default:
-      return typeof code === "string" && /^[a-z][a-z0-9_]{0,63}$/.test(code) && code !== "verification_failed"
-        ? `Supabase devolvió el error ${code}. Intenta de nuevo o solicita un enlace nuevo.`
-        : "No pudimos verificar el enlace. Revisa tu conexión e intenta de nuevo.";
+      return "No pudimos verificar el enlace. Solicita otro e inténtalo de nuevo.";
   }
 }
 
@@ -28,17 +31,21 @@ export default async function ConfirmErrorPage({
   searchParams: Promise<{ code?: string | string[]; flow?: string | string[] }>;
 }) {
   const { code, flow } = await searchParams;
-  const isRecovery = flow === "recovery";
+  const recovery = flow === "recovery";
+  const message = recovery && code === "otp_expired"
+    ? "El enlace caducó o ya se usó. Solicita uno nuevo para cambiar tu contraseña."
+    : errorMessage(code);
 
   return (
-    <AuthFrame title="Error de confirmación">
-      <p className="ui-alert ui-alert-error">{errorMessage(code)}</p>
-      <Link
-        href={isRecovery ? "/recuperar-contrasena" : "/iniciar-sesion"}
-        className="ui-button ui-button-primary mt-5"
-      >
-        {isRecovery ? "Solicitar un nuevo enlace" : "Volver a iniciar sesión"}
-      </Link>
+    <AuthFrame title={recovery ? "Enlace de recuperación" : "Enlace de confirmación"}>
+      <div className="space-y-3">
+        <p className="ui-alert ui-alert-error" role="alert">{message}</p>
+        <Link href={recovery ? "/recuperar-contrasena" : "/reenviar-confirmacion"}
+          className="ui-button ui-button-primary w-full justify-center">
+          {recovery ? "Solicitar enlace de recuperación" : "Reenviar correo de confirmación"}
+        </Link>
+        <Link href="/iniciar-sesion" className="ui-button ui-button-ghost w-full justify-center">Iniciar sesión</Link>
+      </div>
     </AuthFrame>
   );
 }

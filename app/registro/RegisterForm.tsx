@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { AuthField } from "@/components/auth/auth-field";
 import { AuthSubmit } from "@/components/auth/auth-submit";
 import { registerAction } from "@/lib/auth/actions";
@@ -17,7 +18,7 @@ export default function RegisterForm() {
 
       {state.status === "success" && (
         <p role="status" className="ui-alert ui-alert-success">
-          Enviamos un correo a <strong className="[overflow-wrap:anywhere]">{state.message}</strong>. Abre el enlace para confirmar tu cuenta.
+          Si tu cuenta requiere confirmación, recibirás un correo. Si ya la confirmaste, puedes iniciar sesión.
         </p>
       )}
 
@@ -30,6 +31,7 @@ export default function RegisterForm() {
         error={state.fieldErrors?.passwordConfirmation} />
 
       <AuthSubmit pending={pending} pendingLabel="Creando cuenta…" disabled={state.status === "success"}>Registrarse</AuthSubmit>
+      <Link href="/reenviar-confirmacion" className="ui-button ui-button-ghost w-full justify-center">Reenviar correo de confirmación</Link>
     </form>
   );
 }

@@ -874,3 +874,10 @@ npm run build         # ✅ Producción compilada correctamente
 - Verificó `qrtnlmbptazykbbraucz` y el dry-run de exactamente 29 migraciones. Aplicó las 29 sin seeds ni roles. El historial coincide y el dry-run posterior quedó vacío.
 - Comparó el catálogo remoto con el local. Coinciden 24 tablas públicas con RLS, 97 rutinas, 7 triggers y 31 políticas. Verificó `pg_cron` activo con ejecución exitosa, Auth y la Secret Key moderna. La Data API respetó los permisos de las 24 tablas. Pasaron 14 suites SQL y el aislamiento de dos negocios en local.
 - Supabase quedó preparado para la primera vista previa. Queda comprobar la configuración y Auth desde el dominio HTTPS de Amplify. [Resultado y procedimiento](SUPABASE_REMOTE_READINESS.md)
+
+## 2026-12-09 · Codex · Confirmación y reenvío de Auth
+
+- Revisó los logs de Supabase, la cuenta existente, Site URL y las redirecciones. Confirmó un registro repetido posterior a la verificación y una cuenta ya confirmada. La CLI no expuso el HTML remoto. Identificó que producción exigía `token_hash` incluso cuando recibía un callback PKCE.
+- Agregó confirmación por POST para evitar el consumo automático del enlace, compatibilidad con PKCE, y reenvío con mensajes de caducidad y límites de envío. Preparó las plantillas exactas en español y documentó SMTP con Resend.
+- Verificó en Chrome y Mailpit el registro, reenvío, confirmación, enlaces usados, login, recuperación, persistencia de cookies y callback PKCE. Las solicitudes HEAD y GET de simulación no consumieron el enlace. Pasó el build de producción local.
+- Para el trabajo de Auth y la interfaz se consultaron las guías de Supabase, Humanizer y UI/UX Pro Max. Queda verificar el flujo tras actualizar Amplify y contar con autorización para aplicar las dos plantillas de Supabase. [Incidente y plantillas](AUTH_AMPLIFY.md)

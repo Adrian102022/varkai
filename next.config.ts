@@ -17,7 +17,11 @@ const nextConfig: NextConfig = {
     "/api/voice/tts": voicePhrases,
   },
   async headers() {
-    return [{ source: "/vark-sw.js", headers: [
+    return [{ source: "/auth/confirm/:path*", headers: [
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "Cache-Control", value: "private, no-store" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ] }, { source: "/vark-sw.js", headers: [
       { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
       { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
     ] }];
