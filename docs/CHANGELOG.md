@@ -843,3 +843,10 @@ npm run build         # ✅ Producción compilada correctamente
 - Amplió el botón de VARK AI y añadió un micrófono independiente con estados de preparación, escucha, procesamiento, reproducción y error. Ajustó escala, márgenes, foco y movimiento para escritorio y móvil.
 - Reutilizó el controlador de VARK Voice, el borrador, la interpretación, la síntesis y VARK Confirm. La tarjeta de voz permite revisar, enviar y escuchar la respuesta con el mini chat cerrado.
 - Pasaron TypeScript, ESLint, contraste, build de producción, 44 pruebas de voz, 44 de Action Engine y 139 de regresión. Chromium verificó la operación en cinco anchos, los cinco temas, voz simulada, conexión débil y recuperación del borrador. [Verificación y continuidad](CONTEXTO_Y_CONTINUIDAD.md#2026-12-06--codex--asistente-flotante-y-micrófono-directo).
+
+## 2026-12-09 · Codex · Publicación consolidada para Amplify
+
+- Consolidó VARK Intelligence, Customers, Voice y micrófono directo, paletas, Cobros, Resilient y PWA, Pay, Verify, Confirm y las migraciones en `release/aws-amplify`. Ingresaron los borradores legales con datos reservados retirados.
+- Integró los PR #11 y #12 en la rama de publicación. Conservó el panel vigente y ajustó la portada, el SEO y sus transiciones. Corrigió el icono de Acuerdos y preservó los hashes históricos del benchmark. Preparó el origen HTTPS de Auth y acotó el trazado SSR a los audios pregrabados.
+- Pasaron TypeScript, ESLint, build, contraste de paletas, 203 pruebas automatizadas, 14 suites SQL, Auth y aislamiento multiempresa, y 16 casos de Pey y Verify simulados. Chrome validó la portada en cinco anchos, el foco y el movimiento reducido, y el micrófono simulado en escritorio y móvil.
+- Gitleaks completó el escaneo de publicación tras verificar dos falsos positivos históricos. Quedó documentado el aviso moderado de `uuid` en Vosk. La guía cubre Amplify Gen 3, variables de entorno, Auth, webhook y recuperación. [Guía de despliegue](AWS_AMPLIFY_DEPLOYMENT.md)

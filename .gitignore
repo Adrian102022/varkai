@@ -29,3 +29,6 @@ supabase/.temp/
 supabase/.branches/
 .DS_Store
 Thumbs.db
+.amplify/
+.amplify-hosting/
+*.dump
