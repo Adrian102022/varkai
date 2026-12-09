@@ -1,5 +1,7 @@
 # VARK AI y continuidad del proyecto
 
+**Último relevo del 9 de diciembre de 2026.** Las 29 migraciones de Supabase se aplicaron tras verificar el respaldo. El catálogo remoto coincide con el local. [Auditoría de Supabase](SUPABASE_REMOTE_READINESS.md)
+
 **Último relevo (9 de diciembre de 2026).** Codex auditó las variables de Amplify Gen 3 y preparó la plantilla de producción en el checkout de `release/aws-amplify`. [Matriz de configuración](AWS_AMPLIFY_DEPLOYMENT.md#variables-de-entorno)
 
 **Relevo del 6 de diciembre de 2026.** Codex amplió el asistente flotante de `codex/integracion-final` y añadió el acceso directo al micrófono con revisión del dictado. [Asistente flotante](#2026-12-06--codex--asistente-flotante-y-micrófono-directo).
@@ -1632,3 +1634,16 @@ Los cambios abarcan `app/`, `components/`, `lib/`, activos de `public/`, scripts
 - Comprobó la identidad del origen mediante Auth y JWKS. La clave publicable fue aceptada. El acceso administrativo de la Data API devolvió 401 y el conector denegó el catálogo e historial. Nueve relaciones esperadas no se resolvieron en la Data API.
 - Verificó 29 migraciones, un dry-run local sin pendientes, 14 suites SQL y 203 pruebas de Node.js en Supabase aislado. La publicación local de Realtime carece de las tablas de Cobros.
 - Preparó la secuencia de comparación, dry-run, aplicación y verificación posterior. La comparación de catálogo y el dry-run remotos quedan pendientes de acceso autorizado. [Diagnóstico de Supabase remoto](SUPABASE_REMOTE_READINESS.md)
+
+## 2026-12-09 · Codex · Dry-run de Supabase en producción
+
+- Verificó la sesión CLI, vinculó el proyecto autorizado en una carpeta aislada y consultó su catálogo. La Secret Key moderna fue aceptada por Auth y la Data API. El proyecto tiene PostgreSQL 17.12 y `pg_cron` 1.6.4 disponible.
+- El historial remoto está vacío. El dry-run enumeró las 29 migraciones locales, sin seeds ni roles. Una consulta posterior confirmó que el historial seguía sin existir.
+- La CLI reportó cero respaldos físicos y PITR desactivado. Quedan pendientes un respaldo lógico recuperable y la aprobación de la ventana de aplicación. [Lista exacta y procedimiento](SUPABASE_REMOTE_READINESS.md)
+
+## 2026-12-09 · Codex · Migraciones de Supabase en producción
+
+- Cifró el respaldo lógico de esquema, datos y roles y verificó su restauración en Supabase local aislado. La restauración necesitó el administrador nativo del contenedor para una tabla gestionada de Storage. La repetición pasó sin cambiar permisos ni políticas.
+- Verificó `qrtnlmbptazykbbraucz` y el dry-run de exactamente 29 migraciones. Aplicó las 29 sin seeds ni roles. El historial coincide y el dry-run posterior quedó vacío.
+- Comparó el catálogo remoto con el local. Coinciden 24 tablas públicas con RLS, 97 rutinas, 7 triggers y 31 políticas. Verificó `pg_cron` activo con ejecución exitosa, Auth y la Secret Key moderna. La Data API respetó los permisos de las 24 tablas. Pasaron 14 suites SQL y el aislamiento de dos negocios en local.
+- Supabase quedó preparado para la primera vista previa. Queda comprobar la configuración y Auth desde el dominio HTTPS de Amplify. [Resultado y procedimiento](SUPABASE_REMOTE_READINESS.md)
