@@ -1656,3 +1656,8 @@ Los cambios abarcan `app/`, `components/`, `lib/`, activos de `public/`, scripts
 - Agregó confirmación por POST para evitar el consumo automático del enlace, compatibilidad con PKCE, y reenvío con mensajes de caducidad y límites de envío. Preparó las plantillas exactas en español y documentó SMTP con Resend.
 - Verificó en Chrome y Mailpit el registro, reenvío, confirmación, enlaces usados, login, recuperación, persistencia de cookies y callback PKCE. Las solicitudes HEAD y GET de simulación no consumieron el enlace. Pasó el build de producción local.
 - Para el trabajo de Auth y la interfaz se consultaron las guías de Supabase, Humanizer y UI/UX Pro Max. Queda verificar el flujo tras actualizar Amplify y contar con autorización para aplicar las dos plantillas de Supabase. [Incidente y plantillas](AUTH_AMPLIFY.md)
+
+## 2026-12-09 · Codex · Diagnóstico temporal del piloto CoDi
+
+- Agregó un evento SSR antes de la comparación del negocio piloto en `lib/payments/pey-server.ts`. Emite indicadores booleanos y un identificador corto de despliegue solo si está disponible en `NEXT_DEPLOYMENT_ID`. La condición y las autorizaciones se conservaron.
+- Pasaron 22 pruebas de diagnóstico y del adaptador Pey con dependencias simuladas, ESLint en los archivos de código y TypeScript. El diagnóstico quedó local y pendiente de autorización para publicar y observar en Amplify.

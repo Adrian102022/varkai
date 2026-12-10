@@ -1,4 +1,5 @@
 import "server-only";
+import { isCustomerId } from "@/lib/domain/customers/rules";
 import { createSupabaseAdmin } from "@/lib/db/supabase/admin";
 import { readPeyLiveConfig, type PeyConfigState } from "./pey-config";
 
@@ -41,6 +42,15 @@ export async function readPeyCheckoutStatus(business: string): Promise<PeyChecko
   if (!state.enabled) return { available: false, notice: configNotice[state.reason] };
 
   const { config } = state;
+  const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
+  // Diagnóstico temporal de SSR. Solo admite el formato corto del ID de Amplify.
+  console.info(JSON.stringify({
+    event: "codi_pilot_ssr_diagnostic",
+    pilotDefined: process.env.PEY_PILOT_BUSINESS_ID !== undefined,
+    businessIdMatchesPilot: config.pilotBusinessId === business.toLowerCase(),
+    businessIdFormatValid: isCustomerId(config.pilotBusinessId) && isCustomerId(business),
+    ...(/^[a-z0-9]{10}$/.test(deploymentId ?? "") ? { deploymentId } : {}),
+  }));
   if (config.pilotBusinessId !== business.toLowerCase()) {
     return { available: false, notice: "Este negocio queda fuera del piloto de CoDi." };
   }
