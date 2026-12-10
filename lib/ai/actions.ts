@@ -12,6 +12,10 @@ import { customerUrl, isCustomerId } from "@/lib/domain/customers/rules";
 import { debtUrl, paymentMethods, textValue } from "@/lib/domain/debts/rules";
 import { readDebt, readReversiblePayment } from "@/lib/domain/debts/store";
 import { issueCodiQrForConfirmedDraft } from "@/lib/payments/codi-issue";
+import { peyLiveState, readPeyCheckoutStatus } from "@/lib/payments/pey-server";
+import { localSimulationAvailable } from "@/lib/payments/providers";
+import { qrDeadline } from "@/lib/payments/refresh";
+import { buildSmartCollectPrepared, validateSmartCollect } from "@/lib/payments/smart-collect-rules";
 import { readAiCheckoutDraft } from "./checkout";
 import type { AssistantContext, OfferKind, Prepared, Reply, Slots } from "./contracts";
 import { mexicoDay } from "./language";
@@ -126,6 +130,97 @@ export async function requestReversalReview(business: string, debtId: string, pa
       current: balance, estimate: decimal(cents(balance) + cents(amount)), details: reason },
   };
   return saveManualReview(supabase, user.id, business, { customer, debt: debtId }, prepared);
+}
+
+export async function requestSmartCollectReview(
+  business: string,
+  form: FormData,
+): Promise<{ reply: Reply; scope?: string; pendingPaymentId?: string }> {
+  if (!isCustomerId(business)) return { reply: outOfScope };
+  const { supabase, user } = await requireWorkspaceUser("/app/cobros", AbortSignal.timeout(12_000));
+  const memberships = await readMemberships(supabase, user.id);
+  const active = memberships.data ? resolveActiveMembership(memberships.data, business) : undefined;
+  if (!active) return { reply: outOfScope };
+
+  const simulation = await localSimulationAvailable();
+  const peyStatus = simulation ? null : await readPeyCheckoutStatus(business);
+  if (!simulation && !peyStatus?.available) {
+    return { reply: { error: true, message: peyStatus?.notice ?? "CoDi no está disponible en este momento." } };
+  }
+  const pilotMaxAmount = !simulation ? (() => {
+    const live = peyLiveState();
+    return live.enabled ? live.config.maxAmount : null;
+  })() : null;
+
+  const mode = textValue(form, "collect_mode") === "debt" ? "debt" : "independent";
+  const customerId = textValue(form, "client");
+  const debtId = textValue(form, "debt");
+  const amount = textValue(form, "amount");
+  const concept = textValue(form, "concept");
+  const confirmReplacePending = textValue(form, "confirm_replace_pending") === "1";
+
+  const [customerRes, debtRes] = await Promise.all([
+    isCustomerId(customerId)
+      ? supabase.from("customers").select("id,name,contact").eq("business_id", business).eq("id", customerId).maybeSingle()
+      : null,
+    mode === "debt" && isCustomerId(debtId) ? readDebt(supabase, business, debtId) : null,
+  ]);
+  if (customerRes?.error || debtRes?.error) return { reply: baseError };
+
+  const customer = customerRes?.data ?? null;
+  const debt = debtRes?.data ?? null;
+  const validation = validateSmartCollect(
+    { mode, customerId, debtId, amount, concept, pilotMaxAmount },
+    customer,
+    debt,
+  );
+  if ("error" in validation) return { reply: { error: true, message: validation.error } };
+
+  if (validation.data.mode === "debt" && validation.data.debtId && !confirmReplacePending) {
+    const existing = await supabase
+      .from("payment_requests")
+      .select("id,state,expires_at")
+      .eq("business_id", business)
+      .eq("debt_id", validation.data.debtId)
+      .in("state", ["pending", "processing"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (existing.error) return { reply: baseError };
+    if (existing.data) {
+      const attempt = await supabase
+        .from("pey_qr_attempts")
+        .select("status,finished_at,expiration_seconds")
+        .eq("business_id", business)
+        .eq("request_id", existing.data.id)
+        .maybeSingle();
+      if (attempt.error) return { reply: baseError };
+      const providerDeadline = attempt.data
+        ? qrDeadline(attempt.data.finished_at, attempt.data.expiration_seconds)
+        : null;
+      const deadline = Math.min(Date.parse(existing.data.expires_at), providerDeadline ?? Infinity);
+      const isOpen = existing.data.state === "processing"
+        || (Number.isFinite(deadline) && Date.now() < deadline);
+      if (isOpen && (!attempt.data || attempt.data.status === "created" || attempt.data.status === "started")) {
+        return {
+          reply: {
+            error: true,
+            message: "Ya existe un QR CoDi pendiente para este adeudo. Revísalo antes de generar otro.",
+            link: { href: checkoutUrl(business, { pago: existing.data.id }), label: "Ver QR pendiente" },
+          },
+          pendingPaymentId: existing.data.id,
+        };
+      }
+    }
+  }
+
+  const customerName = debt?.client_name ?? customer?.name;
+  const prepared = buildSmartCollectPrepared(validation.data, customerName, debt?.concept);
+  const slots: Slots = {
+    ...(validation.data.customerId ? { customer: validation.data.customerId } : {}),
+    ...(validation.data.debtId ? { debt: validation.data.debtId } : {}),
+  };
+  return saveManualReview(supabase, user.id, business, slots, prepared);
 }
 
 async function saveManualReview(

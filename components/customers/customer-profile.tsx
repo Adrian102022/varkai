@@ -124,7 +124,7 @@ export async function CustomerProfileView({ supabase, businessId, userId, role, 
       {openCount > 0 && <Link className="ui-button ui-button-secondary"
         href={agreementUrl(businessId, { vista: "nuevo", cliente: customer.id, adeudo: soleOpen?.id })}>Crear acuerdo</Link>}
       <Link className="ui-button ui-button-secondary"
-        href={checkoutUrl(businessId, soleOpen ? { adeudo: soleOpen.id } : {})}>Preparar cobro</Link>
+        href={checkoutUrl(businessId, soleOpen ? { cliente: customer.id, adeudo: soleOpen.id } : { cliente: customer.id })}>Cobro rápido</Link>
       <Link href={edit} className="ui-button ui-button-ghost">Editar cliente</Link>
     </div>
   );
@@ -281,6 +281,9 @@ export async function CustomerProfileView({ supabase, businessId, userId, role, 
                   </dl>
                   <div className="flex flex-wrap gap-2 md:justify-end">
                     <Link className="ui-button ui-button-ghost" href={debtUrl(businessId, { folio: debt.id })}>Detalle<span className="sr-only"> de {debt.concept}</span></Link>
+                    {debt.status !== "pagado" && <Link className="ui-button ui-button-secondary" href={checkoutUrl(businessId, { cliente: customer.id, adeudo: debt.id })}>
+                      Cobro rápido<span className="sr-only"> para {debt.concept}</span>
+                    </Link>}
                     {debt.status !== "pagado" && <Link className="ui-button ui-button-secondary" href={debtUrl(businessId, { folio: debt.id, vista: "abono" })}>
                       Abonar<span className="sr-only"> a {debt.concept}</span>
                     </Link>}

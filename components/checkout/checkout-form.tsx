@@ -35,7 +35,7 @@ function readCheckoutDraft(value: unknown): CheckoutFields | undefined {
     || ![fields.clientId, fields.received, fields.dueDate, fields.notes].every(item => typeof item === "string" && item.length <= 500)) return;
   return fields;
 }
-export function CheckoutForm({ businessId, draftKey, initialRequest, customers, newCustomer, verifyDebts, verifyMode, coDiUnavailableReason, selectedDebt, assistantDraft }: {
+export function CheckoutForm({ businessId, draftKey, initialRequest, customers, newCustomer, verifyDebts, verifyMode, coDiUnavailableReason, selectedDebt, selectedCustomer, assistantDraft }: {
   businessId: string;
   draftKey: string;
   initialRequest: string;
@@ -45,6 +45,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
   verifyMode?: VerifyMode;
   coDiUnavailableReason?: string;
   selectedDebt?: string;
+  selectedCustomer?: string;
   assistantDraft?: CheckoutDraft | null;
 }) {
   const router = useRouter();
@@ -62,7 +63,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
     rows: [assistantDraft && !assistantDraft.debtOnly
       ? { id: 0, concept: assistantDraft.concept, unit_price: assistantDraft.amount, quantity: "1" } : { id: 0, ...blank }],
     method: assistantDraft?.method === "codi" || (selectedDebt && verifyDebts) ? "codi" : "cash",
-    clientId: assistantDraft?.customer ?? "", received: "", dueDate: "", notes: "",
+    clientId: assistantDraft?.customer ?? selectedCustomer ?? "", received: "", dueDate: "", notes: "",
   };
   const fields = savedDraft.value ?? defaults;
   const { rows, method, received, dueDate, notes } = fields;
@@ -267,7 +268,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
 
       {method === "codi" ? (
         verifyDebts && verifyMode ? <VerifyDraft business={businessId} mode={verifyMode} initialRequest={initialRequest} lines={lines} debts={verifyDebts}
-            customers={customers} preselected={selectedDebt} initialAllocation={assistantDraft?.allocation} initialClient={assistantDraft?.customer}
+            customers={customers} preselected={selectedDebt} initialAllocation={assistantDraft?.allocation} initialClient={assistantDraft?.customer ?? selectedCustomer}
             storageKey={draftKey + ":pay"} onRecorded={savedDraft.clear} modality={modality} /> : (
           <>
             <div className="vark-checkout-panels">

@@ -886,3 +886,10 @@ npm run build         # ✅ Producción compilada correctamente
 
 - Agregó un evento SSR antes de la comparación del negocio piloto en `lib/payments/pey-server.ts`. Emite indicadores booleanos y un identificador corto de despliegue solo si está disponible en `NEXT_DEPLOYMENT_ID`. La condición y las autorizaciones se conservaron.
 - Pasaron 22 pruebas de diagnóstico y del adaptador Pey con dependencias simuladas, ESLint en los archivos de código y TypeScript. El diagnóstico quedó local y pendiente de autorización para publicar y observar en Amplify.
+
+## 2026-12-09 · Antigravity · Prompt 041 — VARK Smart Collect (Cobro manual rápido)
+
+- Implementó la primera entrega de **VARK Smart Collect (Cobro rápido)** sobre `release/aws-amplify` (`C:\Users\adria\.codex\worktrees\release-aws-amplify\varkai`) reutilizando `VarkConfirm`, `confirmOffer`, `issueCodiQrForConfirmedDraft`, `buildCoDiFormDataFromDraft`, `workspace_operation_outcome`, `PayPanel` y `VerifyReceipt`.
+- Agregó `lib/payments/smart-collect-rules.ts`, `components/checkout/smart-collect.tsx`, `requestSmartCollectReview` en `lib/ai/actions.ts`, diferenciación **1. Cobro rápido** / **2. Dictar cobro** y precarga `?cliente=`/`?adeudo=` en `app/app/cobros/page.tsx`, `components/checkout/checkout-form.tsx`, `components/customers/customer-profile.tsx` y `app/app/adeudos/page.tsx`.
+- Agregó `tests/payments/smart-collect.test.mjs` cubriendo cobro independiente, vinculado a adeudo, precarga desde cliente y adeudo, importe superior al saldo, tope piloto, doble clic, reintento con nueva clave de idempotencia, QR pendiente existente, ocultamiento de QR en `started`/`failed`/`ambiguous`, recuperación y aislamiento multiempresa.
+- No se modificaron el adaptador/motor de Pey, VARK Verify, webhooks, configuración del piloto, credenciales, migraciones, VARK Voice ni Money Timeline, ni se ejecutaron cobros reales. Commit/push pendiente de ejecución por ausencia de `git` en el entorno.

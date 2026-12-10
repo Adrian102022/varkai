@@ -14,6 +14,7 @@ import { WorkspaceTab } from "@/components/motion/navigation-progress";
 import { WorkspaceContent } from "@/components/workspace-content";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { agreementUrl } from "@/lib/domain/agreements/rules";
+import { checkoutUrl } from "@/lib/domain/checkout/rules";
 import { customerUrl, isCustomerId, normalizeCustomerText } from "@/lib/domain/customers/rules";
 import { addDebtPayment, createDebt } from "@/lib/domain/debts/actions";
 import { debtStatuses, debtUrl, mxn, paymentMethods } from "@/lib/domain/debts/rules";
@@ -120,6 +121,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
                 subtitle={<Link href={customerUrl(businessId, { vista: "detalle", cliente: debt.client_id })} className={financeLink + " [overflow-wrap:anywhere]"}>{debt.client_name}</Link>}
                 actions={<div className="flex flex-wrap gap-2">
                   {debt.status !== "pagado" && params.vista !== "abono" && <Link href={debtUrl(businessId, { ...detail, vista: "abono" })} className={primary}>Registrar abono</Link>}
+                  {debt.status !== "pagado" && <Link href={checkoutUrl(businessId, { cliente: debt.client_id, adeudo: debt.id })} className={secondary}>Cobro rápido</Link>}
                   <Link href={agreementUrl(businessId, { adeudo: debt.id })} className={secondary}>Ver acuerdos</Link>
                 </div>}
               />
