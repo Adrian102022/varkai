@@ -1,15 +1,23 @@
 "use server";
 
+import { acceptsLegalDocuments, privacyVersion, termsVersion } from "@/lib/legal/versions";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/db/supabase/server";
 import type { AuthFormState } from "./form-state";
 import { safeNextPath } from "./redirects";
+import { confirmErrorPath, confirmationError, isRecoveryLink, readAuthLink } from "./confirmation";
 
 const PASSWORD_MIN_LENGTH = 8;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function siteOrigin(): Promise<string> {
+  const publicSite = process.env.NEXT_PUBLIC_SITE_URL;
+  if (publicSite && URL.canParse(publicSite)) {
+    const url = new URL(publicSite);
+    if (url.protocol === "https:" && !url.username && !url.password) return url.origin;
+  }
+
   const origin = (await headers()).get("origin");
   if (origin) {
     try {
@@ -41,10 +49,44 @@ function validatePassword(password: string, confirmation: string): Record<string
   return errors;
 }
 
+const retryEmailMessage = "Se alcanzó un límite de envío. Espera antes de volver a solicitar un correo.";
+const emailFailureMessage = "No pudimos enviar el correo. Intenta más tarde.";
+
+function emailLimited(error: { code?: string; status?: number }) {
+  return error.status === 429 || error.code === "over_email_send_rate_limit"
+    || error.code === "over_request_rate_limit";
+}
+
+export async function resendConfirmationAction(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = readText(formData, "email").toLowerCase();
+  if (!EMAIL_PATTERN.test(email)) {
+    return { status: "error", fieldErrors: { email: "Escribe un correo válido, por ejemplo nombre@correo.com." } };
+  }
+
+  const supabase = await createClient();
+  const origin = await siteOrigin();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${origin}/auth/confirm` },
+  });
+
+  if (error && !["user_not_found", "user_already_exists", "email_exists", "email_already_confirmed"].includes(error.code ?? "")) {
+    return { status: "error", message: emailLimited(error) ? retryEmailMessage : emailFailureMessage };
+  }
+  return { status: "success" };
+}
+
 export async function registerAction(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  if (!acceptsLegalDocuments(formData)) {
+    return { status: "error", message: "Revisa y acepta los documentos legales vigentes para crear tu cuenta. Si cambió la versión, recarga el formulario." };
+  }
   const fullName = readText(formData, "fullName");
   const email = readText(formData, "email").toLowerCase();
   const password = readText(formData, "password");
@@ -64,16 +106,16 @@ export async function registerAction(
     email,
     password,
     options: {
-      data: { full_name: fullName },
+      data: { full_name: fullName, legal_terms_version: termsVersion, legal_privacy_version: privacyVersion },
       emailRedirectTo: `${origin}/auth/confirm`,
     },
   });
 
-  if (error) {
-    return { status: "error", message: "No pudimos crear tu cuenta. Intenta de nuevo." };
+  if (error && error.code !== "user_already_exists" && error.code !== "email_exists") {
+    return { status: "error", message: emailLimited(error) ? retryEmailMessage : "No pudimos crear tu cuenta. Intenta de nuevo." };
   }
 
-  return { status: "success", message: email };
+  return { status: "success" };
 }
 
 export async function loginAction(
@@ -96,7 +138,7 @@ export async function loginAction(
 
   if (error) {
     if (error.code === "email_not_confirmed") {
-      return { status: "error", message: "Todavía no confirmas tu correo. Abre el enlace que te enviamos y vuelve a intentar." };
+      return { status: "error", message: "Confirma tu correo para iniciar sesión. Si el enlace ya no funciona, solicita otro." };
     }
 
     if (error.code === "invalid_credentials") {
@@ -125,11 +167,42 @@ export async function requestPasswordResetAction(
     redirectTo: `${origin}/auth/confirm?next=/actualizar-contrasena`,
   });
 
-  if (error) {
-    return { status: "error", message: "No pudimos enviar el enlace. Revisa tu conexión e intenta de nuevo." };
+  if (error && error.code !== "user_not_found") {
+    return { status: "error", message: emailLimited(error) ? retryEmailMessage : emailFailureMessage };
   }
 
   return { status: "success" };
+}
+
+export async function confirmEmailAction(formData: FormData): Promise<void> {
+  const params = {
+    token_hash: readText(formData, "token_hash"),
+    type: readText(formData, "type"),
+    code: readText(formData, "code"),
+    flow: readText(formData, "flow"),
+  };
+  const link = readAuthLink(params);
+  if (!link) redirect(confirmErrorPath("invalid_link", isRecoveryLink(params)));
+
+  const signal = AbortSignal.timeout(10_000);
+  let destination: string;
+  try {
+    const client = await createClient(signal);
+    const result = link.kind === "otp"
+      ? await client.auth.verifyOtp({ type: link.type, token_hash: link.credential })
+      : await client.auth.exchangeCodeForSession(link.credential);
+    if (result.error) {
+      destination = confirmErrorPath(confirmationError(result.error), link.recovery);
+    } else if (!result.data.session) {
+      destination = confirmErrorPath("session_missing", link.recovery);
+    } else {
+      const recovery = link.recovery || ("redirectType" in result.data && result.data.redirectType === "recovery");
+      destination = recovery ? "/actualizar-contrasena" : "/app";
+    }
+  } catch {
+    destination = confirmErrorPath(signal.aborted ? "verification_timeout" : "verification_failed", link.recovery);
+  }
+  redirect(destination);
 }
 
 export async function updatePasswordAction(

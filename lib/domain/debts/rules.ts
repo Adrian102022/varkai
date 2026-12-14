@@ -34,6 +34,9 @@ export type Payment = {
   reference: string | null;
   notes: string | null;
   paid_at: string;
+  reversal_of: string | null;
+  reversed: boolean;
+  reversible: boolean;
 };
 
 export function debtUrl(businessId: string, options: Record<string, string> = {}) {
@@ -55,7 +58,9 @@ export function exactAmount(value: string) {
 
 export function mxn(value: string) {
   const [whole, fraction = ""] = value.split(".");
-  return "$" + new Intl.NumberFormat("es-MX").format(BigInt(whole)) + "." + fraction.padEnd(2, "0").slice(0, 2) + " MXN";
+  const negative = whole.startsWith("-");
+  const pesos = BigInt(negative ? whole.slice(1) : whole);
+  return (negative ? "-$" : "$") + new Intl.NumberFormat("es-MX").format(pesos) + "." + fraction.padEnd(2, "0").slice(0, 2) + " MXN";
 }
 
 export function validDueDate(value: string) {

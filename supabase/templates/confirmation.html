@@ -1,6 +1,19 @@
-<h2>Confirma tu correo</h2>
-<p>Gracias por crear tu cuenta en VARK AI. Abre este enlace para confirmar tu correo y terminar tu registro:</p>
-<p>
-  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirmar mi correo</a>
-</p>
-<p>Si tú no creaste esta cuenta, ignora este mensaje.</p>
+<!doctype html>
+<html lang="es-MX">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Confirma tu correo</title></head>
+  <body style="margin:0;background:#f7f5ee;color:#102f2b;font-family:Arial,sans-serif">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f7f5ee">
+      <tr><td align="center" style="padding:24px 12px">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;border:1px solid #dce4dd;background:#ffffff">
+          <tr><td style="padding:24px 24px 12px;color:#0b6046;font-size:18px;font-weight:bold">VARK AI</td></tr>
+          <tr><td style="padding:0 24px 24px">
+            <h1 style="margin:8px 0 16px;font-size:26px;line-height:1.2">Confirma tu correo</h1>
+            <p style="margin:0 0 20px;line-height:1.55">Abre VARK AI y confirma tu correo para terminar de crear tu cuenta.</p>
+            <p style="margin:0 0 20px"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email" style="display:inline-block;padding:14px 18px;border-radius:6px;background:#0b6046;color:#ffffff;font-weight:bold;text-decoration:none">Abrir confirmación</a></p>
+            <p style="margin:0;color:#49605a;font-size:14px;line-height:1.5">Si no creaste esta cuenta, puedes ignorar este correo.</p>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>

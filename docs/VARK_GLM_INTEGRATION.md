@@ -1,14 +1,47 @@
-# Integración controlada de GLM
+# Integración de GLM en VARK Intelligence
 
-29 de noviembre de 2026 · Prompt 020.3
+## Estado vigente · Prompt 048 (14 de diciembre de 2026)
 
-| Valor de `VARK_AI_MODE` | Comportamiento |
+GLM 5.3 Flash interpreta en producción el lenguaje libre cuando `VARK_AI_MODE=glm`. La lógica está en `lib/ai/glm-brain.ts` y `lib/ai/turn-runner.ts`. El valor se lee con `interpreterMode()` en `lib/ai/openrouter.server.mjs`, sin distinguir mayúsculas ni espacios.
+
+| Valor de `VARK_AI_MODE` | Comportamiento para el usuario |
 | --- | --- |
-| `deterministic` o sin configurar | El panel interpreta y resuelve localmente, con las tarjetas de autorización existentes. |
-| `shadow` | El panel sigue por el intérprete determinista. Un comando de laboratorio compara GLM y el intérprete sobre diez casos ficticios del repositorio. El comando carece de acceso a herramientas de negocio y a Supabase. |
-| `glm` | Se rechaza la activación y el panel sigue usando el intérprete determinista. Habilitarlo requiere una evaluación independiente y autorización expresa. |
+| `glm` | El intérprete local responde solo, sin llamar al modelo, a las instrucciones inequívocas: plantilla reconocida, sin autocorrecciones, cambios de idea ni muletillas, hasta 16 palabras y sin importes de más. También resuelve solo un dato que completa un borrador. Todo lo demás lo interpreta GLM con el contexto del turno. |
+| `shadow` | Solo laboratorio: scripts de evaluación y la demo local. Los usuarios reciben el intérprete determinista y GLM nunca los atiende. |
+| `deterministic`, `off`, sin definir o cualquier otro valor | Intérprete determinista, sin llamadas al modelo. |
 
-El adaptador de Node vive en `lib/ai/openrouter.server.mjs`. Verifica en el catálogo el endpoint `tenstorrent/fp8`, la revisión del modelo `z-ai/glm-5.3-flash` y los parámetros publicados. Exige coincidencia del modelo y proveedor efectivos, compatibilidad de parámetros, JSON estricto y retención cero en la ruta. Limita la salida a 512 tokens y cada llamada a 4,5 segundos. Descarta respuestas truncadas o incompatibles. [Benchmark OpenRouter](VARK_OPENROUTER_BENCHMARK.md) · [Controles de costo](VARK_AI_COST_CONTROL.md)
+La tarjeta de GLM en Ecosistema dice «Activo» solo si `VARK_AI_MODE=glm` y la configuración de OpenRouter es válida. Antes también lo decía en `shadow` o sin definir.
+
+### Qué hace GLM y qué no
+
+- Convierte la intención en un plan estructurado del catálogo (`tool`, `clarify`, `help`, `cancel`, `block`, `reject`). Nunca redacta la respuesta y nunca ejecuta.
+- El servidor ancla cada campo en la instrucción con `buildValidatedArgs`. Un importe que no aparece en lo dicho, con números o palabras, se rechaza y se pide el importe exacto. Un cliente, concepto o referencia que no aparece se descarta. Solo se acepta CoDi si se dijo explícitamente.
+- Una operación que la plantilla no reconoce, como «Carlos me acaba de dar doscientos pesos, apúntaselo», se acepta si la frase tiene evidencia comercial. Si escribe, además necesita un importe o un cliente anclados. Si no, se rechaza.
+- Una autocorrección con dos importes («trescientos, no, perdón, eran trescientos cincuenta») se pregunta siempre, aunque GLM haya elegido uno.
+- Los bloqueos (autoautorización, cambio de rol, marcar pagado) se aplican antes del modelo. Las propuestas siguen en VARK Confirm, con las validaciones del servidor, la idempotencia, los límites del piloto y VARK Verify. Interpretar no autoriza nada.
+
+### Costo, fallas y presupuesto
+
+- El runtime verifica antes de cada uso, con caché de 60 s, que la clave tenga un límite mensual ≤ `VARK_AI_MONTHLY_BUDGET_USD` (máximo 1 USD) y la ruta `fireworks/flex` con retención cero. Cada llamada tiene un tope de 512 tokens y 9 s.
+- Si GLM falla, tarda o devuelve un plan inválido, el turno sigue con el intérprete determinista (`telemetry.mode = "fallback"`).
+- Con el presupuesto agotado (`402`) o sin verificar, el turno también sigue con el intérprete determinista. Si ese intérprete no entiende la frase, VARK lo dice: «El intérprete avanzado llegó a su límite de gasto autorizado. Sigo atendiendo instrucciones directas…». Ya no devuelve un error genérico.
+- El registro técnico `[intelligence] clasificación` incluye `mode` (`glm`, `deterministic`, `fallback` o `guard`), `glmError` y `budget`. No incluye textos, nombres ni importes.
+
+### Evidencia
+
+- `tests/payments/glm-generalist.test.mjs` (12 pruebas con runtime falso): normalización del modo, ruteo inequívoco frente a habla libre, que shadow no llama al modelo, anclaje de importes, autocorrecciones, cambios de idea, fallback por error y presupuesto agotado, y bloqueos antes del modelo.
+- GLM real, con `VARK_AI_MODE=glm` en el proceso y solo frases ficticias:
+  - Corpus `intelligence23`, principal y ciego: 0 fallas y 0 errores financieros críticos.
+  - Corpus de voz `voice2-eval --live`: 100 % de intención, 100 % de nombres, 0 importes inventados y 100 % de autocorrecciones.
+- Detalle en [VARK Voice 2.0](VARK_VOICE_2.md).
+
+## Historial · Prompt 020.3 (29 de noviembre de 2026)
+
+Entonces `glm` se rechazaba y el panel usaba siempre el intérprete determinista. El Prompt 048 sustituyó esa decisión con la autorización de Adrian para usar GLM en producción.
+
+El adaptador de Node vive en `lib/ai/openrouter.server.mjs`. Verifica en el catálogo el endpoint `fireworks/flex`, la revisión `z-ai/glm-5.3-flash-20260826` y los parámetros publicados. Las solicitudes usan `z-ai/glm-5.3-flash`. El adaptador exige coincidencia del modelo y proveedor efectivos, compatibilidad de parámetros, JSON estricto y retención cero en la ruta. Limita la salida a 512 tokens y cada llamada a 4,5 segundos. Descarta respuestas truncadas o incompatibles. [Benchmark OpenRouter](VARK_OPENROUTER_BENCHMARK.md) · [Controles de costo](VARK_AI_COST_CONTROL.md)
+
+El Prompt 034 sustituyó `tenstorrent/fp8` porque dejó de aparecer en el catálogo. Los registros históricos identificaban el mismo modelo en Tenstorrent. OpenRouter listó Fireworks Flex con retención cero, salida estructurada y precios dentro de los topes existentes. La prueba con una consulta ficticia recibió HTTP 200, 409 tokens de entrada y 14 de salida, en 778 ms, por 0.000034175 USD. El límite de la clave siguió en 1 USD y la demo continuó reservada a desarrollo en loopback. [Enrutamiento de OpenRouter](https://openrouter.ai/docs/guides/routing/provider-selection)
 
 ## Controles en el panel
 
@@ -39,4 +72,4 @@ En `.env.local` faltaba la variable administrativa que el panel ya requiere para
 
 El sondeo envía una instrucción ficticia, contexto sintético acotado y la fecha de referencia. La clave se usa en el encabezado de autenticación HTTPS. El registro incluye identificador del caso, costo, latencia, tokens, ruta verificada y categoría de error. Los textos, las respuestas crudas y las credenciales quedan fuera del registro.
 
-El DPA de OpenRouter describe las condiciones para eliminar entradas y salidas cuando se excluye el registro de conversaciones. El filtro ZDR restringe el enrutamiento según su registro de proveedores. Tenstorrent describe tratamiento transitorio para la modalidad de texto en su servicio. Antes de usar datos reales queda pendiente confirmar las políticas del endpoint, el estado del registro de la cuenta, la retención de metadatos y la seudonimización con resolución de entidades en VARK. [DPA de OpenRouter](https://openrouter.ai/assets/data-processing-agreement.pdf) · [Controles de ruta](https://openrouter.ai/docs/guides/routing/provider-selection) · [Acuerdo de Tenstorrent](https://console.tenstorrent.com/terms)
+El DPA de OpenRouter describe las condiciones para eliminar entradas y salidas cuando se excluye el registro de conversaciones. El filtro ZDR restringe el enrutamiento según su registro de proveedores. Antes de usar datos reales queda pendiente confirmar las políticas del endpoint, el estado del registro de la cuenta, la retención de metadatos y la seudonimización con resolución de entidades en VARK. [DPA de OpenRouter](https://openrouter.ai/assets/data-processing-agreement.pdf) · [Controles de ruta](https://openrouter.ai/docs/guides/routing/provider-selection)

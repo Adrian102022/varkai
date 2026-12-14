@@ -1,3 +1,4 @@
+import { supabaseTestOrigin } from "../supabase/test-origin.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
@@ -54,7 +55,7 @@ test("texto y transcripción final usan el contrato determinista y nunca autoriz
   assert.match(speechFor({ offer: { kind: "agreement", amount: "300.00" } }), /300 pesos.*Revisa los datos/);
 });
 
-const base = "http://127.0.0.1:54321";
+const base = supabaseTestOrigin;
 const service = process.env.VARK_TEST_SUPABASE_SERVICE_ROLE_KEY;
 const publishable = process.env.VARK_TEST_SUPABASE_PUBLISHABLE_KEY;
 const settings = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },

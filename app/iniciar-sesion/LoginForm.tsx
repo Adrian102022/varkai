@@ -31,6 +31,9 @@ export default function LoginForm() {
       <Link href="/recuperar-contrasena" className="ui-button ui-button-ghost w-full justify-center">
         Recuperar contraseña
       </Link>
+      <Link href="/reenviar-confirmacion" className="ui-button ui-button-ghost w-full justify-center">
+        Reenviar correo de confirmación
+      </Link>
     </form>
   );
 }

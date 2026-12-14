@@ -1,8 +1,12 @@
 import type { DraftIntent } from "./language";
 import type { Installment } from "../domain/agreements/rules";
+import type { AssistantContext } from "./context";
+import type { VoicePhraseId } from "../voice/phrases";
+
+export type { AssistantContext };
 
 export type Choice = { label: string; detail?: string; href?: string };
-export type OfferKind = "customer" | "debt" | "payment" | "checkout" | "agreement";
+export type OfferKind = "customer" | "debt" | "payment" | "checkout" | "agreement" | "reversal";
 export type Card = {
   title: string;
   customer?: string;
@@ -26,10 +30,13 @@ export type Reply = {
   choose?: boolean;
   link?: { href: string; label: string };
   offer?: Proposal;
+  redirectTo?: string;
   reopen?: boolean;
   error?: boolean;
   /** Operación crítica prohibida: no se ofrece ninguna forma de continuar. */
   blocked?: boolean;
+  /** Identificador semántico de audio pregrabado en la biblioteca de VARK Voice. */
+  audioPhraseId?: VoicePhraseId;
 };
 export type CheckoutDraft = {
   customer?: string;
@@ -39,15 +46,25 @@ export type CheckoutDraft = {
   allocation?: string;
   method?: "codi" | "efectivo";
   debtOnly?: "true";
+  manualItems?: string;
+  manualNotes?: string;
+  manualRequest?: string;
 };
+export type TurnMemory = { u: string; a: string; op?: string };
 export type Slots = {
   customer?: string;
   debt?: string;
+  recentDebts?: string[];
   payment?: string;
   pending?: DraftIntent;
+  pendingQuestion?: string;
+  missingFields?: string[];
   review?: DraftIntent;
+  /** Operación que espera el alta de su cliente. Se retoma solo cuando el comerciante lo pide y pasa de nuevo por VARK Confirm. */
+  resume?: DraftIntent;
   selection?: { type: "customer" | "debt" | "payment"; ids: string[] };
   sale?: Pick<CheckoutDraft, "amount" | "concept" | "customer"> & { day: string };
+  turns?: TurnMemory[];
 };
 export type Prepared = { kind: OfferKind; payload: Record<string, string | Installment[]>; card: Card };
 export type ToolResult = { reply: Reply; slots: Slots; prepared?: Prepared };

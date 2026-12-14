@@ -1,5 +1,5 @@
-import { isCustomerId, normalizeCustomerText } from "../customers/rules";
-import { exactAmount, mxn, validDueDate } from "../debts/rules";
+import { isCustomerId, normalizeCustomerText } from "../customers/rules.ts";
+import { exactAmount, mxn, validDueDate } from "../debts/rules.ts";
 
 export const maxCheckoutItems = 30;
 const maxCents = BigInt("99999999999999");
@@ -59,12 +59,12 @@ export function prepareCheckout(input: CheckoutInput) {
   }
   const items: CheckoutLine[] = [];
   for (const [index, item] of input.items.entries()) {
-    if (!item || typeof item.concept !== "string" || typeof item.unit_price !== "string" || typeof item.quantity !== "string") {
+    if (!item || (item.concept != null && typeof item.concept !== "string") || typeof item.unit_price !== "string" || typeof item.quantity !== "string") {
       return { error: "Revisa los datos del concepto " + (index + 1) + "." };
     }
     const concept = normalizeCustomerText(item.concept);
     const unitPrice = exactAmount(item.unit_price.trim());
-    if (!concept || [...concept].length > 120 || !unitPrice || !/^[1-9]\d{0,2}$/.test(item.quantity)) {
+    if ((modality === "credit" && !concept) || [...concept].length > 120 || !unitPrice || !/^[1-9]\d{0,2}$/.test(item.quantity)) {
       return { error: "Revisa el concepto " + (index + 1) + ". Captura un importe positivo con hasta dos decimales y una cantidad de 1 a 999." };
     }
     items.push({ concept, unit_price: unitPrice, quantity: item.quantity });

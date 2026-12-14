@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { AuthField } from "@/components/auth/auth-field";
 import { AuthSubmit } from "@/components/auth/auth-submit";
 import { registerAction } from "@/lib/auth/actions";
+import { termsVersion, privacyVersion } from "@/lib/legal/versions";
 import type { AuthFormState } from "@/lib/auth/form-state";
 
 export default function RegisterForm() {
@@ -17,7 +19,7 @@ export default function RegisterForm() {
 
       {state.status === "success" && (
         <p role="status" className="ui-alert ui-alert-success">
-          Enviamos un correo a <strong className="[overflow-wrap:anywhere]">{state.message}</strong>. Abre el enlace para confirmar tu cuenta.
+          Si tu cuenta requiere confirmación, recibirás un correo. Si ya la confirmaste, puedes iniciar sesión.
         </p>
       )}
 
@@ -29,7 +31,23 @@ export default function RegisterForm() {
       <AuthField name="passwordConfirmation" label="Confirmar contraseña" type="password" autoComplete="new-password"
         error={state.fieldErrors?.passwordConfirmation} />
 
+      <fieldset className="space-y-2 rounded-control border border-line p-3">
+        <legend className="px-1 text-sm font-semibold">Documentos legales</legend>
+        <p className="text-sm text-muted">Consulta los <Link href="/terminos" target="_blank" rel="noopener" className="underline">Términos y condiciones</Link> y el <Link href="/privacidad" target="_blank" rel="noopener" className="underline">Aviso de privacidad</Link> antes de crear tu cuenta. Se abren en otra pestaña.</p>
+        <input type="hidden" name="termsVersion" value={termsVersion} />
+        <input type="hidden" name="privacyVersion" value={privacyVersion} />
+        <label className="flex min-h-11 items-center gap-3 text-sm">
+          <input className="size-5 shrink-0 accent-action" type="checkbox" name="acceptTerms" value="yes" required />
+          Acepto los Términos y condiciones.
+        </label>
+        <label className="flex min-h-11 items-center gap-3 text-sm">
+          <input className="size-5 shrink-0 accent-action" type="checkbox" name="consentAccountPrivacy" value="yes" required />
+          Leí el Aviso de privacidad y consiento el tratamiento de mis datos personales, incluidos los financieros y patrimoniales de mi cuenta, para crear y administrar mi cuenta.
+        </label>
+      </fieldset>
+
       <AuthSubmit pending={pending} pendingLabel="Creando cuenta…" disabled={state.status === "success"}>Registrarse</AuthSubmit>
+      <Link href="/reenviar-confirmacion" className="ui-button ui-button-ghost w-full justify-center">Reenviar correo de confirmación</Link>
     </form>
   );
 }

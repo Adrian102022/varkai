@@ -6,6 +6,7 @@ import { isCustomerId } from "../customers/rules";
 import { textValue } from "../debts/rules";
 import { checkoutUrl, prepareCheckout } from "./rules";
 import { recordCheckout } from "./store";
+import { serviceUnavailable } from "@/lib/resilience/connection";
 
 export async function submitCheckout(businessId: string, form: FormData) {
   const { supabase, user } = await requireWorkspaceUser("/app/cobros");
@@ -33,7 +34,10 @@ export async function submitCheckout(businessId: string, form: FormData) {
     return { error: "Ya hay una operación con esta solicitud. Revisa el historial antes de registrar otro cobro.", conflict: true };
   }
   if (result.error?.code === "42501") return { error: "El negocio o el cliente ya no está disponible para tu cuenta." };
-  if (result.error || !isCustomerId(result.data)) return { error: "No pudimos guardar la operación. Puedes reintentar con los mismos datos." };
+  if (result.error || !isCustomerId(result.data)) return {
+    error: "No pudimos comprobar si se guardó la operación.",
+    uncertain: !result.error || !result.error.code || serviceUnavailable(result.error),
+  };
 
   for (const path of ["/app", "/app/cobros", "/app/clientes", "/app/adeudos"]) revalidatePath(path);
   return { href: checkoutUrl(businessId, { folio: result.data }) };

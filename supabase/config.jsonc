@@ -287,11 +287,11 @@
       "template": {
         "confirmation": {
           "subject": "Confirma tu correo en VARK AI",
-          "content_path": "./confirmation.html"
+          "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
           "subject": "Restablece tu contraseña de VARK AI",
-          "content_path": "./recovery.html"
+          "content_path": "./supabase/templates/recovery.html"
         }
       },
 

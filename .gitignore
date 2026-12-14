@@ -11,8 +11,11 @@ coverage/
 next-env.d.ts
 *.tsbuildinfo
 npm-debug.log*
+*.log
+/scripts/benchmark/results/glm-primary-eval.json
 .env*
 !.env.example
+!/.env.aws.example
 .npmrc
 .netrc
 .aws/
@@ -27,3 +30,6 @@ supabase/.temp/
 supabase/.branches/
 .DS_Store
 Thumbs.db
+.amplify/
+.amplify-hosting/
+*.dump

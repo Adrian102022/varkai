@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DebtStatus, financialDate } from "@/components/debts/debt-display";
 import { EmptyState } from "@/components/ui/empty-state";
+import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import { SectionCard } from "@/components/ui/section-card";
 import type { DashboardActivity } from "@/lib/domain/debts/dashboard";
 import { debtUrl, mxn, paymentMethods, type Debt } from "@/lib/domain/debts/rules";
@@ -74,13 +75,13 @@ export function RecentActivity({ businessId, entries }: { businessId: string; en
             {entries.map((entry) => (
               <li key={entry.id}>
                 <Link href={debtUrl(businessId, { folio: entry.debtId })} className="vark-motion-lift grid min-h-16 grid-cols-[auto_minmax(0,1fr)_minmax(0,auto)] items-start gap-x-2 px-4 py-3 hover:bg-subtle/65 sm:gap-x-3 sm:px-5">
-                  <span aria-hidden="true" className={"grid size-7 place-items-center rounded-full text-sm font-semibold " + (entry.method ? "bg-success-bg text-success-text" : "bg-info-bg text-info-text")}>{entry.method ? "↓" : "+"}</span>
+                  <span aria-hidden="true" className={"grid size-7 place-items-center rounded-full text-sm font-semibold " + (entry.method && !entry.reversal ? "bg-success-bg text-success-text" : "bg-info-bg text-info-text")}><WorkspaceGlyph name={entry.reversal ? "reversion" : entry.method ? "cobros" : "adeudos"} /></span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-ink [overflow-wrap:anywhere]">{entry.method ? "Abono registrado" : "Nuevo adeudo"}</p>
+                    <p className="text-sm font-semibold text-ink [overflow-wrap:anywhere]">{entry.reversal ? "Abono revertido" : entry.method ? "Abono registrado" : "Nuevo adeudo"}</p>
                     <p className="mt-0.5 text-xs text-muted [overflow-wrap:anywhere]">{entry.customer} · {entry.concept}</p>
                     <p className="mt-1 text-xs text-muted"><time dateTime={entry.date}>{financialDate(entry.date)}</time>{entry.method && " · " + paymentMethods[entry.method]}</p>
                   </div>
-                  <p className={"text-right text-sm font-semibold tabular-nums [overflow-wrap:anywhere] " + (entry.method ? "text-success-text" : "text-ink")}>{mxn(entry.amount)}</p>
+                  <p className={"text-right text-sm font-semibold tabular-nums [overflow-wrap:anywhere] " + (entry.method && !entry.reversal ? "text-success-text" : "text-ink")}>{mxn(entry.amount)}</p>
                 </Link>
               </li>
             ))}

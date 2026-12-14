@@ -9,7 +9,23 @@ if (tunnelHost && !validTunnel) {
 }
 const tunnelOrigins = validTunnel ? [tunnelHost] : [];
 
+const voicePhrases = ["./public/audio/vark-voice/phrases/*.mp3"];
+
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/app{,/**}": voicePhrases,
+    "/api/voice/tts": voicePhrases,
+  },
+  async headers() {
+    return [{ source: "/auth/confirm/:path*", headers: [
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "Cache-Control", value: "private, no-store" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ] }, { source: "/vark-sw.js", headers: [
+      { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+      { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+    ] }];
+  },
   logging: {
     incomingRequests: {
       ignore: [/^\/auth\/confirm(?:\?|$)/],

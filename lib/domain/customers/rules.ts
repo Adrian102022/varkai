@@ -8,6 +8,8 @@ export type Customer = {
 
 export type CustomerFormState = {
   error?: string;
+  href?: string;
+  uncertain?: boolean;
   fields?: Partial<Record<"name" | "contact", string>>;
 };
 

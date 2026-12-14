@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
 import { canDeleteCustomer, customerUrl, isCustomerId, validateCustomer, type CustomerFormState } from "./rules";
 import { removeCustomer, writeCustomer } from "./store";
+import { serviceUnavailable } from "@/lib/resilience/connection";
 
 async function authorize(businessId: string) {
   const { supabase, user } = await requireWorkspaceUser("/app/clientes");
@@ -30,10 +31,10 @@ export async function saveCustomer(
 
   const { data, error } = await writeCustomer(supabase, active.business.id, customerId, { name, contact });
   if (error?.code === "42501" || (!error && !data)) return { error: "El cliente o negocio ya no está disponible para tu cuenta." };
-  if (error) return { error: "No pudimos guardar el cliente. Intenta de nuevo." };
+  if (error) return { error: "No pudimos comprobar si se guardó el cliente.", uncertain: serviceUnavailable(error) || !error.code };
 
   revalidatePath("/app/clientes");
-  redirect(customerUrl(active.business.id, { resultado: customerId ? "editado" : "creado" }));
+  return { href: customerUrl(active.business.id, { resultado: customerId ? "editado" : "creado" }) };
 }
 
 export async function deleteCustomer(

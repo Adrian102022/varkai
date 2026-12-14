@@ -90,7 +90,7 @@ export function parseTurnMessage(raw: unknown): TurnEvent {
     case "turn.update": return { kind: "partial", turn, transcript };
     case "turn.eager_end": return { kind: "eager", turn };
     case "turn.resume": return { kind: "resume", turn };
-    case "turn.end": return transcript ? { kind: "final", turn, transcript } : { kind: "ignored" };
+    case "turn.end": return { kind: "final", turn, transcript };
     case "error": return { kind: "error", status: typeof data.status_code === "number" ? data.status_code : 0,
       message: typeof data.title === "string" ? data.title.slice(0, 160) : "Error del servicio de voz" };
     default: return { kind: "ignored" };

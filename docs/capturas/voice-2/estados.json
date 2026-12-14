@@ -1,0 +1,102 @@
+[
+  {
+    "name": "01-inactivo",
+    "voice": "idle",
+    "conversation": "idle",
+    "continuous": "off",
+    "submitted": 0,
+    "sent": 0
+  },
+  {
+    "name": "02-escuchando-parcial",
+    "voice": "listening",
+    "conversation": "listening",
+    "continuous": "off",
+    "submitted": 0,
+    "sent": 0
+  },
+  {
+    "name": "03-procesando-envio-automatico",
+    "voice": "interpreting",
+    "conversation": "processing",
+    "continuous": "off",
+    "submitted": 1,
+    "sent": 1
+  },
+  {
+    "name": "04-respondiendo",
+    "voice": "speaking",
+    "conversation": "speaking",
+    "continuous": "off",
+    "submitted": 1,
+    "sent": 1
+  },
+  {
+    "name": "05-respuesta-terminada",
+    "voice": "idle",
+    "conversation": "idle",
+    "continuous": "off",
+    "submitted": 1,
+    "sent": 1
+  },
+  {
+    "name": "06-continua-pausa-sin-corte",
+    "voice": "listening",
+    "conversation": "listening",
+    "continuous": "on",
+    "submitted": 1,
+    "sent": 1
+  },
+  {
+    "name": "07-esperando-vark-confirm",
+    "voice": "awaiting",
+    "conversation": "awaiting_confirmation",
+    "continuous": "off",
+    "submitted": 2,
+    "sent": 2
+  },
+  {
+    "name": "08-propuesta-pausa-la-continua",
+    "voice": "idle",
+    "conversation": "idle",
+    "continuous": "off",
+    "submitted": 2,
+    "sent": 2
+  },
+  {
+    "name": "08b-continua-reactivada",
+    "voice": "listening",
+    "conversation": "listening",
+    "continuous": "on",
+    "submitted": 2,
+    "sent": 2
+  },
+  {
+    "name": "09-reconectando",
+    "voice": "recovering",
+    "conversation": "recovering",
+    "continuous": "on",
+    "submitted": 2,
+    "sent": 2
+  },
+  {
+    "name": "10-permiso-retirado",
+    "voice": "error",
+    "conversation": "error",
+    "continuous": "off",
+    "submitted": 2,
+    "sent": 2
+  },
+  {
+    "name": "11-revision-opcional",
+    "voice": "idle",
+    "conversation": "idle",
+    "continuous": "off",
+    "submitted": 2,
+    "sent": 2
+  },
+  {
+    "privacyNotices": 1,
+    "starts": 5
+  }
+]

@@ -8,14 +8,19 @@ import { readRecentActivity } from "@/lib/domain/debts/dashboard";
 import { debtUrl, exactAmount, mxn, paymentMethods, validDueDate } from "@/lib/domain/debts/rules";
 import { debtOverview, listDebts, listPayments, readDebt } from "@/lib/domain/debts/store";
 import { listRequests, readRequest, type PaymentRequest } from "@/lib/payments/requests";
+import { peyLiveState } from "@/lib/payments/pey-server";
 import { agreementUrl, decimal, divideSchedule, maxInstallments, reminderText, type Installment } from "@/lib/domain/agreements/rules";
 import { listAgreements, readInstallments } from "@/lib/domain/agreements/store";
 import { prepareAgreement } from "@/lib/domain/agreements/prepare";
 import type { Choice, Reply, Slots, ToolResult } from "./contracts";
-import { plain, previousWeek, type DraftIntent, type Operation, type Plan } from "./language";
+import { unsupportedReplyForSection, type AssistantSection } from "./context";
+import { matchCustomerCandidates } from "./customer-match";
+import { checkoutFollowUp, customerChoiceMessage, customerNotFoundMessage, debtFollowUp, resumeHint } from "./clarifications";
+import { plain, previousWeek, shiftDay, type DraftIntent, type Operation, type Plan, type RelativeAmount } from "./language";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
-type Context = { supabase: Client; business: string; day: string; slots: Slots };
+/** `linkedCustomer`: ficha ya resuelta del borrador de cobro que se está completando (2.3). */
+type Context = { supabase: Client; business: string; day: string; slots: Slots; section?: AssistantSection; linkedCustomer?: boolean };
 type Tool = (context: Context, input: DraftIntent) => Promise<ToolResult>;
 
 const maxOptions = 5;
@@ -26,14 +31,35 @@ const stamp = (value: string) => dateTime.format(new Date(value));
 const author = (context: Context, reply: Reply, slots = context.slots): ToolResult => ({ reply, slots });
 const cleanIntent = (intent: DraftIntent) => Object.fromEntries(Object.entries(intent).filter(([, value]) => value !== undefined)) as DraftIntent;
 const normalizeName = (value?: string) => normalizeCustomerText(value).slice(0, 120);
-const finish = (slots: Slots): Slots => ({ customer: slots.customer, debt: slots.debt, payment: slots.payment, sale: slots.sale });
+const finish = (slots: Slots): Slots => ({
+  customer: slots.customer,
+  debt: slots.debt,
+  recentDebts: slots.recentDebts,
+  payment: slots.payment,
+  sale: slots.sale,
+  turns: slots.turns,
+});
 const cents = (value: string) => {
   const [integer, fraction = ""] = value.split(".");
   return BigInt(integer + fraction.padEnd(2, "0"));
 };
+function computeRelativeAmount(pendingAmount: string, relative: RelativeAmount): string | undefined {
+  const total = cents(pendingAmount);
+  if (total <= BigInt(0)) return undefined;
+  if (relative === "half") {
+    const half = (total + BigInt(1)) / BigInt(2);
+    return half > BigInt(0) ? decimalFromCents(half) : undefined;
+  }
+  return decimalFromCents(total);
+}
 
-function clarify(context: Context, input: DraftIntent, message: string) {
-  return author(context, { message }, { ...finish(context.slots), pending: cleanIntent(input) });
+function clarify(context: Context, input: DraftIntent, message: string, missingFields?: string[]) {
+  return author(context, { message }, {
+    ...finish(context.slots),
+    pending: cleanIntent(input),
+    pendingQuestion: message,
+    missingFields,
+  });
 }
 
 function checked<T>(result: { data: T; error: unknown }): NonNullable<T> {
@@ -62,19 +88,37 @@ async function resolveCustomer(context: Context, input: DraftIntent) {
     const matches = checked(result);
     const exact = matches.filter(row => plain(row.name) === plain(name));
     const candidates = exact.length ? exact : matches;
-    if (!candidates.length) {
-      return { answer: clarify(context, { ...input, customer: undefined }, "No encontré a ese cliente en este negocio. ¿Con qué nombre está registrado?") };
-    }
     const write = ["debt", "payment", "checkout", "agreementPromise", "agreementPlan", "agreementChange"].includes(input.operation);
+    if (!candidates.length) {
+      // Búsqueda fonética/aproximada acotada al directorio del negocio activo (nunca selecciona automáticamente).
+      const directoryRes = await listCustomers(supabase, business, "", 1, true);
+      const directoryRows = checked(directoryRes);
+      const fuzzy = matchCustomerCandidates(name, directoryRows);
+      if (fuzzy.candidates.length) {
+        return {
+          answer: choices(
+            context,
+            input,
+            "customer",
+            fuzzy.candidates.slice(0, maxOptions).map(row => ({ id: row.id, row: customerRow(row, business) })),
+            fuzzy.candidates.length === 1
+              ? `No encontré un registro exacto para «${name}». ¿Te refieres a ${fuzzy.candidates[0].name}?`
+              : "Encontré fichas parecidas en este negocio. Elige la correcta o escribe el nombre completo.",
+          ),
+        };
+      }
+      // Nunca se crea un cliente automáticamente: se pregunta y, si acepta, se prepara el alta con su propia confirmación.
+      return { answer: clarify(context, { ...input, customer: name }, customerNotFoundMessage(name), ["customer"]) };
+    }
     if (candidates.length === 1 && (result.count ?? 0) <= matches.length && (!write || exact.length === 1)) return { customer: candidates[0] };
     return { answer: choices(context, input, "customer", candidates.slice(0, maxOptions).map(row => ({ id: row.id, row: customerRow(row, business) })),
-      candidates.length === 1 ? "Confirma si te refieres a esta ficha." : "Encontré varias fichas. Elige a cuál te refieres o escribe un nombre más específico.") };
+      customerChoiceMessage(candidates.length, exact.length > 1)) };
   }
-  if (!slots.customer) return { answer: clarify(context, input, "¿A qué cliente te refieres? Escribe «a» y su nombre.") };
+  if (!slots.customer) return { answer: clarify(context, input, "¿A qué cliente te refieres? Escribe su nombre.", ["customer"]) };
   const result = await readCustomer(supabase, business, slots.customer);
   if (result.error) throw new Error("data_unavailable");
   if (!result.data) {
-    return { answer: clarify({ ...context, slots: { payment: slots.payment } }, input, "Esa ficha ya no está disponible. Escribe el nombre del cliente.") };
+    return { answer: clarify({ ...context, slots: { payment: slots.payment } }, input, "Esa ficha ya no está disponible. Escribe el nombre del cliente.", ["customer"]) };
   }
   return { customer: result.data };
 }
@@ -88,12 +132,42 @@ const searchCustomer: Tool = async (context, input) => {
 };
 
 const customerHistory: Tool = async (context, input) => {
+  if (input.debtIndex !== undefined) {
+    const indexedId = context.slots.recentDebts?.[input.debtIndex];
+    if (!indexedId) {
+      return clarify(context, { operation: "history" }, "Primero consulta los adeudos de un cliente para identificar cuál quieres revisar.");
+    }
+    const record = await readDebt(context.supabase, context.business, indexedId);
+    if (record.error) throw new Error("data_unavailable");
+    if (!record.data) {
+      return clarify(context, { operation: "history" }, "Ese adeudo ya no está disponible. Vuelve a consultar la ficha del cliente.");
+    }
+    const debt = record.data;
+    return author(context, {
+      message: `El adeudo «${debt.concept}» de ${debt.client_name} vence el ${dayLabel(debt.due_date)} y tiene un saldo de ${mxn(debt.pending_amount)}.`,
+      metrics: [
+        { label: "Vencimiento", value: dayLabel(debt.due_date) },
+        { label: "Saldo pendiente", value: mxn(debt.pending_amount) },
+      ],
+      link: { href: debtUrl(context.business, { folio: debt.id }), label: "Ver adeudo" },
+    }, { ...finish(context.slots), customer: debt.client_id, debt: debt.id });
+  }
   const resolved = await resolveCustomer(context, input);
   if (resolved.answer) return resolved.answer;
   const { supabase, business, slots } = context;
   const customer = resolved.customer;
-  const focus = { ...finish(slots), customer: customer.id, debt: slots.customer === customer.id ? slots.debt : undefined };
-  const overview = checked(await debtOverview(supabase, business, customer.id));
+  const [overviewRes, debtsRes] = await Promise.all([
+    debtOverview(supabase, business, customer.id),
+    listDebts(supabase, business, { customer: customer.id, size: maxOptions }),
+  ]);
+  const overview = checked(overviewRes);
+  const debts = checked(debtsRes);
+  const focus: Slots = {
+    ...finish(slots),
+    customer: customer.id,
+    debt: slots.customer === customer.id ? slots.debt : debts[0]?.id,
+    recentDebts: debts.map(debt => debt.id),
+  };
   if (input.operation === "balance") {
     return author(context, { message: customer.name + " tiene " + mxn(overview.total_pending) + " de saldo pendiente.",
       metrics: [{ label: "Adeudos con saldo", value: String(overview.pending_count) },
@@ -101,7 +175,6 @@ const customerHistory: Tool = async (context, input) => {
       link: { href: customerUrl(business, { vista: "detalle", cliente: customer.id }), label: "Abrir ficha" },
     }, focus);
   }
-  const debts = checked(await listDebts(supabase, business, { customer: customer.id, size: maxOptions }));
   const histories = await Promise.all(debts.slice(0, 3).map(debt => listPayments(supabase, business, debt.id, 1)));
   const rows = debts.map(debt => ({
     label: debt.concept,
@@ -120,6 +193,17 @@ const customerHistory: Tool = async (context, input) => {
 };
 
 const overdue: Tool = async (context, input) => {
+  if (input.upcoming) {
+    const result = await listDebts(context.supabase, context.business,
+      { openOnly: true, fromDue: context.day, size: maxOptions });
+    const debts = checked(result);
+    return author(context, {
+      message: debts.length ? "Estos son los próximos " + debts.length + " vencimiento(s) pendientes." : "No hay vencimientos próximos registrados.",
+      rows: debts.map(debt => ({ label: debt.client_name + " · " + debt.concept, detail: mxn(debt.pending_amount) + " · vence " + dayLabel(debt.due_date),
+        href: debtUrl(context.business, { folio: debt.id }) })),
+      link: { href: debtUrl(context.business, {}), label: "Ver adeudos" },
+    });
+  }
   const period = input.lastWeek ? previousWeek(context.day) : null;
   const result = await listDebts(context.supabase, context.business,
     { status: "vencido", fromDue: period?.from, untilDue: period?.until, size: maxOptions });
@@ -154,10 +238,11 @@ const prepareDebt: Tool = async (context, input) => {
   const concept = normalizeCustomerText(input.concept);
   const due = input.due ?? "";
   const next = { ...input, customer: undefined };
-  if (!amount) return clarify(updated, next, "¿Cuál es el importe exacto del adeudo?");
-  if (!concept || concept.length > 120 || !validDueDate(due)) {
-    return clarify(updated, next, "Indica el concepto y la fecha de vencimiento que falten. Por ejemplo «Por reparación vence mañana».");
-  }
+  // Conserva lo ya dicho (importe, concepto, vencimiento) y pregunta solo por lo que falta.
+  const missing = { amount: !amount, concept: !concept || concept.length > 120, due: !validDueDate(due) };
+  if (!amount) return clarify(updated, next, debtFollowUp(customer.name, missing), ["amount"]);
+  if (!concept || concept.length > 120) return clarify(updated, next, debtFollowUp(customer.name, missing), missing.due ? ["concept", "due"] : ["concept"]);
+  if (!validDueDate(due)) return clarify(updated, next, debtFollowUp(customer.name, missing), ["due"]);
   const overview = checked(await debtOverview(context.supabase, context.business, customer.id));
   return {
     ...author(updated, { message: "Revisa el adeudo. La confirmación lo registra en la ficha del cliente." }),
@@ -190,16 +275,20 @@ const preparePayment: Tool = async (context, input) => {
   const customer = resolved.customer;
   const scoped = { ...context, slots: { ...context.slots, customer: customer.id, debt: context.slots.customer === customer.id ? context.slots.debt : undefined } };
   const next = { ...input, customer: undefined };
-  const amount = exactAmount(input.amount ?? "");
-  if (!amount) return clarify(scoped, next, "¿Qué importe exacto recibió el negocio?");
+  let amount = exactAmount(input.amount ?? "");
+  if (!amount && !input.relativeAmount) return clarify(scoped, next, "¿Qué importe exacto recibió el negocio?", ["amount"]);
   const method = input.method;
-  if (!method || method === "codi") return clarify(scoped, next, "¿Cómo recibiste el abono? Indica «en efectivo», «en transferencia» o «en otro».");
+  if (!method || method === "codi") return clarify(scoped, next, "¿Cómo recibiste el abono? Indica «en efectivo», «en transferencia» o «en otro».", ["method"]);
   const found = await resolveDebt(scoped, next, customer);
   if (found.answer) return found.answer;
   const debt = found.debt;
+  if (!amount && input.relativeAmount) {
+    amount = computeRelativeAmount(debt.pending_amount, input.relativeAmount) ?? null;
+  }
+  if (!amount) return clarify(scoped, next, "¿Qué importe exacto recibió el negocio?", ["amount"]);
   const remaining = cents(debt.pending_amount) - cents(amount);
   const updated = { ...scoped, slots: { ...scoped.slots, debt: debt.id } };
-  if (remaining < BigInt(0)) return clarify(updated, { ...next, amount: undefined }, "El abono supera el saldo de " + mxn(debt.pending_amount) + ". Indica otro importe.");
+  if (remaining < BigInt(0)) return clarify(updated, { ...next, amount: undefined, relativeAmount: undefined }, "El abono supera el saldo de " + mxn(debt.pending_amount) + ". Indica otro importe.", ["amount"]);
   return {
     ...author(updated, { message: "Revisa el abono ya recibido. La confirmación lo aplica a este adeudo." }),
     prepared: { kind: "payment", payload: { customer: customer.id, debt: debt.id, amount, method, balance: debt.pending_amount },
@@ -212,34 +301,58 @@ const prepareCheckout: Tool = async (context, input) => {
   const knownSale = context.slots.sale;
   const contextualSale = input.composed && !input.amount && !input.concept && knownSale?.day === context.day
     && Boolean(knownSale.customer && knownSale.customer === context.slots.customer && !input.customer) ? knownSale : undefined;
-  const amount = exactAmount(input.amount ?? contextualSale?.amount ?? "");
+  let amount = exactAmount(input.amount ?? contextualSale?.amount ?? "");
   let concept = normalizeCustomerText(input.concept ?? contextualSale?.concept);
   if (input.method === "transferencia" || input.method === "otro") {
-    return clarify(context, { ...input, method: undefined }, "El punto de cobro admite efectivo y CoDi. Indica cuál quieres preparar.");
+    return clarify(context, { ...input, method: undefined }, "El punto de cobro admite efectivo y CoDi. Indica cuál quieres preparar.", ["method"]);
   }
 
-  const needsCustomer = Boolean(input.composed || input.debtOnly || input.customer);
+  // Al completar un cobro («Quiero cobrarle a Juan» → «Son 350 por reparación») se conserva la ficha ya resuelta;
+  // `resolveCustomer` la vuelve a leer por identificador dentro del negocio activo.
+  const needsCustomer = Boolean(input.composed || input.debtOnly || input.relativeAmount || input.customer || context.linkedCustomer);
   const resolved = needsCustomer ? await resolveCustomer(context, input) : null;
   if (resolved?.answer) return resolved.answer;
   const customer = resolved?.customer;
   const next = { ...input, customer: undefined, concept, amount: amount ?? undefined };
   const scoped = { ...context, slots: { ...context.slots, customer: customer?.id,
     debt: context.slots.customer === customer?.id ? context.slots.debt : undefined } };
-  if (!amount || (!input.debtOnly && (!concept || concept.length > 120))) return clarify(scoped, next,
-    input.debtOnly ? "Indica el importe exacto que quieres solicitar para el adeudo." : "Indica el importe y el concepto de la venta. Por ejemplo «350 por reparación».");
+  if (!amount && input.relativeAmount && customer) {
+    const foundRelative = await resolveDebt(scoped, { ...next, debtOnly: true }, customer);
+    if (foundRelative.answer) return foundRelative.answer;
+    const computed = computeRelativeAmount(foundRelative.debt.pending_amount, input.relativeAmount);
+    if (computed) {
+      amount = computed;
+      concept = foundRelative.debt.concept;
+      next.amount = computed;
+      next.concept = concept;
+      next.debtOnly = true;
+      scoped.slots = { ...scoped.slots, debt: foundRelative.debt.id };
+    }
+  }
+  const invalidConcept = !input.debtOnly && !next.debtOnly && concept.length > 120;
+  if (!amount || invalidConcept) {
+    if (input.debtOnly || next.debtOnly) {
+      return clarify(scoped, next, "Indica el importe exacto que quieres solicitar para el adeudo.", ["amount"]);
+    }
+    // Pregunta solo por lo que falta; con cliente identificado se pide primero el importe (2.3).
+    const missing = { amount: !amount, concept: invalidConcept };
+    const fields = missing.amount ? (missing.concept && !customer ? ["amount", "concept"] : ["amount"]) : ["concept"];
+    return clarify(scoped, next, checkoutFollowUp(customer?.name, missing, input.method === "codi"), fields);
+  }
+  const effectiveDebtOnly = Boolean(input.debtOnly || next.debtOnly);
   const method = input.method;
-  if ((input.composed || input.debtOnly) && method !== "codi") {
-    return clarify(scoped, { ...next, method: undefined }, "Este borrador vincula un adeudo. Si quieres prepararlo con CoDi, escribe «en CoDi».");
+  if ((input.composed || effectiveDebtOnly) && method !== "codi") {
+    return clarify(scoped, { ...next, method: undefined }, "Este borrador vincula un adeudo. Si quieres prepararlo con CoDi, escribe «en CoDi».", ["method"]);
   }
 
   let allocation: string | undefined;
   let debt: string | undefined;
   let current: string | undefined;
-  if ((input.composed || input.debtOnly) && customer) {
+  if ((input.composed || effectiveDebtOnly) && customer) {
     const found = await resolveDebt(scoped, next, customer);
     if (found.answer) return found.answer;
-    allocation = input.debtOnly ? amount : input.allocation ? exactAmount(input.allocation) ?? undefined : found.debt.pending_amount;
-    if (input.debtOnly) concept = found.debt.concept;
+    allocation = effectiveDebtOnly ? amount : input.allocation ? exactAmount(input.allocation) ?? undefined : found.debt.pending_amount;
+    if (effectiveDebtOnly) concept = found.debt.concept;
     debt = found.debt.id;
     current = found.debt.pending_amount;
     if (!allocation || cents(allocation) > cents(current)) {
@@ -247,25 +360,37 @@ const prepareCheckout: Tool = async (context, input) => {
     }
   }
 
-  const total = (input.debtOnly ? BigInt(0) : toCents(amount) ?? BigInt(0)) + (allocation ? cents(allocation) : BigInt(0));
+  const total = (effectiveDebtOnly ? BigInt(0) : toCents(amount) ?? BigInt(0)) + (allocation ? cents(allocation) : BigInt(0));
   if (total > BigInt("99999999999999")) return clarify(scoped, next, "El total supera el importe que admite el punto de cobro.");
+  if (method === "codi") {
+    const live = peyLiveState();
+    if (live.enabled && live.config.pilotBusinessId === context.business.toLowerCase() && total > cents(live.config.maxAmount)) {
+      return author(scoped, {
+        error: true,
+        message: "El límite por cobro CoDi es " + mxn(live.config.maxAmount) + ". Indica un importe menor o igual al límite.",
+      });
+    }
+  }
   const payload: Record<string, string> = { amount, concept };
   if (customer) payload.customer = customer.id;
   if (method) payload.method = method;
-  if (input.debtOnly) payload.debtOnly = "true";
+  if (effectiveDebtOnly) payload.debtOnly = "true";
   if (allocation && debt && current !== undefined) Object.assign(payload, { allocation, debt, balance: current });
   return {
-    ...author(scoped, { message: "Revisa el borrador. Al confirmarlo podrás continuar en el punto de cobro." },
-      { ...finish(scoped.slots), sale: input.debtOnly ? scoped.slots.sale : { amount, concept, customer: customer?.id, day: context.day } }),
+    ...author(scoped, {
+      message: method === "codi"
+        ? "Revisa los datos del cobro CoDi. Al confirmar en VARK Confirm se generará el código QR."
+        : "Revisa el borrador. Al confirmarlo podrás continuar en el punto de cobro.",
+    }, { ...finish(scoped.slots), sale: effectiveDebtOnly ? scoped.slots.sale : { amount, concept, customer: customer?.id, day: context.day } }),
     prepared: { kind: "checkout", payload, card: {
       title: input.composed ? "Preparar cobro compuesto" : method === "codi" ? "Preparar solicitud CoDi" : "Preparar cobro",
-      customer: customer?.name, concept, amount: decimalFromCents(total),
+      customer: customer?.name, concept: concept || "Sin concepto", amount: decimalFromCents(total),
       method: method === "codi" ? "CoDi · borrador" : method === "efectivo" ? "Efectivo · borrador" : "Por elegir en Cobros",
       current, estimate: allocation && current ? decimalFromCents(cents(current) - cents(allocation)) : undefined,
-      details: allocation ? (input.debtOnly ? "Al adeudo " : "Venta " + mxn(amount) + " · al adeudo ") + mxn(allocation) : undefined,
+      details: allocation ? (effectiveDebtOnly ? "Al adeudo " : "Venta " + mxn(amount) + " · al adeudo ") + mxn(allocation) : undefined,
       breakdown: allocation ? [
-        ...(input.debtOnly ? [] : [{ label: "Venta · " + concept, amount }]),
-        { label: "Al adeudo · " + (input.debtOnly ? concept : "saldo anterior"), amount: allocation },
+        ...(effectiveDebtOnly ? [] : [{ label: concept ? "Venta · " + concept : "Venta sin concepto", amount }]),
+        { label: "Al adeudo · " + (effectiveDebtOnly ? concept : "saldo anterior"), amount: allocation },
       ] : undefined,
     } },
   };
@@ -278,11 +403,13 @@ const statusLabels: Record<string, string> = {
 
 function describeStatus(context: Context, request: PaymentRequest): ToolResult {
   const local = request.provider === "local";
+  const verifiedConfirmed = request.state === "confirmed" && !local;
   const state = request.state === "confirmed" && local ? "Confirmado · Simulación local" : statusLabels[request.state] ?? "Sin estado disponible";
   return author(context, {
     message: state + ".", metrics: [{ label: "Importe solicitado", value: mxn(request.amount) },
       { label: "Referencia", value: request.reference }, ...(local ? [{ label: "Entorno", value: "Simulación local" }] : [])],
     link: { href: checkoutUrl(context.business, { pago: request.id }), label: "Consultar evidencia en Cobros" },
+    ...(verifiedConfirmed ? { audioPhraseId: "payment_confirmed" as const } : {}),
   }, { ...finish(context.slots), payment: request.id });
 }
 
@@ -316,30 +443,113 @@ const paymentStatus: Tool = async (context, input) => {
 };
 
 type Income = { sales: string; payments: string; total: string };
+const sumDecimal = (values: string[]) => decimalFromCents(values.reduce((acc, val) => acc + cents(val || "0.00"), BigInt(0)));
+
+const debtorRankings: Tool = async (context, input) => {
+  const { supabase, business } = context;
+  const [debtsRes, overviewRes] = await Promise.all([
+    listDebts(supabase, business, { openOnly: true, size: 100 }),
+    debtOverview(supabase, business),
+  ]);
+  const openDebts = checked(debtsRes);
+  const overview = checked(overviewRes);
+  if (!openDebts.length) {
+    return author(context, {
+      message: "No hay clientes con saldo pendiente en este momento.",
+      metrics: [{ label: "Saldo por cobrar", value: mxn(overview.total_pending) }],
+    });
+  }
+  const byCustomer = new Map<string, { id: string; name: string; total: bigint; count: number; overdue: number; nextDue: string }>();
+  for (const row of openDebts) {
+    const existing = byCustomer.get(row.client_id);
+    const amount = cents(row.pending_amount);
+    const isOverdue = row.status === "vencido";
+    if (!existing) {
+      byCustomer.set(row.client_id, {
+        id: row.client_id,
+        name: row.client_name,
+        total: amount,
+        count: 1,
+        overdue: isOverdue ? 1 : 0,
+        nextDue: row.due_date,
+      });
+    } else {
+      existing.total += amount;
+      existing.count += 1;
+      if (isOverdue) existing.overdue += 1;
+      if (row.due_date < existing.nextDue) existing.nextDue = row.due_date;
+    }
+  }
+  const sorted = [...byCustomer.values()].sort((a, b) => (b.total > a.total ? 1 : b.total < a.total ? -1 : a.nextDue.localeCompare(b.nextDue)));
+  const isRanking = input.operation === "topDebtors";
+  const top = sorted[0];
+  const rows: Choice[] = sorted.slice(0, maxOptions).map(entry => ({
+    label: entry.name + " · " + mxn(decimalFromCents(entry.total)),
+    detail: entry.count + (entry.count === 1 ? " adeudo pendiente" : " adeudos pendientes")
+      + (entry.overdue ? " (" + entry.overdue + " vencido" + (entry.overdue > 1 ? "s" : "") + ")" : "")
+      + " · próx. " + dayLabel(entry.nextDue),
+    href: customerUrl(business, { vista: "detalle", cliente: entry.id }),
+  }));
+  return author(context, {
+    message: isRanking
+      ? `${top.name} es quien más te debe con ${mxn(decimalFromCents(top.total))} (${sorted.length} cliente(s) con saldo abierto).`
+      : `Tienes ${sorted.length} cliente(s) con saldo pendiente por un total de ${mxn(overview.total_pending)}.`,
+    metrics: isRanking
+      ? [
+          { label: "Mayor saldo", value: top.name + " · " + mxn(decimalFromCents(top.total)) },
+          { label: "Saldo total", value: mxn(overview.total_pending) },
+          { label: "Clientes pendientes", value: String(sorted.length) },
+        ]
+      : [
+          { label: "Clientes con saldo", value: String(sorted.length) },
+          { label: "Saldo por cobrar", value: mxn(overview.total_pending) },
+          { label: "Adeudos vencidos", value: String(overview.overdue_count) },
+        ],
+    rows,
+    link: { href: debtUrl(business, {}), label: "Ver adeudos" },
+  });
+};
+
 const businessReport: Tool = async (context, input) => {
   const { supabase, business, day } = context;
   const summary = input.operation === "summary";
-  const [income, receivables, activity] = await Promise.all([
+  const recentWindow = input.operation === "income" && (input.period === "recent" || input.lastWeek || input.period === "last_week");
+  const recentDays = recentWindow ? Array.from({ length: 7 }, (_, index) => shiftDay(day, -index)) : [];
+
+  const [income, receivables, activity, recentIncomes] = await Promise.all([
     summary || input.operation === "income" ? supabase.rpc("ai_income_day", { p_business: business, p_day: day }) : null,
     summary || input.operation === "receivables" ? debtOverview(supabase, business) : null,
     summary || input.operation === "activity" ? readRecentActivity(supabase, business) : undefined,
+    recentWindow ? Promise.all(recentDays.map(targetDay => supabase.rpc("ai_income_day", { p_business: business, p_day: targetDay }))) : null,
   ]);
   if (activity === null) throw new Error("data_unavailable");
   const amounts = income ? checked(income) as Income : null;
   const pending = receivables ? checked(receivables) : null;
+  const weekTotals = recentIncomes ? recentIncomes.map(res => checked(res) as Income) : null;
+  const weekTotal = weekTotals ? sumDecimal(weekTotals.map(entry => entry.total)) : null;
+  const weekSales = weekTotals ? sumDecimal(weekTotals.map(entry => entry.sales)) : null;
+  const weekPayments = weekTotals ? sumDecimal(weekTotals.map(entry => entry.payments)) : null;
+
   return author(context, {
     message: summary ? "Corte del " + dayLabel(day) + ". Los cobros pendientes quedan fuera del ingreso registrado."
+      : weekTotal !== null ? "Cobros registrados en los últimos 7 días (incluyendo hoy " + dayLabel(day) + ")."
       : income ? "Ingresos registrados el " + dayLabel(day) + "."
       : receivables ? "Saldo pendiente del negocio al momento de la consulta."
       : activity?.length ? "Últimos registros de adeudos y abonos." : "Todavía no hay actividad de adeudos o abonos.",
     metrics: [
-      ...(amounts ? [{ label: "Ingreso del día", value: mxn(amounts.total) },
-        { label: "Ventas y servicios", value: mxn(amounts.sales) }, { label: "Abonos recibidos", value: mxn(amounts.payments) }] : []),
+      ...(weekTotal !== null && weekSales !== null && weekPayments !== null ? [
+        { label: "Cobrado (7 días)", value: mxn(weekTotal) },
+        { label: "Ventas (7 días)", value: mxn(weekSales) },
+        { label: "Abonos (7 días)", value: mxn(weekPayments) },
+      ] : []),
+      ...(amounts ? [{ label: "Ingreso de hoy", value: mxn(amounts.total) },
+        { label: "Ventas y servicios", value: mxn(amounts.sales) }, { label: "Abonos netos", value: mxn(amounts.payments) }] : []),
       ...(pending ? [{ label: "Saldo por cobrar", value: mxn(pending.total_pending) },
+        { label: "Adeudos pendientes", value: String(pending.pending_count) },
         { label: "Adeudos vencidos", value: String(pending.overdue_count) }] : []),
     ],
     rows: activity?.map(entry => ({ label: entry.customer + " · " + entry.concept,
-      detail: (entry.method ? "Abono" : "Adeudo") + " · " + mxn(entry.amount) + " · " + stamp(entry.date),
+      detail: (entry.reversal ? "Reversión de abono" : entry.method ? "Abono" : "Adeudo") + " · " + mxn(entry.amount) + " · " + stamp(entry.date),
       href: debtUrl(business, { folio: entry.debtId }) })),
   });
 };
@@ -417,6 +627,7 @@ const agreementForCustomer: Tool = async (context, input) => {
 
 const tools: Record<Operation, Tool> = {
   search: searchCustomer, history: customerHistory, balance: customerHistory, overdue,
+  topDebtors: debtorRankings, pendingCustomers: debtorRankings,
   customers: prepareCustomer, debt: prepareDebt, payment: preparePayment,
   checkout: prepareCheckout, status: paymentStatus,
   income: businessReport, receivables: businessReport, activity: businessReport, summary: businessReport,
@@ -446,13 +657,27 @@ async function runSelection(context: Context, index: number): Promise<ToolResult
 
 export function runTool(context: Context, plan: Plan): Promise<ToolResult> {
   if (plan.kind === "choice") return runSelection(context, plan.index);
-  if (plan.kind === "cancel") return Promise.resolve(author(context, { message: "Contexto de la conversación descartado." }, {}));
+  if (plan.kind === "reply") {
+    const kept = plan.clearPending
+      ? { customer: context.slots.customer, debt: context.slots.debt, payment: context.slots.payment, sale: context.slots.sale, turns: context.slots.turns }
+      : context.slots;
+    return Promise.resolve(author(context, { message: plan.message }, kept));
+  }
+  if (plan.kind === "cancel") return Promise.resolve(author(context, { message: "Entendido, dejé pendiente esa operación sin registrar nada." }, {}));
   if (plan.kind === "blocked") return Promise.resolve(author(context, { message: "Las operaciones se autorizan desde su tarjeta. Los pagos digitales dependen de la evidencia de VARK Verify." }, finish(context.slots)));
   if (plan.kind === "intent") {
     const slots = finish(context.slots);
     if (plan.intent.customer) {
       slots.customer = undefined;
       slots.debt = undefined;
+    }
+    if (plan.resume && plan.intent.operation === "customers") {
+      // Alta coordinada: se prepara solo el cliente. La operación original queda guardada sin ejecutarse
+      // y se retoma cuando el comerciante lo pide, con validación y VARK Confirm propios.
+      const resume = cleanIntent(plan.resume);
+      return runIntent({ ...context, slots }, plan.intent).then(result => result.prepared
+        ? { ...result, reply: { ...result.reply, message: resumeHint(resume.operation, resume.amount) }, slots: { ...result.slots, resume } }
+        : result);
     }
     return runIntent({ ...context, slots }, plan.intent);
   }
@@ -465,7 +690,10 @@ export function runTool(context: Context, plan: Plan): Promise<ToolResult> {
       slots.customer = undefined;
       slots.debt = undefined;
     }
-    return runIntent({ ...context, slots }, { ...draft, ...validFields });
+    // Un cobro pendiente sin nombre pero con ficha activa es el mismo cliente que ya se resolvió para ese borrador.
+    const linkedCustomer = draft.operation === "checkout" && !draft.customer && !plan.fields.customer
+      && Boolean(context.slots.customer) && Boolean(context.slots.pending ?? context.slots.review);
+    return runIntent({ ...context, slots, linkedCustomer }, { ...draft, ...validFields });
   }
-  return Promise.resolve(author(context, { message: "No pude identificar la operación. Prueba «¿Cuánto me debe María?» o «Corte de hoy»." }, finish(context.slots)));
+  return Promise.resolve(author(context, { message: unsupportedReplyForSection(context.section) }, finish(context.slots)));
 }

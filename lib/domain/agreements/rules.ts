@@ -13,7 +13,7 @@ export const states = {
 } as const;
 export const origins = { manual: "Abono manual", verified: "Bancario verificado", simulation: "Simulación local" } as const;
 export const events = { created: "Acuerdo registrado", rescheduled: "Acuerdo reprogramado", cancelled: "Acuerdo cancelado",
-  payment: "Abono asignado", fulfilled: "Acuerdo cumplido" } as const;
+  payment: "Abono asignado", fulfilled: "Acuerdo cumplido", reversal: "Abono revertido" } as const;
 
 const dayFormat = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "UTC" });
 const hundred = BigInt(100);

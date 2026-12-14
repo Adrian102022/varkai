@@ -41,6 +41,10 @@ La cuenta regresiva indica el fin de la ventana de uso y retira los controles de
 
 ## Activación bancaria
 
+El 2 de diciembre de 2026 Pey aceptó la API key de VARK con `HTTP 200` en `GET /transaction/api-key`. El diagnóstico comprueba que el servidor puede leer con esa credencial. La cuenta `pruebas` figura activa según el usuario y su estado por API queda pendiente del ULID y del acceso a esa cuenta. El emisor real sigue apagado. [Resultado de la conexión](PEY_INTEGRATION.md#primera-conexión-de-solo-lectura)
+
+El piloto admite $0.01 MXN y emite con vigencia de 360 segundos. PostgreSQL reserva un único intento para la vinculación verificada y conserva el IDC al guardar un `201` válido. En la cuenta predeterminada el adaptador omite el ULID bancario. La solicitud queda pendiente hasta que Verify corrobora el pago. Ante un resultado ambiguo, VARK conserva el folio para revisión y evita repetir el POST. [Requisitos del primer QR](PEY_INTEGRATION.md#procedimiento-para-la-primera-prueba-bancaria)
+
 Pey documenta un servidor de producción y señala que el entorno dedicado de pruebas está pendiente. La primera operación real exige una cuenta CoDi activa vinculada al negocio piloto, credenciales de servidor, webhook registrado, tope y autorización expresa. [Documentación de Pey](https://docs.pey.mx/) · [Procedimiento de activación](PEY_INTEGRATION.md)
 
 - **QR** usa el adaptador que reserva una sola llamada a Pey por solicitud. Un segundo pago recibido en el mismo QR va a revisión sin repetir la aplicación al saldo. [Crear QR](https://docs.pey.mx/docs/api/create-qr/) · [Evento de pago QR](https://docs.pey.mx/docs/webhooks/codi/qr/)

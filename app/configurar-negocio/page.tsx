@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthFrame } from "@/components/auth/auth-frame";
 import { WorkspaceUnavailable } from "@/components/workspace-header";
@@ -7,6 +8,7 @@ import BusinessForm from "./BusinessForm";
 
 export const metadata = {
   title: "Configurar negocio - VARK AI",
+  robots: { index: false },
 };
 
 export default async function ConfigureBusinessPage() {
@@ -28,6 +30,7 @@ export default async function ConfigureBusinessPage() {
       }
     >
       <BusinessForm />
+      <Link className="ui-button ui-button-ghost" href="/invitaciones">Ver mis invitaciones</Link>
     </AuthFrame>
   );
 }

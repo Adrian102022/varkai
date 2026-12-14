@@ -1,0 +1,14 @@
+# VARK AI
+
+> Libreta de cobranza digital para pequeños comercios en México: clientes, adeudos, abonos, acuerdos de pago y cobros CoDi.
+
+- Registra la ficha del cliente y el adeudo con su importe y vencimiento.
+- Consulta saldos, registra abonos y acuerda fechas o cuotas con el cliente.
+- Prepara el cobro CoDi y consulta la evidencia del pago cuando se reciba.
+- VARK Intelligence consulta los registros o prepara una operación por escrito o por voz. VARK Confirm muestra qué va a cambiar antes de autorizar y VARK Verify consulta la evidencia de los pagos CoDi.
+
+## Páginas
+
+- [Inicio](/): qué hace VARK AI y cómo funciona
+- [Crear cuenta](/registro)
+- [Iniciar sesión](/iniciar-sesion)

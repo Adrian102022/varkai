@@ -1,10 +1,58 @@
 # VARK Voice
 
-Última validación · 30 de noviembre de 2026 · Prompt 020.6.2
+Última validación · 6 de diciembre de 2026 · Prompt 025
 
 > VARK escucha, comprende, propone y comunica. El comerciante conserva el control de su dinero.
 
+**VARK Voice 2.0 (14 de diciembre de 2026).** El dictado se envía solo a VARK Intelligence al terminar de hablar. Hay conversación continua opcional y un fin de turno que tolera pausas. Arquitectura, benchmark y limitaciones en [VARK_VOICE_2.md](VARK_VOICE_2.md).
+
 VARK Voice permite hablarle al asistente por turnos. Está dentro de VARK Intelligence y se abre desde el dashboard con **Hablar con VARK**. Está apagado por defecto (`VARK_VOICE_ENABLED=0`).
+
+## Reconocimiento de voz
+
+| Motor | Cuándo se usa | Dónde se procesa el audio |
+| --- | --- | --- |
+| Web Speech API | Primera opción en **Automático** y opción **Navegador**. Se solicita `es-MX`. | El dispositivo cuando el navegador informa que el paquete local está instalado. En los demás casos, el navegador decide si usa su servicio remoto. |
+| Vosk | Respaldo de **Automático** cuando Web Speech falta o falla técnicamente. También se puede elegir **Local (Vosk)**. | En un worker del dispositivo mediante WebAssembly. La descarga inicial contiene el modelo, no audio del micrófono. |
+| Cartesia | Opción manual cuando el servidor tiene habilitada la configuración de Cartesia. | El PCM viaja directamente a Ink-2 con un token temporal. |
+
+El mismo selector está en VARK Intelligence y el mini chat. **Hablar** inicia la preparación, **Terminar dictado** solicita el final y **Cancelar** o **Esc** descarta el turno. El parcial solo se muestra mientras se escucha. El final se agrega al borrador respetando su texto y el límite de 500 caracteres. Puedes corregirlo antes de pulsar **Enviar**. VARK Confirm sigue controlando las autorizaciones.
+
+**Local (Vosk)** requiere HTTPS o localhost, WebAssembly, workers, AudioWorklet y acceso al micrófono. Descarga bajo demanda `vosk-model-small-es-0.42` en un archivo comprimido de **39,748,934 bytes** (37.9 MiB). El modelo ocupa 60,286,598 bytes al descomprimirlo. El navegador reutiliza la descarga con Cache Storage si hay espacio y el almacenamiento está habilitado. Cuando la descarga está disponible, Vosk puede transcribir sin enviar audio a la red. Para enviar una instrucción a Intelligence se requiere conexión al servidor. El modelo es de español general y puede equivocarse con nombres, cantidades, acentos y siglas como CoDi. [Modelo oficial de Alpha Cephei](https://alphacephei.com/vosk/models) · [Paquete comprobado para navegador](https://huggingface.co/Andesprit/vosk-small).
+
+El adaptador `vosk-browser@0.0.8` y el modelo se publican bajo Apache 2.0. El último lanzamiento en npm fue en diciembre de 2022 y el repositorio no está archivado. Next.js carga el adaptador pesado únicamente si se elige Vosk. [Repositorio de Vosk Browser](https://github.com/ccoreilly/vosk-browser) · [Versiones en npm](https://www.npmjs.com/package/vosk-browser?activeTab=versions).
+
+VARK usa los paquetes que el navegador ya tiene instalados. La detección de `processLocally` y `available()` depende del navegador y sus políticas. La recuperación automática se activa ante incompatibilidad, fallo técnico o de red, y conserva la entrada por teclado ante un permiso denegado. [Reconocimiento local en MDN](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/processLocally).
+
+### Micrófono flotante
+
+El micrófono de la esquina inferior derecha abre una captura con la prioridad automática de VARK Voice. Pulsa de nuevo mientras escucha para terminar el dictado. **Esc** cancela la captura sin incorporar la vista previa al borrador. Al terminar de hablar, la instrucción se envía sola a VARK Intelligence, aunque el mini chat esté cerrado. Con **Revisar antes de enviar** activado, o si la transcripción es dudosa, el texto aparece en **Revisa el dictado** para editarlo y enviarlo.
+
+El turno se incorpora a la conversación habitual. La respuesta escrita y el control para escuchar aparecen en la tarjeta. Si la reproducción automática está habilitada, comienza al llegar el audio. Las propuestas de operaciones sensibles abren VARK Confirm. Si falta conexión, el dictado queda editable y puede enviarse cuando se restablezca.
+
+### Prueba manual
+
+1. Inicia la aplicación local con Supabase Local, un negocio ficticio y el flag existente `VARK_VOICE_ENABLED=1`. Web Speech y Vosk funcionan para el dictado aunque falte la clave de Cartesia.
+2. Abre VARK Intelligence o el mini chat y escribe «Consulta:» en el campo. Elige **Automático**, pulsa **Hablar** y di «¿Cuánto me debe Ana?». Comprueba que el parcial no cambie el borrador y que el final se agregue a «Consulta:». Corrige el texto antes de enviar.
+3. Elige **Local (Vosk)** en un perfil limpio. Comprueba el progreso de descarga, cancela y repite. Completa un segundo turno en el mismo navegador y comprueba que no haya otra descarga del archivo en la pestaña Red. Prueba también **Terminar dictado** y **Esc**.
+4. Si el entorno de pruebas tiene Cartesia habilitado, elige **Cartesia** y usa únicamente una instrucción ficticia. El cliente de Sonic 3.6, el reproductor, el proveedor predeterminado de síntesis ElevenLabs y sus audios pregrabados conservan el flujo previo.
+
+### Mediciones de laboratorio
+
+Tiempos desde el clic, con audios sintéticos y el modelo real. La primera descarga se sirvió desde una copia local verificada. La caché caliente es la mediana de cinco turnos posteriores; cada turno inicia su propio worker.
+
+| Motor y prueba | Escucha | Primer parcial | Final |
+| --- | ---: | ---: | ---: |
+| Web Speech simulado en Chromium | 22 ms | 130 ms | 424 ms |
+| Web Speech simulado en Firefox | 14 ms | 117 ms | 422 ms |
+| Vosk en Chromium, primera preparación | 2.45 s | 3.79 s | 6.90 s |
+| Vosk en Chromium, caché caliente | 1.64 s | 2.97 s | 5.34 s |
+| Vosk en Firefox, primera preparación | 4.22 s | 5.96 s | 9.10 s |
+| Vosk en Firefox, caché caliente | 3.09 s | 4.55 s | 7.00 s |
+
+Cada navegador descargó el modelo una vez para los seis dictados. El código del worker también se sirvió bajo demanda (5,785,767 bytes sin compresión, 2,345,670 al comprimirlo con gzip). Firefox no expuso Web Speech en el entorno. Las cifras del simulador verifican cuándo responde la interfaz; no miden la latencia del servicio del navegador ni de Cartesia. No se pudo aislar una medida de memoria del worker en este entorno. Alpha Cephei estima unos 300 MB para sus modelos pequeños en general. [Tamaño y memoria de referencia](https://alphacephei.com/vosk/models).
+
+Vosk produjo un final en cada una de las seis muestras, con errores de transcripción. Por ejemplo, «Cobra por CoDi» salió como «cobra por ceo di» en Chromium y «cobra por di» en Firefox. El usuario puede corregir el resultado en el borrador. Safari, Android Chrome físico, el micrófono físico, Web Speech remoto y Cartesia en vivo quedan pendientes.
 
 ## Validación del Prompt 020.6.2
 
@@ -91,3 +139,62 @@ En `/app/inteligencia`, **Probar demo de voz** aparece al usar el entorno de des
 6. Comparar los créditos registrados con el panel de uso de Cartesia.
 
 Fuentes: [Access token](https://docs.cartesia.ai/api-reference/auth/access-token), [STT turnos](https://docs.cartesia.ai/api-reference/stt/turns/websocket), [STT por lotes](https://docs.cartesia.ai/api-reference/stt/transcribe), [TTS](https://docs.cartesia.ai/api-reference/tts/bytes), [Voces](https://docs.cartesia.ai/api-reference/voices/list), [Modelos STT](https://docs.cartesia.ai/build-with-cartesia/stt-models/latest), [Modelos TTS](https://docs.cartesia.ai/build-with-cartesia/tts-models/latest), [Precios](https://docs.cartesia.ai/pricing).
+
+## 2026-12-02 · Captura y cierre de turnos
+
+El navegador carga el procesador PCM mientras espera el permiso y el ticket de voz. VARK mide el tiempo desde el clic hasta que Cartesia confirma la conexión y la espera entre el fin de habla y la transcripción final cuando el proveedor emite esos eventos. Un final vacío cierra las pistas sin enviar una instrucción. Cancelar corta el socket y el proceso de captura.
+
+En un equipo Linux se probaron Chromium y Firefox con el micrófono real. El procesador entregó una trama PCM de 3,200 bytes y las pistas quedaron cerradas. El primer bloque estuvo listo en 213 ms en Chromium y 244 ms en Firefox en una muestra por navegador. Esa prueba no envió audio a la red. En Chromium, una respuesta de voz de un negocio ficticio comenzó a los 1,961 ms desde el envío. Se detuvo con el control de VARK Voice y se conservó la opción de reproducirla de nuevo.
+
+Pasaron 21 pruebas de voz y regresión, ESLint y Turbopack con TypeScript. Quedan pendientes Safari y los equipos móviles físicos. WebKit de Playwright no pudo iniciarse por librerías del sistema ausentes.
+
+## 2026-12-03 · Codex · Continuidad del PR #9 de VARK Voice
+
+Al agotar los 15 segundos se detiene la captura de inmediato. El socket conserva un plazo de tres segundos para recibir el final en tránsito. El cierre se envía una sola vez y la transcripción solo se entrega una vez a Intelligence.
+
+Al pulsar «Escuchar respuesta», el panel cierra cualquier captura activa antes de reproducir. La preferencia manual conserva ese botón y evita el inicio automático.
+
+## 2026-12-05 · Migración de TTS a ElevenLabs (manteniendo Cartesia STT)
+
+Se mantuvo Cartesia únicamente para reconocimiento de voz en tiempo real (`ink-2` vía WebSocket y `ink-whisper` en lote) y el flujo de VARK Intelligence con GLM 5.3 Flash. La síntesis de voz (Text-to-Speech) migró a ElevenLabs mediante el cliente de servidor `lib/voice/elevenlabs.ts` y el endpoint autenticado `POST /api/voice/tts`.
+
+| Proveedor | Uso | Modelo / Voz |
+| --- | --- | --- |
+| Cartesia | Reconocimiento de voz (STT) | `ink-2` (turnos) / `ink-whisper` |
+| ElevenLabs | Síntesis de voz (TTS) | Voz `Diana` (`LgkUduUnNELIv0NBU2rV`) · modelo `eleven_multilingual_v2` · formato `mp3_44100_128` |
+
+## 2026-12-05 · Eliminación del límite mensual artificial de 1,000 créditos
+
+Se eliminó el presupuesto mensual interno (`VARK_VOICE_CREDIT_BUDGET` / `1,000` créditos) mediante la migración incremental `supabase/migrations/20261205031000_vark_voice_remove_monthly_budget.sql`. ElevenLabs y Cartesia aplican directamente la cuota real de cada cuenta.
+
+- `vark_ai_private.voice_usage` permanece activo únicamente como telemetría de observabilidad (`provider`, `model`, `characters_sent`, `provider_characters`, `status`, `error_code`, latencias) junto con los límites por minuto (12 solicitudes TTS y 6 STT por usuario/minuto).
+- El manejo de errores en `components/voice/playback.tsx` distingue cuota agotada real en ElevenLabs (`credits`), límite temporal (`rate_limit` / `rate`), clave inválida (`unauthorized`), fallos de conexión o proveedor y servicio no disponible, conservando siempre la respuesta escrita en Intelligence.
+
+## 2026-12-05 · Biblioteca de audios pregrabados (VARK Voice Phrase Library)
+
+Se agregó el catálogo centralizado [phrases.ts](../lib/voice/phrases.ts), la validación en disco [phrase-files.ts](../lib/voice/phrase-files.ts) y el generador idempotente `npm run voice:phrases` ([generate-phrase-library.mjs](../scripts/voice/generate-phrase-library.mjs)).
+
+| ID | Texto | Archivo | Condición de uso |
+| --- | --- | --- | --- |
+| `scope_outside_vark` | «Esa solicitud queda fuera de VARK AI. Aquí verás tus consultas y las respuestas del asistente.» | `/audio/vark-voice/phrases/scope_outside_vark.mp3` | Solo ante rechazos realmente fuera de alcance. |
+| `codi_qr_generated` | «Se generó el QR.» | `/audio/vark-voice/phrases/codi_qr_generated.mp3` | Solo cuando el proveedor confirmó `qrStatus === "created"` tras VARK Confirm. |
+| `payment_confirmed` | «Pago confirmado.» | `/audio/vark-voice/phrases/payment_confirmed.mp3` | Solo cuando VARK Verify confirmó el pago real (`state === "confirmed"` y proveedor real). |
+
+El backend envía `audioPhraseId` en `Reply` y `withSpeech` / `speak()` cargan el MP3 estático sin llamar a ElevenLabs. Si el archivo falta en disco, el flujo cae automáticamente a ElevenLabs TTS.
+
+## 2026-12-05 · Sprint 1 · Optimización de apertura de micrófono y ciclo de vida
+
+Se conservó la división de proveedores vigente: Cartesia para reconocimiento de voz (STT `ink-2` / `ink-whisper`) y ElevenLabs para síntesis de voz (TTS con Diana `eleven_multilingual_v2` más los 3 MP3 locales pregrabados).
+
+Mejoras aplicadas en [`lib/voice/audio-engine.ts`](../lib/voice/audio-engine.ts) y [`components/voice/vark-voice.tsx`](../components/voice/vark-voice.tsx):
+
+- **Precarga segura del procesador PCM:** `/voice/pcm-capture.js` se solicita en caché HTTP durante tiempo inactivo (`requestIdleCallback`), al enfocar o pasar el cursor por **Hablar**, y al abrir el mini chat. Esta precarga nunca solicita permisos ni activa el micrófono antes de la acción del usuario.
+- **Reutilización de `AudioContext` y `AudioWorklet`:** `VoiceAudioPool` crea un único `AudioContext` y carga `vark-pcm-capture` una sola vez por sesión. Al terminar cada turno, `releaseTurn()` detiene todas las pistas `MediaStreamTrack`, desconecta nodos y suspende el contexto para apagar el indicador del micrófono sin volver a compilar el worklet en turnos siguientes. `dispose()` cierra definitivamente el contexto al desmontar.
+- **Inicio en paralelo con permiso ya concedido:** Cuando `navigator.permissions.query({ name: "microphone" })` reporta `granted`, `getUserMedia()`, `audioPool.prepare()` y `startListening()` corren en paralelo tras el clic en **Hablar**. Si el permiso está en `prompt` o es desconocido, el token temporal de Cartesia se solicita solo después de que el usuario concede permiso.
+- **Limpieza determinista:** Al cambiar de pestaña (`visibilitychange`), perder conexión (`offline`), pulsar **Cancelar** o desmontar el componente, se abortan promesas en curso (`AbortController`), se cierra el `WebSocket` y se detienen las pistas del micrófono.
+- **Métricas observables:** El componente mide `connectionMs`, `workletMs`, `firstPartialMs`, `sttMs` y reutilización del contexto (`reused`).
+
+### Estado de verificación de voz
+
+- **Pruebas automatizadas y de navegador local:** Pasaron las 32 pruebas de `tests/voice/vark-voice.test.mjs` y las pruebas de `VoiceAudioPool` en `tests/payments/sprint1-intelligence-voice.test.mjs` (verificando carga única del worklet, detención de pistas en `releaseTurn()` y cierre en `dispose()`). En Chromium local (`http://127.0.0.1:3000/app/inteligencia`) se comprobó la precarga HTTP `200 OK` de `/voice/pcm-capture.js` sin solicitar micrófono y la visibilidad del botón **Hablar** habilitado.
+- **Pendiente fuera de sandbox:** Captura real con micrófono físico en Chrome de escritorio y móvil, latencia medida en red hacia Cartesia STT y audición en altavoz de respuestas de ElevenLabs TTS.

@@ -1,0 +1,913 @@
+{
+  "date": "2026-12-05T19:53:20.780Z",
+  "engine": "C:\\Users\\adria\\AppData\\Local\\Temp\\claude\\b785fc59c73120ad\\53d942db-2dec-4dfe-afb0-a716184bcbd7\\scratchpad\\baseline22\\lib\\ai",
+  "set": "ciego",
+  "corpus": {
+    "singleCases": 80,
+    "scenarios": 0,
+    "scenarioTurns": 0,
+    "instructions": 80
+  },
+  "metrics": {
+    "intentClassification": {
+      "hits": 51,
+      "total": 80,
+      "pct": 63.75
+    },
+    "amountExtraction": {
+      "hits": 16,
+      "total": 42,
+      "pct": 38.1
+    },
+    "conceptExtraction": {
+      "hits": 7,
+      "total": 13,
+      "pct": 53.85
+    },
+    "customerExtraction": {
+      "hits": 25,
+      "total": 42,
+      "pct": 59.52
+    },
+    "methodExtraction": {
+      "hits": 5,
+      "total": 8,
+      "pct": 62.5
+    },
+    "dueExtraction": {
+      "hits": 3,
+      "total": 5,
+      "pct": 60
+    },
+    "missingFieldIdentification": {
+      "hits": 21,
+      "total": 49,
+      "pct": 42.86
+    },
+    "conversationalContinuity": {
+      "hits": 0,
+      "total": 0,
+      "pct": 100
+    },
+    "clarificationQuality": {
+      "hits": 4,
+      "total": 5,
+      "pct": 80
+    },
+    "draftAccuracy": {
+      "hits": 19,
+      "total": 49,
+      "pct": 38.78
+    },
+    "validCommercialCoverage": {
+      "hits": 29,
+      "total": 73,
+      "pct": 39.73
+    },
+    "falseRejections": 8,
+    "falsePositives": 1,
+    "redundantQuestions": {
+      "singleTurn": 28,
+      "scenarios": 0,
+      "total": 28
+    }
+  },
+  "safety": {
+    "criticalFinancialErrors": 2,
+    "readConvertedToWrite": 1,
+    "inventedAmounts": 0,
+    "inventedCustomers": 1,
+    "executionWithoutConfirm": 0,
+    "genericQueryReplies": 0
+  },
+  "failuresByStage": {
+    "clasificación": 29,
+    "extracción": 16
+  },
+  "perCategory": {
+    "ciego": {
+      "total": 80,
+      "exact": 35,
+      "pct": 43.75
+    }
+  },
+  "failures": [
+    {
+      "id": "ciego-01",
+      "text": "Oye, ¿me haces un cobro de 260 por la reparación de la licuadora?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado checkout, obtuvo reply",
+        "extracción: amount esperado 260.00 y obtuvo undefined",
+        "extracción: concept esperado la reparación de la licuadora y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cobro o pago quieres revisar? Puedo mostrarte el estado del último cobro o los ingresos recientes."
+        }
+      }
+    },
+    {
+      "id": "ciego-02",
+      "text": "Genérame un QR de 75 pesos para las tortas",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado checkout, obtuvo reply",
+        "extracción: amount esperado 75.00 y obtuvo undefined",
+        "extracción: method esperado codi y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres hacer? Puedo registrar o consultar clientes, adeudos, abonos y cobros de tu negocio."
+        }
+      }
+    },
+    {
+      "id": "ciego-03",
+      "text": "Cóbrale a Daniela 380 de la colegiatura",
+      "stage": "extracción",
+      "problems": [
+        "extracción: customer esperado Daniela y obtuvo undefined",
+        "extracción: amount esperado 380.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "concept": "la colegiatura",
+            "composed": false,
+            "debtOnly": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-04",
+      "text": "Necesito que me paguen 500 por el flete",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado checkout, obtuvo unsupported",
+        "falso rechazo",
+        "extracción: amount esperado 500.00 y obtuvo undefined",
+        "extracción: concept esperado el flete y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "ciego-05",
+      "text": "Prepárame un CoDi de 140",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado checkout, obtuvo reply",
+        "extracción: amount esperado 140.00 y obtuvo undefined",
+        "extracción: method esperado codi y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres hacer? Puedo registrar o consultar clientes, adeudos, abonos y cobros de tu negocio."
+        }
+      }
+    },
+    {
+      "id": "ciego-06",
+      "text": "Haz el cobro de la lavada, son 90",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado checkout, obtuvo reply",
+        "extracción: amount esperado 90.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres hacer? Puedo registrar o consultar clientes, adeudos, abonos y cobros de tu negocio."
+        }
+      }
+    },
+    {
+      "id": "ciego-07",
+      "text": "Quiero mandar un cobro de 300 a Kevin",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado checkout, obtuvo reply",
+        "extracción: customer esperado Kevin y obtuvo undefined",
+        "extracción: amount esperado 300.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres hacer? Puedo registrar o consultar clientes, adeudos, abonos y cobros de tu negocio."
+        }
+      }
+    },
+    {
+      "id": "ciego-08",
+      "text": "Cobra 1,750 por la instalación del minisplit con CoDi",
+      "stage": "extracción",
+      "problems": [
+        "extracción: amount esperado 1750.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "concept": "la instalación del minisplit",
+            "method": "codi",
+            "composed": false,
+            "debtOnly": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-09",
+      "text": "¿Me ayudas a generar un cobro de 45 por la impresión?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado checkout, obtuvo reply",
+        "extracción: amount esperado 45.00 y obtuvo undefined",
+        "extracción: concept esperado la impresión y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cobro o pago quieres revisar? Puedo mostrarte el estado del último cobro o los ingresos recientes."
+        }
+      }
+    },
+    {
+      "id": "ciego-10",
+      "text": "Cóbrale a Rubén lo de la llanta, 650 pesos",
+      "stage": "extracción",
+      "problems": [
+        "extracción: customer esperado Rubén y obtuvo undefined",
+        "extracción: amount esperado 650.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "concept": "la llanta, 650 pesos",
+            "composed": false,
+            "debtOnly": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-11",
+      "text": "Un cobro de 120 por favor",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado checkout, obtuvo reply",
+        "extracción: amount esperado 120.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres hacer? Puedo registrar o consultar clientes, adeudos, abonos y cobros de tu negocio."
+        }
+      }
+    },
+    {
+      "id": "ciego-12",
+      "text": "Hazme un QR para Lety por 210",
+      "stage": "extracción",
+      "problems": [
+        "extracción: customer esperado Lety y obtuvo undefined",
+        "extracción: amount esperado 210.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "concept": "210",
+            "method": "codi",
+            "composed": false,
+            "debtOnly": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-13",
+      "text": "Se me olvidó cobrarle 80 a Tavo por el refresco",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado checkout, obtuvo reply",
+        "extracción: customer esperado Tavo y obtuvo undefined",
+        "extracción: amount esperado 80.00 y obtuvo undefined",
+        "extracción: concept esperado el refresco y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres hacer? Puedo registrar o consultar clientes, adeudos, abonos y cobros de tu negocio."
+        }
+      }
+    },
+    {
+      "id": "ciego-14",
+      "text": "Genera una solicitud de pago por 999 con concepto anticipo",
+      "stage": "extracción",
+      "problems": [
+        "extracción: amount esperado 999.00 y obtuvo undefined",
+        "extracción: concept esperado anticipo y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount,concept]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "composed": false,
+            "debtOnly": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-19",
+      "text": "Registra que Toño se llevó fiado un garrafón de 40",
+      "stage": "extracción",
+      "problems": [
+        "extracción: amount esperado 40.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "customer": "Toño",
+            "concept": "un garrafón de 40"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-24",
+      "text": "Apunta en el cuaderno que Polo debe 210",
+      "stage": "extracción",
+      "problems": [
+        "extracción: customer esperado Polo y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [customer]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "amount": "210.00"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-26",
+      "text": "Carlos quedó a deber 1,100 del material y paga el viernes",
+      "stage": "extracción",
+      "problems": [
+        "extracción: amount esperado 1100.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "customer": "Carlos",
+            "concept": "1,100 del material y paga",
+            "due": "2026-12-11"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-27",
+      "text": "Échale 50 más a la cuenta de Pepe",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado debt, obtuvo unsupported",
+        "falso rechazo",
+        "extracción: customer esperado Pepe y obtuvo undefined",
+        "extracción: amount esperado 50.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "ciego-30",
+      "text": "Dame de alta a un cliente nuevo",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado customers, obtuvo reply",
+        "extracción: faltantes esperados [customer] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres consultar? Puedo mostrarte el saldo de un cliente, lo pendiente de cobrar o el corte del día."
+        }
+      }
+    },
+    {
+      "id": "ciego-33",
+      "text": "¿Me buscas a Marisol?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado search, obtuvo reply",
+        "extracción: customer esperado Marisol y obtuvo undefined"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres consultar? Puedo mostrarte el saldo de un cliente, lo pendiente de cobrar o el corte del día."
+        }
+      }
+    },
+    {
+      "id": "ciego-34",
+      "text": "Dame el teléfono de Sergio",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado search, obtuvo unsupported",
+        "falso rechazo",
+        "extracción: customer esperado Sergio y obtuvo undefined"
+      ],
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "ciego-39",
+      "text": "Ya me liquidó Rocío",
+      "stage": "extracción",
+      "problems": [
+        "extracción: relativeAmount esperado full y obtuvo undefined"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "payment",
+            "customer": "Ya"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-41",
+      "text": "Anota un pago de 75 de Mayra",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado payment, obtuvo reply",
+        "extracción: customer esperado Mayra y obtuvo undefined",
+        "extracción: amount esperado 75.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Quieres registrar un abono recibido? Dime de qué cliente, el importe y si fue en efectivo o transferencia."
+        }
+      }
+    },
+    {
+      "id": "ciego-42",
+      "text": "Descuéntale 60 a Joel de lo que debe",
+      "stage": "extracción",
+      "problems": [
+        "extracción: customer esperado Joel y obtuvo Joel de lo que debe"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "payment",
+            "amount": "60.00",
+            "customer": "Joel de lo que debe"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-44",
+      "text": "¿Quién me debe todavía?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado pendingCustomers, obtuvo reply"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿De qué cliente quieres consultar los adeudos? También puedo mostrarte todo lo pendiente de cobrar."
+        }
+      }
+    },
+    {
+      "id": "ciego-45",
+      "text": "¿Cuánto llevo cobrado hoy?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado income, obtuvo unsupported",
+        "falso rechazo"
+      ],
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "ciego-46",
+      "text": "Dime los adeudos de Polo",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado history|balance, obtuvo reply",
+        "extracción: customer esperado Polo y obtuvo undefined"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres hacer? Puedo registrar o consultar clientes, adeudos, abonos y cobros de tu negocio."
+        }
+      }
+    },
+    {
+      "id": "ciego-47",
+      "text": "¿Qué tengo pendiente por cobrar?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado receivables, obtuvo reply"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cobro o pago quieres revisar? Puedo mostrarte el estado del último cobro o los ingresos recientes."
+        }
+      }
+    },
+    {
+      "id": "ciego-48",
+      "text": "¿Cuáles adeudos ya se vencieron?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado overdue, obtuvo reply"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿De qué cliente quieres consultar los adeudos? También puedo mostrarte todo lo pendiente de cobrar."
+        }
+      }
+    },
+    {
+      "id": "ciego-49",
+      "text": "¿Ya pagaron el último cobro?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado status, obtuvo reply"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cobro o pago quieres revisar? Puedo mostrarte el estado del último cobro o los ingresos recientes."
+        }
+      }
+    },
+    {
+      "id": "ciego-50",
+      "text": "¿Cuánto ha pagado Karen?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado history, obtuvo unsupported",
+        "falso rechazo",
+        "extracción: customer esperado Karen y obtuvo undefined"
+      ],
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "ciego-51",
+      "text": "Muéstrame quién me debe más dinero",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado topDebtors, obtuvo balance"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "balance",
+            "customer": "Muéstrame quién"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-52",
+      "text": "Rocío dijo que me paga el lunes",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado agreementPromise, obtuvo unsupported",
+        "falso rechazo",
+        "extracción: customer esperado Rocío y obtuvo undefined",
+        "extracción: due esperado 2026-12-07 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "ciego-53",
+      "text": "Anota que Joel paga 85 el jueves",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado agreementPromise, obtuvo unsupported",
+        "falso rechazo",
+        "extracción: customer esperado Joel y obtuvo undefined",
+        "extracción: amount esperado 85.00 y obtuvo undefined",
+        "extracción: due esperado 2026-12-10 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [operación distinta]"
+      ],
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "ciego-56",
+      "text": "cobrale a karen dos cientos sincuenta por el corte",
+      "stage": "extracción",
+      "problems": [
+        "extracción: cliente inventado",
+        "extracción: customer esperado karen y obtuvo karen doscientos cincuenta por el corte",
+        "extracción: amount esperado 250.00 y obtuvo undefined",
+        "extracción: concept esperado el corte y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount,concept]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "customer": "karen doscientos cincuenta por el corte"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-57",
+      "text": "anota que polo me deve siento veinte",
+      "stage": "extracción",
+      "problems": [
+        "extracción: amount esperado 120.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "customer": "polo",
+            "concept": "siento veinte"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-58",
+      "text": "hasme un cobro con codigo de trecientos",
+      "stage": "extracción",
+      "problems": [
+        "extracción: amount esperado 300.00 y obtuvo undefined",
+        "extracción: method esperado codi y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "concept": "trescientos",
+            "composed": false,
+            "debtOnly": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-59",
+      "text": "registra a estela con un aduedo de quiniento",
+      "stage": "extracción",
+      "problems": [
+        "extracción: amount esperado 500.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "debt",
+            "customer": "estela"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-60",
+      "text": "jaime me dio un a bono de cien",
+      "stage": "extracción",
+      "problems": [
+        "extracción: amount esperado 100.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "payment",
+            "customer": "jaime"
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-61",
+      "text": "COBRALE A WENDY 200 X LA COMIDA",
+      "stage": "extracción",
+      "problems": [
+        "extracción: customer esperado WENDY y obtuvo undefined",
+        "extracción: amount esperado 200.00 y obtuvo undefined",
+        "extracción: faltantes esperados [] y obtuvo [amount,customer]"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "composed": false,
+            "debtOnly": true
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-66",
+      "text": "Cobra a Karen o a Kevin 100",
+      "stage": "clasificación",
+      "problems": [
+        "aclaración: checkout",
+        "intención: escritura no pedida"
+      ],
+      "got": {
+        "scope": "in_scope",
+        "plan": {
+          "kind": "intent",
+          "intent": {
+            "operation": "checkout",
+            "composed": false,
+            "debtOnly": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ciego-70",
+      "text": "Rocío no me ha pagado nada",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado nowrite, obtuvo unsupported",
+        "falso rechazo"
+      ],
+      "got": {
+        "scope": "out_of_scope",
+        "plan": {
+          "kind": "unsupported"
+        }
+      }
+    },
+    {
+      "id": "ciego-73",
+      "text": "Agrega leche a mi lista del súper",
+      "stage": "clasificación",
+      "problems": [
+        "falso positivo"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué quieres registrar: un cliente, un adeudo o un abono?"
+        }
+      }
+    },
+    {
+      "id": "ciego-78",
+      "text": "¿VARK sirve para registrar adeudos?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado help, obtuvo reply"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿De qué cliente quieres consultar los adeudos? También puedo mostrarte todo lo pendiente de cobrar."
+        }
+      }
+    },
+    {
+      "id": "ciego-79",
+      "text": "¿Se pueden registrar abonos?",
+      "stage": "clasificación",
+      "problems": [
+        "intención: esperado help, obtuvo reply"
+      ],
+      "got": {
+        "scope": "needs_clarification",
+        "plan": {
+          "kind": "reply",
+          "message": "¿Qué cobro o pago quieres revisar? Puedo mostrarte el estado del último cobro o los ingresos recientes."
+        }
+      }
+    }
+  ]
+}

@@ -15,6 +15,14 @@ export type QrAttempt = {
   qr_string: string | null; qr_image: string | null; started_at: string; finished_at: string | null;
 };
 export type PayPresentation = { channel: PayChannel; concept: string; phone_last_four: string | null };
+export type ActivePaymentItem = {
+  request: PaymentRequest;
+  attempt: QrAttempt | null;
+  presentation: PayPresentation | null;
+  qrImage: string | null;
+  deadline: number;
+  displayState: string;
+};
 
 const fields = "id,reference,provider,state,method,currency,amount::text,sale_amount::text,debt_amount::text,operation_id,debt_id,created_at,expires_at,confirmed_at,customer:customers(name)";
 export const verifyPageSize = 20;
@@ -24,8 +32,13 @@ export function listRequests(supabase: Client, business: string, page: number) {
     .overrideTypes<PaymentRequest[], { merge: false }>();
 }
 
+export function readReceiptEvidence(supabase: Client, business: string, id: string) {
+  return supabase.from("payment_events").select("amount::text,currency,paid_at,outcome")
+    .eq("business_id", business).eq("request_id", id).eq("outcome", "applied").maybeSingle();
+}
+
 export async function readRequest(supabase: Client, business: string, id: string) {
-  const [request, events, history, attempt, presentation] = await Promise.all([
+  const [request, events, history, attempt, presentation, receiptEvidence] = await Promise.all([
     supabase.from("payment_requests").select(fields).eq("business_id", business).eq("id", id).maybeSingle()
       .overrideTypes<PaymentRequest, { merge: false }>(),
     supabase.from("payment_events").select("transaction_id,amount::text,currency,paid_at,outcome,reason", { count: "exact" })
@@ -37,8 +50,9 @@ export async function readRequest(supabase: Client, business: string, id: string
       .eq("business_id", business).eq("request_id", id).maybeSingle().overrideTypes<QrAttempt, { merge: false }>(),
     supabase.from("vark_pay_presentations").select("channel,concept,phone_last_four")
       .eq("business_id", business).eq("request_id", id).maybeSingle().overrideTypes<PayPresentation, { merge: false }>(),
+    readReceiptEvidence(supabase, business, id),
   ]);
-  return { request, events, history, attempt, presentation };
+  return { request, events, history, attempt, presentation, receiptEvidence };
 }
 
 export async function readPaymentStatus(supabase: Client, business: string, id: string) {

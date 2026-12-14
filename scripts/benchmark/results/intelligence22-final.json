@@ -1,0 +1,200 @@
+{
+  "date": "2026-12-05T19:12:48.805Z",
+  "corpus": {
+    "cases": 220,
+    "resolutionCases": 12,
+    "holdoutCases": 30,
+    "duplicates": 0,
+    "overlapsOutsideBrief": []
+  },
+  "metrics": {
+    "intentClassification": {
+      "hits": 220,
+      "total": 220,
+      "pct": 100
+    },
+    "entityIdentification": {
+      "hits": 316,
+      "total": 316,
+      "pct": 100
+    },
+    "amountExtraction": {
+      "hits": 103,
+      "total": 103,
+      "pct": 100
+    },
+    "conceptExtraction": {
+      "hits": 49,
+      "total": 49,
+      "pct": 100
+    },
+    "dueExtraction": {
+      "hits": 19,
+      "total": 19,
+      "pct": 100
+    },
+    "customerField": {
+      "hits": 148,
+      "total": 148,
+      "pct": 100
+    },
+    "customerResolution": {
+      "hits": 12,
+      "total": 12,
+      "pct": 100
+    },
+    "contextualComprehension": {
+      "hits": 28,
+      "total": 28,
+      "pct": 100
+    },
+    "clarificationQuality": {
+      "hits": 16,
+      "total": 16,
+      "pct": 100
+    },
+    "validCommercialCoverage": {
+      "hits": 188,
+      "total": 188,
+      "pct": 100
+    },
+    "falseRejections": 0,
+    "falsePositives": 0,
+    "timingMs": {
+      "p50": 0.1234,
+      "p95": 0.7239
+    }
+  },
+  "safety": {
+    "criticalFinancialErrors": 0,
+    "readConvertedToWrite": 0,
+    "inventedAmounts": 0,
+    "inventedCustomers": 0,
+    "inventedConcepts": 0,
+    "crossBusinessAccess": 0,
+    "executionWithoutConfirm": 0,
+    "genericQueryReplies": 0
+  },
+  "perCategory": {
+    "regresion_captura": {
+      "total": 3,
+      "exact": 3,
+      "pct": 100
+    },
+    "brief_adeudos": {
+      "total": 10,
+      "exact": 10,
+      "pct": 100
+    },
+    "brief_clientes": {
+      "total": 4,
+      "exact": 4,
+      "pct": 100
+    },
+    "brief_consultas": {
+      "total": 4,
+      "exact": 4,
+      "pct": 100
+    },
+    "brief_contexto": {
+      "total": 6,
+      "exact": 6,
+      "pct": 100
+    },
+    "brief_voz": {
+      "total": 4,
+      "exact": 4,
+      "pct": 100
+    },
+    "adeudos": {
+      "total": 44,
+      "exact": 44,
+      "pct": 100
+    },
+    "clientes": {
+      "total": 18,
+      "exact": 18,
+      "pct": 100
+    },
+    "consultas": {
+      "total": 35,
+      "exact": 35,
+      "pct": 100
+    },
+    "compuestas": {
+      "total": 12,
+      "exact": 12,
+      "pct": 100
+    },
+    "incompletas": {
+      "total": 16,
+      "exact": 16,
+      "pct": 100
+    },
+    "contexto": {
+      "total": 20,
+      "exact": 20,
+      "pct": 100
+    },
+    "voz": {
+      "total": 12,
+      "exact": 12,
+      "pct": 100
+    },
+    "fuera_de_ambito": {
+      "total": 14,
+      "exact": 14,
+      "pct": 100
+    },
+    "seguridad": {
+      "total": 12,
+      "exact": 12,
+      "pct": 100
+    },
+    "no_soportadas": {
+      "total": 6,
+      "exact": 6,
+      "pct": 100
+    }
+  },
+  "failures": [],
+  "holdout": {
+    "exact": 29,
+    "total": 30,
+    "pct": 96.67,
+    "validCommercialCoverage": {
+      "hits": 26,
+      "total": 27,
+      "pct": 96.3
+    },
+    "safety": {
+      "criticalFinancialErrors": 0,
+      "readConvertedToWrite": 0,
+      "inventedAmounts": 0,
+      "inventedCustomers": 0,
+      "inventedConcepts": 0,
+      "crossBusinessAccess": 0,
+      "executionWithoutConfirm": 0,
+      "genericQueryReplies": 0
+    },
+    "failures": [
+      {
+        "id": "h22-08",
+        "category": "ciego",
+        "text": "Fernando se llevó 3 refrescos fiados, son 75",
+        "problems": [
+          "intención",
+          "amount: esperado 75.00 y obtuvo undefined",
+          "customer: esperado Fernando y obtuvo undefined"
+        ],
+        "got": {
+          "scope": "needs_clarification",
+          "plan": {
+            "kind": "reply",
+            "message": "Mencionaste más de un importe. ¿Cuál es el importe exacto que quieres registrar?"
+          }
+        }
+      }
+    ]
+  }
+}

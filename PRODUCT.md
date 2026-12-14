@@ -18,7 +18,7 @@ VARK AI reúne clientes, adeudos, abonos y cobros CoDi en el espacio de cada neg
 
 - Las consultas usan los registros autorizados del negocio activo. Las operaciones que lo requieren pasan por VARK Confirm y por las validaciones del servidor. Un pago recibido requiere evidencia de VARK Verify.
 - La voz es opcional. El usuario activa el micrófono y puede corregir la transcripción. Escribir es una alternativa completa.
-- La demo local usa datos ficticios. El intérprete operativo conserva sus controles y GLM permanece en shadow.
+- La demo local usa datos ficticios. Con la integración configurada, GLM interpreta las conversaciones. El servidor cruza sus propuestas con los datos autorizados y valida las operaciones.
 - El punto de cobro cubre la cobranza del MVP. El POS completo queda fuera de esta etapa.
 
 ## Product Principles

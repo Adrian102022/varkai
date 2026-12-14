@@ -5,7 +5,7 @@ import { FinancialMotionStatus, MotionSpinner } from "@/components/motion/feedba
 import { SectionCard } from "@/components/ui/section-card";
 import { mxn } from "@/lib/domain/debts/rules";
 import { localPaymentLink, payChannels } from "@/lib/payments/presentation";
-import { qrDeadline, remainingLabel } from "@/lib/payments/refresh";
+import { paymentDisplayState, remainingLabel } from "@/lib/payments/refresh";
 import type { PayPresentation, PaymentRequest, QrAttempt } from "@/lib/payments/requests";
 import { CopyReference } from "./verify-records";
 
@@ -82,19 +82,19 @@ function QrControls({ source, simulated, amount, concept }: { source: string; si
 
   return (
     <>
-      <figure className="min-w-0 space-y-2 md:col-start-1 md:row-span-2 md:row-start-1">
-        <div className="mx-auto w-full max-w-72 rounded-panel border border-line bg-white p-3">
+      <figure className="vark-pay-qr min-w-0 space-y-2">
+        <div className="mx-auto w-full max-w-68 rounded-panel bg-white p-3">
           <QrImage imageRef={image} source={source} simulated={simulated} />
         </div>
         <figcaption className="text-center text-xs font-semibold text-muted">{heading}</figcaption>
       </figure>
-      <div className="flex flex-wrap gap-2 md:col-start-2">
+      <div className="vark-pay-controls flex flex-wrap items-center gap-2">
         <button type="button" className="ui-button ui-button-primary" onClick={() => dialog.current?.showModal()}>Pantalla completa</button>
         <button type="button" className="ui-button ui-button-secondary" disabled={sharing} onClick={() => share(true)}>{sharing ? "Compartiendo…" : "Compartir QR"}</button>
         <button type="button" className="ui-button ui-button-ghost" onClick={() => share(false)}>Descargar PNG</button>
         {feedback && <p role="status" className="w-full text-sm text-muted">{feedback}</p>}
       </div>
-      <dialog ref={dialog} aria-labelledby="vark-counter-amount" className="vark-dialog fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-white text-ink backdrop:bg-black/50">
+      <dialog ref={dialog} aria-labelledby="vark-counter-amount" className="vark-dialog fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-paper text-ink backdrop:bg-black/60">
         <form method="dialog" className="flex justify-end px-4 pt-4">
           <button className="ui-button ui-button-secondary">Salir de pantalla completa</button>
         </form>
@@ -102,7 +102,7 @@ function QrControls({ source, simulated, amount, concept }: { source: string; si
           {simulated && <span className="rounded-control bg-warning-bg px-3 py-1 text-sm font-semibold text-warning-ink">Simulación · No pagable</span>}
           <h2 id="vark-counter-amount" className="text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">{amount}</h2>
           <p className="max-w-full break-words text-lg font-medium">{concept}</p>
-          <div className="w-full max-w-[min(24rem,52dvh)] bg-white">
+          <div className="w-full max-w-[min(24rem,52dvh)] rounded-panel border border-line bg-white p-3">
             <QrImage source={source} simulated={simulated} />
           </div>
           <p className="max-w-xs text-sm font-medium">{simulated ? "En un cobro habilitado, escanea desde la opción CoDi de tu app bancaria." : "Abre CoDi en tu app bancaria, escanea el código y confirma el importe."}</p>
@@ -142,8 +142,9 @@ function LinkControls({ requestId }: { requestId: string }) {
 }
 
 // El reloj indica la ventana visible. Solo VARK Verify puede confirmar, expirar o conciliar el pago.
-export function PayPanel({ request, attempt, presentation, source }: {
+export function PayPanel({ request, attempt, presentation, source, deadline, observedAt }: {
   request: PaymentRequest; attempt: QrAttempt | null; presentation: PayPresentation | null; source: string | null;
+  deadline: number; observedAt: number;
 }) {
   const now = useSyncExternalStore(subscribe, clock, serverClock);
   const open = request.state === "pending" || request.state === "processing";
@@ -152,10 +153,7 @@ export function PayPanel({ request, attempt, presentation, source }: {
   const channel = presentation?.channel ?? "qr";
   const concept = presentation?.concept ?? attempt?.concept ?? "";
   const amount = mxn(request.amount);
-  const appDeadline = Date.parse(request.expires_at);
-  const providerDeadline = attempt ? qrDeadline(attempt.finished_at, attempt.expiration_seconds) : null;
-  const deadline = providerDeadline === null ? appDeadline : Math.min(appDeadline, providerDeadline);
-  const expired = now !== null && now >= deadline;
+  const expired = (now ?? observedAt) >= deadline;
   const stuck = attempt?.status === "started" && now !== null && now - Date.parse(attempt.started_at) > 60_000;
 
   if (attempt && attempt.status !== "created") {
@@ -172,25 +170,28 @@ export function PayPanel({ request, attempt, presentation, source }: {
     );
   }
 
-  const showQr = channel === "qr" && Boolean(source) && !expired;
+  const state = paymentDisplayState(request.state, expired);
+  const awaiting = state === "pending";
+  const showQr = channel === "qr" && Boolean(source) && awaiting;
   return (
-    <SectionCard className="vark-motion-enter ui-elevated p-4 sm:p-6">
-      <div className={"grid gap-5 " + (showQr ? "md:grid-cols-[minmax(12rem,16rem)_minmax(0,1fr)] md:items-start" : "")}>
-        <div className={"min-w-0 space-y-4 " + (showQr ? "md:col-start-2 md:row-start-1" : "")}>
-          <header className="rounded-panel bg-ink p-4 text-paper sm:p-5">
-            <h2 className="text-base font-semibold">VARK Pay <span className="ml-1 text-sm font-medium text-on-dark">· {payChannels[channel]}</span></h2>
-            <p className="mt-2 text-4xl font-semibold tracking-tight text-mint tabular-nums [overflow-wrap:anywhere]">{amount}</p>
-            <p className="mt-1 text-sm text-on-dark [overflow-wrap:anywhere]">{concept}</p>
+    <SectionCard className="vark-motion-enter overflow-hidden">
+      <div className="vark-pay-layout" data-qr={showQr}>
+        <div className="vark-pay-information min-w-0 space-y-3">
+          <header className="space-y-1">
+            <h2 className="text-base font-semibold">VARK Pay <span className="ml-1 text-sm font-medium text-muted">· {payChannels[channel]}</span></h2>
+            <p className="text-[clamp(1.8rem,1.4rem+1.75vw,3rem)] font-semibold tracking-tight text-action tabular-nums [overflow-wrap:anywhere]">{amount}</p>
+            <p className="text-sm text-muted [overflow-wrap:anywhere]">{concept}</p>
           </header>
           {simulated && <p className="ui-alert bg-warning-bg text-warning-ink">Simulación · Sin validez bancaria</p>}
-          <FinancialMotionStatus state={expired ? "expired" : request.state === "processing" ? "processing" : "pending"}
-            label={expired ? "Ventana de pago vencida" : request.state === "processing" ? "Verificando pago" : "Esperando autorización del cliente"} announce />
-          <dl className="grid gap-3 rounded-control bg-mist p-3 text-sm sm:grid-cols-[auto_1fr]">
+          <FinancialMotionStatus state={state === "processing" ? "processing" : awaiting ? "pending" : "expired"}
+            label={state === "processing" ? "Pago recibido" : awaiting ? "Esperando pago" : "Pago vencido"} />
+          <dl className="grid min-w-0 gap-3 border-y border-line py-3 text-sm sm:grid-cols-[minmax(8rem,auto)_minmax(0,1fr)]">
             <div><dt className="text-muted">Tiempo restante</dt>
               <dd className="font-semibold tabular-nums" aria-live="off">{now === null ? "—" : expired ? "Vencido" : remainingLabel(deadline, now)}</dd></div>
             <div className="min-w-0"><dt className="text-muted">Referencia</dt><dd><CopyReference reference={request.reference} /></dd></div>
           </dl>
-          {expired ? <p className="text-sm">Si el cliente ya pagó, consulta la evidencia antes de iniciar otro cobro.</p> :
+          {state === "processing" ? <p className="text-sm">Pey notificó la recepción. El pago se mostrará como verificado cuando VARK Verify lo confirme.</p> :
+            expired ? <p className="text-sm">Si el cliente ya pagó, consulta la evidencia antes de iniciar otro cobro.</p> :
             channel === "push" ? <p className="text-sm">Destinatario terminado en <strong>{presentation?.phone_last_four}</strong>. La notificación se simula localmente.</p> :
             channel === "link" ? <LinkControls requestId={request.id} /> :
             !source ? <><FinancialMotionStatus state="review" /><p className="text-sm">Revisa el QR en el portal de Pey antes de volver a cobrar.</p></> : null}

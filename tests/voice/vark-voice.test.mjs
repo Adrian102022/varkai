@@ -2,10 +2,16 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
 import { CartesiaInputError, cartesiaVersion, listSpanishVoices, mintAccessToken, parseTurnMessage, synthesize,
   transcribeRecording, turnsUrl } from "../../lib/voice/cartesia.ts";
-import { readVoiceConfig } from "../../lib/voice/config.ts";
-import { creditsFor, readBudget } from "../../lib/voice/credits.ts";
+import { readElevenLabsConfig, readVoiceConfig } from "../../lib/voice/config.ts";
+import { ElevenLabsInputError, defaultElevenLabsModelId, defaultElevenLabsOutputFormat, defaultElevenLabsVoiceId,
+  fetchElevenLabsSubscription, synthesizeSpeech } from "../../lib/voice/elevenlabs.ts";
+import { hasValidPhraseAudioFile, resolvePhraseAudio } from "../../lib/voice/phrase-files.ts";
+import { voicePhraseIds, voicePhraseLibrary } from "../../lib/voice/phrases.ts";
+import { maxListenSeconds } from "../../lib/voice/credits.ts";
 import { initialVoice, micOpen, reduceVoice } from "../../lib/voice/session.ts";
 import { speechFor, spokenMoney } from "../../lib/voice/speech.ts";
 import { canAuthorize, confirmWarnings, operationLabel } from "../../lib/ai/confirm.ts";
@@ -35,10 +41,11 @@ test("la voz queda apagada salvo activación explícita y configuración válida
   assert.equal(readVoiceConfig({ ...env, CARTESIA_VOICE_ID: "voz-inventada" }).reason, "voice");
   const on = readVoiceConfig({ ...env, CARTESIA_LANGUAGE: "es-MX", CARTESIA_VOICE_ID: voice });
   assert.equal(on.enabled, true);
-  assert.deepEqual([on.config.sttModel, on.config.batchModel, on.config.ttsModel, on.config.language, on.config.budget],
-    ["ink-2", "ink-whisper", "sonic-3.6", "es-MX", 1000]);
+  assert.deepEqual([on.config.sttModel, on.config.batchModel, on.config.ttsModel, on.config.language],
+    ["ink-2", "ink-whisper", "sonic-3.6", "es-MX"]);
   assert.equal(readVoiceConfig(env).config.voice, null);
-  assert.equal(readBudget("abc"), 1000);
+  assert.equal("budget" in on.config, false);
+  assert.equal(readVoiceConfig({ ...env, VARK_VOICE_CREDIT_BUDGET: "0" }).enabled, true);
 });
 
 test("el token temporal pide solo el permiso necesario y nunca devuelve la API key", async () => {
@@ -76,7 +83,7 @@ test("solo turn.end produce una instrucción; los parciales y los turnos vacíos
   assert.deepEqual(event("connected"), { kind: "connected" });
   assert.deepEqual(event("turn.update", { transcript: "cóbrale  350" }), { kind: "partial", turn: "t1", transcript: "cóbrale 350" });
   assert.deepEqual(event("turn.end", { transcript: " Cóbrale 350 pesos a María " }), { kind: "final", turn: "t1", transcript: "Cóbrale 350 pesos a María" });
-  assert.deepEqual(event("turn.end", { transcript: "" }), { kind: "ignored" });
+  assert.deepEqual(event("turn.end", { transcript: "" }), { kind: "final", turn: "t1", transcript: "" });
   assert.equal(event("turn.eager_end").kind, "eager");
   assert.deepEqual(event("error", { status_code: 402, title: "Insufficient credits", message: "x" }), { kind: "error", status: 402, message: "Insufficient credits" });
   assert.deepEqual(parseTurnMessage("no es json"), { kind: "ignored" });
@@ -111,6 +118,47 @@ test("Sonic 3.6 sintetiza solo texto breve con una voz válida y responde audio"
     { ok: false, error: "invalid_request", status: 422 });
 });
 
+test("el audio devuelto por Sonic llega al reproductor y se puede interrumpir", async () => {
+  const bytes = new Uint8Array([73, 68, 51, 4]);
+  const audio = new Response(bytes, { headers: { "content-type": "audio/mpeg" } });
+  const result = await synthesize(mock([audio]).auth, { text: "Consulta lista.", voice });
+  assert.equal(result.ok, true);
+
+  const calls = [];
+  class AudioContext {
+    state = "running";
+    async decodeAudioData(buffer) {
+      assert.deepEqual(new Uint8Array(buffer), bytes);
+      calls.push("decode");
+      return {};
+    }
+    createBufferSource() {
+      return {
+        connect() {},
+        start() { calls.push("play"); },
+        stop() { calls.push("stop"); },
+        disconnect() { calls.push("disconnect"); },
+      };
+    }
+  }
+  const code = readFileSync(new URL("../../components/voice/playback.tsx", import.meta.url), "utf8");
+  const react = {
+    useCallback: callback => callback,
+    useEffect() {},
+    useRef: current => ({ current }),
+    useState: () => [undefined, () => {}],
+  };
+  const exports = {};
+  runInNewContext(ts.transpileModule(code, { compilerOptions: {
+    jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText, { exports, AudioContext, Uint8Array, atob, require: name => name === "react" ? react : {} });
+  const playback = exports.useVoicePlayback();
+  playback.arm();
+  await playback.play("fixture", { audio: Buffer.from(result.audio).toString("base64") });
+  playback.stop();
+  assert.deepEqual(calls, ["decode", "play", "stop", "disconnect"]);
+});
+
 test("el listado de voces es de solo lectura, en español y sin voces archivadas", async () => {
   const { calls, auth } = mock([json({ data: [
     { id: voice, name: "Voz ficticia", gender: "feminine", status: "active", accents: [{ locale: "es-MX" }] },
@@ -122,12 +170,12 @@ test("el listado de voces es de solo lectura, en español y sin voces archivadas
   assert.deepEqual(result.voices, [{ id: voice, name: "Voz ficticia", gender: "feminine", locales: ["es-MX"] }]);
 });
 
-test("créditos según las tarifas publicadas", () => {
-  assert.equal(creditsFor("stt", 15), 45);
-  assert.equal(creditsFor("stt", 4.2), 12.6);
-  assert.equal(creditsFor("batch", 10), 5);
-  assert.equal(creditsFor("tts", 62), 62);
-  assert.throws(() => creditsFor("tts", -1));
+test("VARK Voice no impone límites de créditos ni equivalencias locales", () => {
+  assert.equal(maxListenSeconds, 15);
+  assert.equal(
+    readElevenLabsConfig({ VARK_VOICE_ENABLED: "1", ELEVENLABS_API_KEY: "sk_eleven_fixture_token_12345", VARK_VOICE_CREDIT_BUDGET: "0" }).enabled,
+    true,
+  );
 });
 
 const offer = (patch = {}) => ({ id: "o", digest: "a".repeat(64), risk: "high", kind: "checkout", title: "Preparar cobro compuesto",
@@ -205,4 +253,314 @@ test("la API key de Cartesia nunca llega al navegador ni a los registros", () =>
     assert.ok(!/console\./.test(read("lib/voice/" + file)), "lib/voice/" + file + " registra datos");
   }
   assert.ok(!/NEXT_PUBLIC_CARTESIA/.test(read(".env.example")));
+});
+
+test("un final vacío cierra el micrófono y una respuesta tardía no reabre el turno", () => {
+  const listening = reduceVoice(initialVoice, { type: "start" }).state;
+  const ended = reduceVoice(listening, { type: "final", text: " " });
+  assert.equal(ended.closeMic, true);
+  assert.equal(ended.submit, undefined);
+  assert.equal(ended.state.phase, "idle");
+  const late = reduceVoice(ended.state, { type: "final", text: "hola tardío" });
+  assert.equal(late.submit, undefined);
+  assert.equal(late.state, ended.state);
+});
+
+test("la preferencia manual conserva el audio y detiene la captura antes de reproducir", () => {
+  const panel = readFileSync(new URL("../../components/intelligence/panel.tsx", import.meta.url), "utf8");
+  const playback = readFileSync(new URL("../../components/voice/playback.tsx", import.meta.url), "utf8");
+  // Confirmar, cancelar, consultas escritas y dictado enviado solo (Voice 2.0) respetan la misma preferencia.
+  assert.equal((panel.match(/voice\?\.autoplay !== false/g) ?? []).length, 4);
+  assert.equal((panel.match(/onPlay=\{stopCapture\}/g) ?? []).length, 3);
+  assert.match(panel, /stopCapture = \(\) => voiceControl\.current\?\.suspend\(\)/);
+  assert.match(playback, /onPlay\(\);\s+playback\.arm\(\);\s+void playback\.play\(id, spoken\)/);
+  assert.match(playback, /Pausar audio/);
+  assert.match(playback, /Reanudar audio/);
+  assert.match(playback, /Detener respuesta/);
+});
+
+test("ElevenLabs TTS queda configurado con Diana y eleven_multilingual_v2 cuando hay clave válida", () => {
+  assert.deepEqual(readElevenLabsConfig({}), { enabled: false, reason: "disabled" });
+  assert.equal(readElevenLabsConfig({ VARK_VOICE_ENABLED: "1" }).reason, "api_key");
+  assert.equal(readElevenLabsConfig({ VARK_VOICE_ENABLED: "1", ELEVENLABS_API_KEY: "replace_me_12345678" }).reason, "api_key");
+  const valid = readElevenLabsConfig({ VARK_VOICE_ENABLED: "1", ELEVENLABS_API_KEY: "sk_eleven_fixture_token_12345" });
+  assert.equal(valid.enabled, true);
+  if (valid.enabled) {
+    assert.equal(valid.config.voiceId, defaultElevenLabsVoiceId);
+    assert.equal(valid.config.modelId, defaultElevenLabsModelId);
+    assert.equal(valid.config.outputFormat, defaultElevenLabsOutputFormat);
+  }
+});
+
+test("ElevenLabs TTS sintetiza MP3 con Diana y maneja cuotas, permisos, tiempos de espera y cancelación", async () => {
+  const elevenKey = "sk_eleven_fixture_secret_value_01";
+  const calls = [];
+  const auth = (responses) => ({
+    apiKey: elevenKey,
+    timeoutMs: 1000,
+    fetch: async (url, init) => {
+      calls.push({ url, init });
+      const next = responses.shift();
+      if (next instanceof Error) throw next;
+      return next;
+    },
+  });
+
+  const ok = await synthesizeSpeech(
+    auth([new Response(new Uint8Array([73, 68, 51, 4]), {
+      headers: { "content-type": "audio/mpeg", "character-cost": "30", "request-id": "req-fixture-1" },
+    })]),
+    { text: "Preparé un cobro de 550 pesos." },
+  );
+  assert.equal(ok.ok, true);
+  if (ok.ok) {
+    assert.equal(ok.type, "audio/mpeg");
+    assert.equal(ok.characters, 30);
+    assert.equal(ok.providerCharacters, 30);
+    assert.equal(ok.requestId, "req-fixture-1");
+  }
+  assert.equal(
+    calls[0].url,
+    "https://api.elevenlabs.io/v1/text-to-speech/" + defaultElevenLabsVoiceId + "?output_format=" + defaultElevenLabsOutputFormat,
+  );
+  assert.equal(calls[0].init.headers["xi-api-key"], elevenKey);
+  assert.deepEqual(JSON.parse(calls[0].init.body).model_id, defaultElevenLabsModelId);
+
+  await assert.rejects(synthesizeSpeech(auth([]), { text: "x".repeat(281) }), ElevenLabsInputError);
+
+  const errCases = [
+    [json({}, 401), "unauthorized"],
+    [json({ detail: { status: "quota_exceeded" } }, 429), "credits"],
+    [json({}, 429), "rate_limit"],
+    [json({}, 422), "invalid_request"],
+    [json({ no: "audio" }), "invalid_response"],
+    [Object.assign(new Error("timeout"), { name: "TimeoutError" }), "timeout"],
+  ];
+  for (const [response, expectedError] of errCases) {
+    const failed = await synthesizeSpeech(auth([response]), { text: "Hola" });
+    assert.equal(failed.ok, false);
+    if (!failed.ok) assert.equal(failed.error, expectedError);
+    assert.ok(!JSON.stringify(failed).includes(elevenKey));
+  }
+
+  const controller = new AbortController();
+  controller.abort();
+  const aborted = await synthesizeSpeech(auth([Object.assign(new Error("aborted"), { name: "AbortError" })]), {
+    text: "Hola",
+    signal: controller.signal,
+  });
+  assert.deepEqual(aborted, { ok: false, error: "aborted" });
+});
+
+test("la API key de ElevenLabs nunca llega al navegador y la ruta TTS exige sesión", () => {
+  const read = path => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
+  for (const file of ["components/voice/playback.tsx", "components/intelligence/panel.tsx", "components/intelligence/mini-chat.tsx"]) {
+    const source = read(file);
+    assert.ok(!/ELEVENLABS_API_KEY|process\.env/.test(source), file);
+  }
+  assert.ok(!/NEXT_PUBLIC_ELEVENLABS/.test(read(".env.example")));
+  const route = read("app/api/voice/tts/route.ts");
+  assert.match(route, /supabase\.auth\.getUser\(\)/);
+  assert.match(route, /readMemberships/);
+  assert.doesNotMatch(route, /budget/);
+});
+
+test("no queda ningún bloqueo de presupuesto de 1,000 créditos y las respuestas textuales/financieras son independientes de TTS", async () => {
+  const read = path => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
+  for (const file of ["lib/voice/config.ts", "lib/voice/credits.ts", "lib/voice/server.ts", "lib/voice/actions.ts", "components/voice/playback.tsx"]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /VARK_VOICE_CREDIT_BUDGET|presupuesto mensual|PT402/, file);
+  }
+  const serverSource = read("lib/voice/server.ts");
+  assert.match(serverSource, /inFlightSpeech/);
+  assert.match(serverSource, /provider_characters|providerCharacters/);
+  const actionsSource = read("lib/voice/actions.ts");
+  // authorizeWithSpeech y interpretVoiceTurn ejecutan la operación/intérprete antes de intentar la síntesis de voz.
+  assert.match(actionsSource, /await confirmOffer\(business, scope, offer, digest\)/);
+  assert.match(actionsSource, /const reply = await interpretTurn\(business, scope, text, context\);\s+return withSpeech\(business, reply\);/);
+
+  const playbackSource = read("components/voice/playback.tsx");
+  for (const code of ["credits", "rate_limit", "rate", "unauthorized", "provider", "timeout", "unavailable"]) {
+    assert.match(playbackSource, new RegExp("\\b" + code + "\\s*:"));
+  }
+  assert.doesNotMatch(playbackSource, /presupuesto mensual/);
+});
+
+test("la consulta opcional de cuota real en ElevenLabs distingue permisos insuficientes sin bloquear TTS", async () => {
+  const elevenKey = "sk_eleven_fixture_secret_value_02";
+  const auth = (responses) => ({
+    apiKey: elevenKey,
+    timeoutMs: 1000,
+    fetch: async () => responses.shift(),
+  });
+  const ok = await fetchElevenLabsSubscription(auth([json({
+    tier: "starter",
+    character_count: 1450,
+    character_limit: 30000,
+    can_extend_character_limit: false,
+    next_character_count_reset_unix: 1767225600,
+  })]));
+  assert.equal(ok.ok, true);
+  if (ok.ok) {
+    assert.equal(ok.tier, "starter");
+    assert.equal(ok.characterCount, 1450);
+    assert.equal(ok.characterLimit, 30000);
+  }
+  const unauthorized = await fetchElevenLabsSubscription(auth([json({}, 401)]));
+  assert.deepEqual(unauthorized, { ok: false, error: "unauthorized", status: 401 });
+});
+
+test("speak() evita solicitudes concurrentes duplicadas y registra telemetría sin límite de 1,000 créditos", async () => {
+  const code = readFileSync(new URL("../../lib/voice/server.ts", import.meta.url), "utf8");
+  const serverExports = {};
+  const rpcCalls = [];
+  const deps = {
+    "server-only": {},
+    "@/lib/db/supabase/admin": {
+      createSupabaseAdmin: () => ({
+        rpc: async (fn, args) => {
+          rpcCalls.push({ fn, args });
+          if (fn === "voice_reserve") return { data: { id: "res-1", provider: args.p_provider }, error: null };
+          return { data: { id: "res-1", status: args.p_status }, error: null };
+        },
+      }),
+    },
+    "./config": {
+      readVoiceConfig: () => ({ enabled: false, reason: "disabled" }),
+      readElevenLabsConfig: () => ({
+        enabled: true,
+        config: { apiKey: "sk_eleven_fixture_secret_value_03", voiceId: defaultElevenLabsVoiceId, modelId: defaultElevenLabsModelId, outputFormat: defaultElevenLabsOutputFormat },
+      }),
+    },
+    "./credits": { maxListenSeconds },
+    "./elevenlabs": { synthesizeSpeech },
+    "./phrase-files": { resolvePhraseAudio },
+  };
+  runInNewContext(ts.transpileModule(code, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText, {
+    exports: serverExports,
+    require: name => deps[name],
+    process,
+    performance,
+    Buffer,
+  });
+
+  let synthCalls = 0;
+  const mockSynthesize = async () => {
+    synthCalls++;
+    await new Promise(resolve => setTimeout(resolve, 25));
+    return { ok: true, audio: new Uint8Array([1, 2, 3, 4]).buffer, type: "audio/mpeg", characters: 14, providerCharacters: 14 };
+  };
+
+  const [first, second] = await Promise.all([
+    serverExports.speak("user-1", "biz-1", "Saldo: $1,500", { deps: { synthesize: mockSynthesize } }),
+    serverExports.speak("user-1", "biz-1", "Saldo: $1,500", { deps: { synthesize: mockSynthesize } }),
+  ]);
+  assert.equal(synthCalls, 1, "dos llamadas concurrentes idénticas comparten una sola síntesis");
+  assert.equal(first.spoken.characters, 13);
+  assert.equal(second.spoken.characters, 13);
+  assert.equal(rpcCalls[0].args.p_provider, "elevenlabs");
+  assert.equal(rpcCalls[0].args.p_model, defaultElevenLabsModelId);
+  assert.equal(rpcCalls[1].args.p_status, "ok");
+
+  const quotaFail = await serverExports.speak("user-2", "biz-1", "Cobro preparado", {
+    deps: {
+      synthesize: async () => ({ ok: false, error: "credits", status: 429 }),
+    },
+  });
+  assert.equal(quotaFail.error, "credits");
+  assert.equal(rpcCalls.at(-1).args.p_status, "error");
+  assert.equal(rpcCalls.at(-1).args.p_error_code, "credits");
+});
+
+test("biblioteca de audios pregrabados valida los tres MP3, evita ElevenLabs y usa fallback si falta un archivo", async () => {
+  for (const id of voicePhraseIds) {
+    const entry = voicePhraseLibrary[id];
+    assert.equal(entry.locale, "es-MX");
+    assert.equal(entry.provider, "elevenlabs");
+    assert.equal(entry.model, defaultElevenLabsModelId);
+    assert.equal(entry.voiceId, defaultElevenLabsVoiceId);
+    assert.equal(hasValidPhraseAudioFile(id), true, `Falta o es inválido el MP3 de ${id}`);
+    const resolved = resolvePhraseAudio(id);
+    assert.equal(resolved?.audioUrl, entry.path);
+    assert.equal(resolved?.audioPhraseId, id);
+    assert.equal(resolved?.source, "library");
+  }
+
+  // Si un directorio no tiene el archivo, resolvePhraseAudio devuelve null para activar fallback.
+  assert.equal(resolvePhraseAudio("codi_qr_generated", { publicDir: "Z:/ruta-inexistente-vark" }), null);
+
+  const code = readFileSync(new URL("../../lib/voice/server.ts", import.meta.url), "utf8");
+  const serverExports = {};
+  let reserveCalls = 0;
+  const deps = {
+    "server-only": {},
+    "@/lib/db/supabase/admin": {
+      createSupabaseAdmin: () => ({
+        rpc: async (fn, args) => {
+          if (fn === "voice_reserve") {
+            reserveCalls++;
+            return { data: { id: "res-fb-1", provider: args.p_provider }, error: null };
+          }
+          return { data: { id: "res-fb-1", status: args.p_status }, error: null };
+        },
+      }),
+    },
+    "./config": {
+      readVoiceConfig: () => ({ enabled: false, reason: "disabled" }),
+      readElevenLabsConfig: () => ({
+        enabled: true,
+        config: { apiKey: "sk_eleven_fixture_secret_value_04", voiceId: defaultElevenLabsVoiceId, modelId: defaultElevenLabsModelId, outputFormat: defaultElevenLabsOutputFormat },
+      }),
+    },
+    "./credits": { maxListenSeconds },
+    "./elevenlabs": { synthesizeSpeech },
+    "./phrase-files": { resolvePhraseAudio },
+  };
+  runInNewContext(ts.transpileModule(code, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText, {
+    exports: serverExports,
+    require: name => deps[name],
+    process,
+    performance,
+    Buffer,
+  });
+
+  // 1. Con audioPhraseId válido no llama a ElevenLabs ni consume telemetría TTS.
+  let elevenCalls = 0;
+  const fromLibrary = await serverExports.speak("user-lib", "biz-1", "Se generó el QR.", {
+    audioPhraseId: "codi_qr_generated",
+    deps: {
+      synthesize: async () => {
+        elevenCalls++;
+        return { ok: true, audio: new Uint8Array([1, 2, 3, 4]).buffer, type: "audio/mpeg", characters: 16 };
+      },
+    },
+  });
+  assert.equal(elevenCalls, 0);
+  assert.equal(reserveCalls, 0);
+  assert.equal(fromLibrary.spoken.source, "library");
+  assert.equal(fromLibrary.spoken.audioUrl, "/audio/vark-voice/phrases/codi_qr_generated.mp3");
+
+  // 2. Si el archivo no existe, usa ElevenLabs como fallback sin romper el flujo.
+  const fallback = await serverExports.speak("user-lib", "biz-1", "Se generó el QR.", {
+    audioPhraseId: "codi_qr_generated",
+    deps: {
+      resolvePhrase: () => null,
+      synthesize: async () => {
+        elevenCalls++;
+        return { ok: true, audio: new Uint8Array([73, 68, 51, 4]).buffer, type: "audio/mpeg", characters: 16, providerCharacters: 6 };
+      },
+    },
+  });
+  assert.equal(elevenCalls, 1);
+  assert.equal(reserveCalls, 1);
+  assert.equal(fallback.spoken.source, "elevenlabs");
+
+  // 3. El reproductor admite tanto audioUrl (biblioteca) como audio base64 (ElevenLabs).
+  const playbackSource = readFileSync(new URL("../../components/voice/playback.tsx", import.meta.url), "utf8");
+  assert.match(playbackSource, /spoken\.audioUrl/);
+  assert.match(playbackSource, /decodedCache/);
 });

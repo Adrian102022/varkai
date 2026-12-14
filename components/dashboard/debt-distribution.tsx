@@ -9,7 +9,7 @@ export function DebtDistribution({ pending, overdue, paid }: {
   const items = [
     { label: "Vigentes", value: pending - overdue, color: "bg-action" },
     { label: "Vencidos", value: overdue, color: "bg-error-text" },
-    { label: "Pagados", value: paid, color: "bg-mint" },
+    { label: "Pagados", value: paid, color: "bg-chart-paid" },
   ];
 
   return (
