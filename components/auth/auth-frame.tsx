@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/components/legal/legal-links";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/ui/brand";
@@ -72,6 +73,7 @@ export function AuthFrame({
           )}
         </div>
       </main>
+      <footer className="mx-auto max-w-7xl px-4 pb-5 sm:px-8"><LegalLinks /></footer>
     </div>
   );
 }

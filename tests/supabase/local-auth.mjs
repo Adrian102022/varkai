@@ -73,7 +73,7 @@ async function registerAndSignIn(label, runId) {
     email: `vark-qa-${runId}-${label.toLowerCase()}@example.com`,
     password: `${randomUUID()}!A9`,
   };
-  const { user: registered, session: signupSession } = dataFrom(await client.auth.signUp(credentials), `Registro de ${label}`);
+  const { user: registered, session: signupSession } = dataFrom(await client.auth.signUp({ ...credentials, options: { data: { legal_terms_version: "2026-12-13.1", legal_privacy_version: "2026-12-13.1" } } }), `Registro de ${label}`);
   if (!signupSession) await confirmInMailpit(client, credentials.email);
   const { user, session } = dataFrom(await client.auth.signInWithPassword(credentials), `Inicio de sesión de ${label}`);
   assert.ok(session?.access_token.split(".").length === 3, `Auth debe devolver un JWT para ${label}`);

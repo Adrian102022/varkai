@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/components/legal/legal-links";
 import { notFound, redirect } from "next/navigation";
 import { EcosystemView } from "@/components/ecosystem/ecosystem-view";
 import { WorkspaceContent } from "@/components/workspace-content";
@@ -30,6 +31,7 @@ export default async function AboutVarkPage({
   return (
     <WorkspaceContent>
       <EcosystemView snapshot={snapshot} />
+      <LegalLinks />
     </WorkspaceContent>
   );
 }

@@ -77,3 +77,19 @@ Ninguno de los siguientes puntos cuenta todavía con evidencia documental o cont
    - Publicar `/privacidad` y `/privacidad/simplificado` e implementar la captura auditable de consentimientos (`public.privacy_consents`).
    - Desplegar en un entorno productivo definitivo (sin túneles ngrok), confirmar región AWS y DPA de Supabase, OpenRouter/Fireworks, Cartesia, ElevenLabs y proveedor de hospedaje.
    - Aprobar el calendario definitivo de retención, bloqueo y baja de cuentas, y resolver el flujo de transferencia/anonimización para `businesses.created_by`.
+
+---
+
+## 5. Implementación del Prompt 045 y conservación efectiva (13 de diciembre de 2026)
+
+- **Publicado en código (checkout aislado, sin commit):** rutas públicas `/terminos` y `/privacidad` (versión `2026-12-13.1`, `lib/legal/versions.ts`), enlaces en portada, pantallas de acceso (registro, inicio de sesión y demás vistas con `AuthFrame`) y Acerca de VARK. El registro exige dos casillas separadas (términos y consentimiento de privacidad de la cuenta) y envía las versiones vigentes. La migración `20261214053638_legal_registration_acceptance.sql` guarda la aceptación con fecha del servidor en `vark_legal_private.registration_acceptances`, sin acceso para `anon` ni `authenticated`. Antes del primer uso del micrófono se muestra un aviso sobre qué motor recibe el audio y la alternativa por texto.
+- **Fuente vigente:** los textos publicados viven en `app/terminos/page.tsx` y `app/privacidad/page.tsx`. `docs/TERMINOS_DE_USO.md` y los avisos de esta carpeta quedan como antecedentes de redacción y no sustituyen a las rutas públicas.
+- **Conservación efectiva comprobada en las migraciones:** la única tarea programada (`pg_cron`, `vark-expire-payment-requests`) cambia el estado de solicitudes CoDi vencidas y no borra filas. No existe purga programada de conversaciones de IA, turnos, uso de voz, eventos de webhook, eventos de pago ni registros técnicos. El vencimiento de una sesión de IA no elimina sus registros. Las únicas eliminaciones son operativas (invitaciones, membresías y arrendamientos de sondeo de Verify).
+- **Por eso los textos no prometen plazos.** El aviso describe conservación "mientras sea necesaria para su finalidad" y no ofrece eliminación automática, retención cero ni el plazo propuesto de 30 días.
+- **Mecanismos que faltan implementar para poder ofrecer plazos:**
+  1. Purga o anonimización programada de conversaciones de IA y registros técnicos (propuesta de 30 días), con pruebas y sin tocar registros financieros.
+  2. Flujo de baja de cuenta y atención ARCO (hoy se atiende por correo), con bloqueo previo a la supresión y conservación de registros financieros conforme a las obligaciones aplicables.
+  3. Decisión sobre la evidencia de aceptación: `registration_acceptances` usa `on delete cascade` con `auth.users`, así que eliminar un usuario elimina su evidencia.
+  4. Reaceptación para cuentas registradas antes de la versión `2026-12-13.1` (no tienen aceptación registrada) y para futuros cambios de versión. Cambiar la versión exige actualizar `lib/legal/versions.ts` y la función del disparador en una nueva migración.
+  5. Confirmar retención de respaldos y logs en Supabase y AWS Amplify, y los términos de ElevenLabs, Cartesia y OpenRouter (ver sección 2).
+- **Plazos ARCO del aviso (20 y 15 días hábiles, autoridad SABG):** se tomaron de la verificación en fuentes oficiales registrada el 4 de diciembre de 2026. No se volvieron a cotejar contra el texto consolidado en esta sesión. Conviene revisarlos con la reforma al artículo 8 publicada el 14 de noviembre de 2025.

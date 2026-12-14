@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/components/legal/legal-links";
 import Link from "next/link";
 import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import { Brand } from "@/components/ui/brand";
@@ -165,6 +166,7 @@ export default function Home() {
       <footer className="border-t border-line bg-paper">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
           <div translate="no"><Brand /></div>
+          <LegalLinks />
           <Link href="/iniciar-sesion" className="ui-button ui-button-ghost">Iniciar sesión</Link>
         </div>
       </footer>

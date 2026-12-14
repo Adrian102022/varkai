@@ -1,5 +1,6 @@
 "use server";
 
+import { acceptsLegalDocuments, privacyVersion, termsVersion } from "@/lib/legal/versions";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/db/supabase/server";
@@ -83,6 +84,9 @@ export async function registerAction(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  if (!acceptsLegalDocuments(formData)) {
+    return { status: "error", message: "Revisa y acepta los documentos legales vigentes para crear tu cuenta. Si cambió la versión, recarga el formulario." };
+  }
   const fullName = readText(formData, "fullName");
   const email = readText(formData, "email").toLowerCase();
   const password = readText(formData, "password");
@@ -102,7 +106,7 @@ export async function registerAction(
     email,
     password,
     options: {
-      data: { full_name: fullName },
+      data: { full_name: fullName, legal_terms_version: termsVersion, legal_privacy_version: privacyVersion },
       emailRedirectTo: `${origin}/auth/confirm`,
     },
   });

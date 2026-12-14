@@ -64,6 +64,7 @@ export function useVarkVoice({ business, speaks, cartesia = false, enabled = tru
   const [session, setSession] = useState(initialVoice);
   const sessionRef = useRef(initialVoice);
   const live = useRef<Live | null>(null);
+  const voiceNoticeAccepted = useRef(false);
   const localSpeech = useRef(false);
   const pool = useRef<VoiceAudioPool | null>(null);
   const levels = useRef<(HTMLSpanElement | null)[]>([]);
@@ -189,6 +190,13 @@ export function useVarkVoice({ business, speaks, cartesia = false, enabled = tru
 
   function begin() {
     if (!enabled || busy || reviewOpen || live.current) return;
+    if (!voiceNoticeAccepted.current) {
+      const accepted = window.confirm(
+        "Para reconocer el dictado, tu navegador o Cartesia pueden recibir audio según el motor. Vosk procesa en tu dispositivo. Puedes escribir sin activar el micrófono. ¿Quieres continuar con la voz?",
+      );
+      if (!accepted) return;
+      voiceNoticeAccepted.current = true;
+    }
     const clickedAt = performance.now();
     const preference = selection === "cartesia" && !cartesia ? "auto" : selection;
     onInterrupt();
