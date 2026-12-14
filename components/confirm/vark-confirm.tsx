@@ -163,7 +163,7 @@ export function VarkConfirm({ offer, business, simulation = false, pending, resu
                 <section aria-label="Desglose">
                   <h3 className="text-sm font-semibold">Desglose</h3>
                   <dl>
-                    {offer.breakdown.map(item => <Row key={item.label} label={item.label} value={mxn(item.amount)} />)}
+                    {offer.breakdown.map((item, index) => <Row key={index} label={item.label} value={mxn(item.amount)} />)}
                     {offer.amount && <Row label="Total" value={mxn(offer.amount)} strong />}
                   </dl>
                 </section>

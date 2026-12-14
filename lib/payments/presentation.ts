@@ -2,9 +2,9 @@ export const payChannels = { qr: "QR CoDi", push: "Celular CoDi", link: "Enlace 
 export type PayChannel = keyof typeof payChannels;
 export const publicConceptLimit = 40;
 
-export function normalizePublicConcept(input: string) {
+export function normalizePublicConcept(input: string, optional = false) {
   const concept = input.trim().replace(/\s+/gu, " ");
-  return concept.length > 0 && [...concept].length <= publicConceptLimit ? concept : null;
+  return (optional || concept.length > 0) && [...concept].length <= publicConceptLimit ? concept : null;
 }
 
 export function mexicanPhone(input: string) {
@@ -17,8 +17,9 @@ export function parsePayPresentation(form: FormData) {
   const channel = form.get("pay_channel");
   const rawConcept = form.get("pay_concept");
   if (channel !== "qr" && channel !== "push" && channel !== "link") return { error: "Elige una modalidad de VARK Pay." };
-  const concept = typeof rawConcept === "string" ? normalizePublicConcept(rawConcept) : null;
-  if (!concept) return { error: "Escribe un concepto visible de hasta 40 caracteres." };
+  const concept = typeof rawConcept === "string" ? normalizePublicConcept(rawConcept, channel === "qr")
+    : rawConcept === null && channel === "qr" ? "" : null;
+  if (concept === null) return { error: "Escribe un concepto visible de hasta 40 caracteres." };
   const input = form.get("pay_phone");
   const phone = channel === "push" && typeof input === "string" ? mexicanPhone(input) : null;
   if (channel === "push" && !phone) return { error: "Escribe un número mexicano de 10 dígitos." };

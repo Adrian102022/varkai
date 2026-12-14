@@ -139,6 +139,8 @@ export const assistantTurnPhaseLabels: Record<AssistantTurnPhase, string> = {
   error: "Error recuperable",
 };
 
+type SendTurnOptions = { consumeDraft?: boolean; autoplay?: boolean; resetHistory?: boolean; onAudioFinished?: (naturalEnd: boolean) => void };
+
 export type VarkAssistantValue = {
   userId: string;
   businessId?: string;
@@ -171,7 +173,7 @@ export type VarkAssistantValue = {
   stopCapture: () => void;
   registerLauncherElement: (element: HTMLButtonElement | null) => void;
   focusLauncher: () => void;
-  sendTurn: (instruction: string, options?: { consumeDraft?: boolean; autoplay?: boolean }) => Promise<void>;
+  sendTurn: (instruction: string, options?: SendTurnOptions) => Promise<void>;
   cancelPendingTurn: () => void;
   confirmTurn: (options?: { autoplay?: boolean }) => void;
   cancelTurn: (options?: { autoplay?: boolean }) => void;
@@ -453,13 +455,18 @@ export function VarkAssistantProvider({
     }
   }, [patchMessage, setText, storedChat.messages, storedChat.scope, text]);
 
-  const sendTurn = useCallback(async (instruction: string, options?: { consumeDraft?: boolean; autoplay?: boolean }) => {
+  const sendTurn = useCallback(async (instruction: string, options?: SendTurnOptions) => {
     const targetBusiness = businessId;
-    if (!targetBusiness || !instruction.trim()) return;
-    if (locking.current) { setConnectionError("La consulta anterior sigue pendiente. Espera su resultado o cancélala antes de reenviar."); return; }
+    if (!targetBusiness || !instruction.trim()) { options?.onAudioFinished?.(false); return; }
+    if (locking.current) {
+      setConnectionError("La consulta anterior sigue pendiente. Espera su resultado o cancélala antes de reenviar.");
+      options?.onAudioFinished?.(false);
+      return;
+    }
     if (!canSendNow(canSend)) {
       if (!text.trim()) setText(instruction);
       setConnectionError(needsConnection);
+      options?.onAudioFinished?.(false);
       setTurnPhase("error");
       return;
     }
@@ -487,6 +494,7 @@ export function VarkAssistantProvider({
     setTurnPhase(currentScope || isDemoMode ? "interpreting" : "preparing");
 
     let detached = false;
+    let handedToPlayback = false;
     const request = (async () => {
       let result: VoiceReply;
       let resolvedScope = currentScope;
@@ -534,7 +542,11 @@ export function VarkAssistantProvider({
         setReviewByBusiness(previous => ({ ...previous, [targetBusiness]: { id } }));
       }
       if (result.spoken && shouldAutoplay) {
-        void playback.play(String(id), result.spoken);
+        const canContinue = !result.reply.offer && !result.reply.error && !result.reply.reopen && !result.reply.blocked;
+        handedToPlayback = Boolean(canContinue && options?.onAudioFinished);
+        void playback.play(String(id), result.spoken, handedToPlayback ? naturalEnd => {
+          options?.onAudioFinished?.(naturalEnd && requestToken.current === token);
+        } : undefined);
       }
     } catch {
       if (requestToken.current !== token) return;
@@ -547,6 +559,7 @@ export function VarkAssistantProvider({
         reply: { error: true, message: "Se interrumpió la consulta. Reenvía el texto cuando se restablezca la conexión." },
       });
     } finally {
+      if (!handedToPlayback) options?.onAudioFinished?.(false);
       if (requestToken.current === token) {
         pendingTurnRef.current = null;
         if (!detached) locking.current = false;

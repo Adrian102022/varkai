@@ -20,7 +20,7 @@ export type SmartCollectInput = {
   customerId: string;
   debtId: string;
   amount: string;
-  concept: string;
+  concept?: string;
   pilotMaxAmount?: string | null;
 };
 
@@ -98,8 +98,9 @@ export function validateSmartCollect(
     }
   }
 
-  const concept = formatCodiConcept(input.concept);
-  if (!concept) {
+  const enteredConcept = input.concept?.trim() ?? "";
+  const concept = formatCodiConcept(enteredConcept);
+  if (enteredConcept && !concept) {
     return { error: "Escribe un concepto con letras o números (máximo 40 caracteres visibles en CoDi)." };
   }
 
@@ -169,7 +170,7 @@ export function buildSmartCollectPrepared(
       card: {
         title: "Preparar solicitud CoDi",
         customer: customerName,
-        concept: validated.concept,
+        concept: validated.concept || "Sin concepto",
         amount: validated.amount,
         method: "CoDi · borrador",
         current: validated.debtBalance,
@@ -188,7 +189,7 @@ export function buildSmartCollectPrepared(
     card: {
       title: "Preparar solicitud CoDi",
       customer: customerName,
-      concept: validated.concept,
+      concept: validated.concept || "Sin concepto",
       amount: validated.amount,
       method: "CoDi · borrador",
     },

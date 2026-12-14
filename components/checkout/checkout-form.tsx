@@ -35,8 +35,9 @@ function readCheckoutDraft(value: unknown): CheckoutFields | undefined {
     || ![fields.clientId, fields.received, fields.dueDate, fields.notes].every(item => typeof item === "string" && item.length <= 500)) return;
   return fields;
 }
-export function CheckoutForm({ businessId, draftKey, initialRequest, customers, newCustomer, verifyDebts, verifyMode, pilotMaxAmount, coDiUnavailableReason, selectedDebt, selectedCustomer, assistantDraft }: {
+export function CheckoutForm({ businessId, businessName, draftKey, initialRequest, customers, newCustomer, verifyDebts, verifyMode, pilotMaxAmount, coDiUnavailableReason, selectedDebt, selectedCustomer, assistantDraft }: {
   businessId: string;
+  businessName: string;
   draftKey: string;
   initialRequest: string;
   customers: { id: string; name: string; contact: string | null }[];
@@ -148,7 +149,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
         <ul className="divide-y divide-line px-4 sm:px-6" aria-label="Conceptos a confirmar">
           {review.items.map((line, index) => (
             <li key={index} className="flex flex-wrap items-baseline justify-between gap-x-3 py-3 text-sm">
-              <span className="min-w-0 [overflow-wrap:anywhere]">{line.quantity} × {line.concept}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{line.quantity} × {line.concept || "Sin concepto"}</span>
               <strong className="tabular-nums">{moneyFromCents(lineSubtotal(line)!)}</strong>
             </li>
           ))}
@@ -232,7 +233,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
                 } : undefined}>
                 <legend className="sr-only">Concepto {index + 1}</legend>
                 <div className="vark-checkout-line-fields">
-                  <label className="vark-checkout-line-concept block min-w-0 text-sm font-semibold">Concepto
+                  <label className="vark-checkout-line-concept block min-w-0 text-sm font-semibold">Concepto{method === "credit" ? "" : " (opcional)"}
                     <input value={line.concept} maxLength={120} placeholder="Ej. Reparación de celular" className={field}
                       ref={node => {
                         if (node && pendingFocus.current === line.id) {
@@ -268,7 +269,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
       </SectionCard>
 
       {method === "codi" ? (
-        verifyDebts && verifyMode ? <VerifyDraft business={businessId} mode={verifyMode} pilotMaxAmount={pilotMaxAmount} initialRequest={initialRequest} lines={lines} debts={verifyDebts}
+        verifyDebts && verifyMode ? <VerifyDraft business={businessId} businessName={businessName} mode={verifyMode} pilotMaxAmount={pilotMaxAmount} initialRequest={initialRequest} lines={lines} debts={verifyDebts}
             customers={customers} preselected={selectedDebt} initialAllocation={assistantDraft?.allocation} initialClient={assistantDraft?.customer ?? selectedCustomer}
             storageKey={draftKey + ":pay"} onRecorded={savedDraft.clear} modality={modality} /> : (
           <>

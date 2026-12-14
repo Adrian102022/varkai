@@ -7,6 +7,7 @@ import { SectionCard } from "@/components/ui/section-card";
 import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import { CriticalBlock } from "@/components/confirm/vark-confirm";
 import { VarkVoice, type VoiceHandle } from "@/components/voice/vark-voice";
+import { ContinuousVoiceToggle, useContinuousVoice } from "@/components/voice/continuous";
 import { ResponseAudio } from "@/components/voice/playback";
 import type { VoiceAvailability } from "@/lib/voice/actions";
 import { appendDictation } from "@/lib/voice/session";
@@ -73,6 +74,8 @@ export function IntelligencePanel({
   const log = useRef<HTMLDivElement>(null);
   const reviewWasOpen = useRef(false);
   const reviewOpen = Boolean(review);
+  const continuousAvailable = Boolean(voice?.enabled && voice.listen !== false && voice.speaks && voice.autoplay !== false);
+  const continuous = useContinuousVoice(continuousAvailable && canSend && !reviewOpen, business, voiceControl);
 
   useEffect(() => {
     registerVoiceHandle(voiceControl.current);
@@ -98,10 +101,15 @@ export function IntelligencePanel({
   }, [messages]);
 
   async function request(instruction: string, consumeDraft = false) {
+    continuous.stop();
     await sendTurn(instruction, { consumeDraft, autoplay: voice?.autoplay !== false });
   }
 
   function receiveDictation(transcript: string) {
+    const latest = messages.at(-1);
+    const pendingOffer = latest?.reply?.offer && !latest.closed && (!latest.confirmation || latest.confirmation.error);
+    if (!text.trim() && !pendingOffer && continuous.submit(transcript, sendTurn)) return;
+    continuous.stop();
     setText(appendDictation(text, transcript));
     input.current?.focus();
   }
@@ -269,7 +277,10 @@ export function IntelligencePanel({
                 reviewOpen={Boolean(reviewing?.reply?.offer)}
                 onFinal={receiveDictation}
                 ref={voiceControl}
-                playing={Boolean(playback.playing)}
+                playing={Boolean(playback.playing || playback.paused || playback.loading)}
+                isPlaybackActive={playback.isActive}
+                continuous={continuous.enabled}
+                onCaptureStopped={continuous.stop}
                 playbackError={Boolean(
                   voice.speaks &&
                     (playback.failure ||
@@ -282,6 +293,7 @@ export function IntelligencePanel({
                 }}
                 onStop={playback.stop}
               />
+              {continuousAvailable && <ContinuousVoiceToggle enabled={continuous.enabled} available={continuous.available} onToggle={continuous.toggle} />}
             </div>
           )}
           {turnPhase !== "idle" && !working && turnPhaseLabel && (

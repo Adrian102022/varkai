@@ -7,10 +7,13 @@ import { agreementUrl, cents, decimal, divideSchedule, frequencies, maxInstallme
 import { prepareAgreement, prepareAgreementPayment } from "@/lib/domain/agreements/prepare";
 import { listAgreements, readAgreement, readAgreementZone, readInstallments } from "@/lib/domain/agreements/store";
 import { createSupabaseAdmin } from "@/lib/db/supabase/admin";
-import { checkoutUrl } from "@/lib/domain/checkout/rules";
+import { checkoutUrl, decimalFromCents, lineSubtotal, toCents } from "@/lib/domain/checkout/rules";
 import { customerUrl, isCustomerId } from "@/lib/domain/customers/rules";
 import { debtUrl, paymentMethods, textValue } from "@/lib/domain/debts/rules";
 import { readDebt, readReversiblePayment } from "@/lib/domain/debts/store";
+import { peyConcept } from "@/lib/integrations/pey/client";
+import { parseVerifyForm } from "@/lib/payments/form";
+import { parsePayPresentation } from "@/lib/payments/presentation";
 import { issueCodiQrForConfirmedDraft } from "@/lib/payments/codi-issue";
 import { peyLiveState, readPeyCheckoutStatus } from "@/lib/payments/pey-server";
 import { localSimulationAvailable } from "@/lib/payments/providers";
@@ -223,6 +226,59 @@ export async function requestSmartCollectReview(
   return saveManualReview(supabase, user.id, business, slots, prepared);
 }
 
+export async function requestTraditionalCodiReview(business: string, form: FormData): Promise<{ reply: Reply; scope?: string }> {
+  if (!isCustomerId(business)) return { reply: outOfScope };
+  const { supabase, user, active } = await authorize(business);
+  if (!active) return { reply: outOfScope };
+
+  const parsed = parseVerifyForm(form);
+  const presentation = parsePayPresentation(form);
+  if ("error" in parsed) return { reply: { error: true, message: parsed.error } };
+  if ("error" in presentation || presentation.data.channel !== "qr") return { reply: baseError };
+  const { request, items, client, debt, debtAmount, notes, totalCents } = parsed.data;
+  if (totalCents <= BigInt(0) || totalCents > BigInt("99999999999999")) return { reply: baseError };
+  const simulation = await localSimulationAvailable();
+  const concept = simulation ? presentation.data.concept : peyConcept(presentation.data.concept);
+  if (presentation.data.concept && !concept) return { reply: { error: true, message: "Usa letras o números en el concepto CoDi." } };
+  if (!simulation) {
+    const status = await readPeyCheckoutStatus(business);
+    if (!status.available) return { reply: { error: true, message: status.notice ?? "CoDi no está disponible." } };
+    const live = peyLiveState();
+    if (!live.enabled || totalCents > cents(live.config.maxAmount)) {
+      return { reply: { error: true, message: "El importe supera el límite disponible para este cobro CoDi." } };
+    }
+  }
+
+  const owed = debt ? await readDebt(supabase, business, debt) : null;
+  if (owed && (owed.error || !owed.data || !debtAmount || cents(debtAmount) > cents(owed.data.pending_amount)
+    || (client && client !== owed.data.client_id))) return { reply: { error: true, message: "Revisa el adeudo y su saldo." } };
+  const customerId = owed?.data?.client_id ?? client;
+  const customer = customerId ? await supabase.from("customers").select("name")
+    .eq("business_id", business).eq("id", customerId).maybeSingle() : null;
+  if (customer && (customer.error || !customer.data)) return { reply: { error: true, message: "El cliente no está disponible." } };
+
+  const manualItems = JSON.stringify(items);
+  const amount = decimalFromCents(totalCents);
+  const payload: Record<string, string> = { method: "codi", amount, concept, manualItems, manualNotes: notes, manualRequest: request };
+  if (customerId) payload.customer = customerId;
+  if (debt && debtAmount && owed?.data) {
+    Object.assign(payload, { debt, allocation: debtAmount, balance: owed.data.pending_amount });
+    if (!items.length) payload.debtOnly = "true";
+  }
+  // El resumen y el envío usan las mismas partidas persistidas en la propuesta.
+  const breakdown = items.map(item => ({ label: item.concept || "Partida sin concepto", amount: decimalFromCents(lineSubtotal(item)!) }));
+  if (debtAmount && owed?.data) breakdown.push({ label: "Al adeudo · " + owed.data.concept, amount: debtAmount });
+  return saveManualReview(supabase, user.id, business, { customer: customerId || undefined, debt: debt || undefined }, {
+    kind: "checkout", payload, card: {
+      title: debt && items.length ? "Preparar cobro compuesto" : "Preparar solicitud CoDi",
+      customer: customer?.data?.name, concept: concept || "Sin concepto", amount, method: "CoDi · QR", breakdown,
+      current: owed?.data?.pending_amount,
+      estimate: owed?.data && debtAmount ? decimalFromCents(cents(owed.data.pending_amount) - (toCents(debtAmount) ?? BigInt(0))) : undefined,
+      details: notes || undefined,
+    },
+  });
+}
+
 async function saveManualReview(
   supabase: Awaited<ReturnType<typeof requireWorkspaceUser>>["supabase"],
   actor: string, business: string, slots: Slots, prepared: Prepared,
@@ -289,8 +345,8 @@ export async function confirmOffer(business: string, scope: string, offer: strin
           error: true,
           message: issued.error ?? "No se pudo generar el QR CoDi en el proveedor. Puedes reintentar o continuar en Cobros sin duplicar solicitudes.",
           link: {
-            href: issued.href ?? checkoutUrl(business, { borrador: outcome.id }),
-            label: issued.href ? "Revisar estado en Cobros" : "Abrir borrador en Cobros",
+            href: issued.href ?? (draft.manualItems === undefined ? checkoutUrl(business, { borrador: outcome.id }) : checkoutUrl(business)),
+            label: issued.href ? "Revisar estado en Cobros" : "Volver a Cobros",
           },
         };
       }

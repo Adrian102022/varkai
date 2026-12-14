@@ -9,6 +9,8 @@ export function useVoicePlayback() {
   const decodedCache = useRef(new Map<string, AudioBuffer>());
   const activeId = useRef<string | undefined>(undefined);
   const version = useRef(0);
+  const completion = useRef<((naturalEnd: boolean) => void) | undefined>(undefined);
+  const isActive = useCallback(() => activeId.current !== undefined, []);
   const [playing, setPlaying] = useState<string>();
   const [paused, setPaused] = useState<string>();
   const [loading, setLoading] = useState<string>();
@@ -20,6 +22,9 @@ export function useVoicePlayback() {
     const node = source.current;
     source.current = null;
     if (node) { node.onended = null; node.stop(); node.disconnect(); }
+    const callback = completion.current;
+    completion.current = undefined;
+    callback?.(false);
   }, []);
 
   const stop = useCallback(() => {
@@ -73,10 +78,12 @@ export function useVoicePlayback() {
     context.current = null;
   }, [interrupt]);
 
-  const play = useCallback(async (id: string, spoken: Spoken) => {
+  const play = useCallback(async (id: string, spoken: Spoken, onFinished?: (naturalEnd: boolean) => void) => {
     stop();
     const ticket = version.current;
     const ctx = context.current;
+    activeId.current = id;
+    completion.current = onFinished;
     setLoading(id);
     try {
       if (!ctx) throw new Error("blocked");
@@ -103,13 +110,12 @@ export function useVoicePlayback() {
       }
       if (version.current !== ticket) return;
       if (ctx.state === "suspended") await ctx.resume();
+      if (version.current !== ticket) return;
       if (ctx.state !== "running") throw new Error("blocked");
       const node = ctx.createBufferSource();
       node.buffer = buffer;
       node.connect(ctx.destination);
-      node.start();
       source.current = node;
-      activeId.current = id;
       setLoading(undefined);
       setPaused(undefined);
       setPlaying(id);
@@ -120,18 +126,33 @@ export function useVoicePlayback() {
           activeId.current = undefined;
           setPlaying(undefined);
           setPaused(undefined);
+          const callback = completion.current;
+          completion.current = undefined;
+          // Deja que el navegador termine de despachar el evento de reproducción antes de abrir el micrófono.
+          window.setTimeout(() => callback?.(version.current === ticket), 0);
         }
       };
+      node.start();
     } catch (error) {
       if (version.current !== ticket) return;
+      if (source.current) {
+        source.current.onended = null;
+        source.current.disconnect();
+        source.current = null;
+      }
+      activeId.current = undefined;
+      const callback = completion.current;
+      completion.current = undefined;
+      callback?.(false);
       setLoading(undefined);
+      setPlaying(undefined);
       setFailure({ id, message: error instanceof Error && error.message === "blocked"
         ? "El navegador bloqueó el audio automático. Pulsa Escuchar respuesta."
         : "No se pudo reproducir el audio de esta respuesta. Puedes leerla en pantalla." });
     }
   }, [stop]);
 
-  return { arm, play, pause, resume, stop, playing, paused, loading, failure };
+  return { arm, play, pause, resume, stop, playing, paused, loading, failure, isActive };
 }
 
 const synthesisErrors: Record<string, string> = {

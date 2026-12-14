@@ -46,6 +46,9 @@ export type CheckoutDraft = {
   allocation?: string;
   method?: "codi" | "efectivo";
   debtOnly?: "true";
+  manualItems?: string;
+  manualNotes?: string;
+  manualRequest?: string;
 };
 export type TurnMemory = { u: string; a: string; op?: string };
 export type Slots = {

@@ -6,7 +6,9 @@ import { SectionCard } from "@/components/ui/section-card";
 import { CheckoutSummary } from "./checkout-summary";
 import { checkoutTotal, moneyFromCents, toCents, type CheckoutLine } from "@/lib/domain/checkout/rules";
 import { createLocalRequest } from "@/lib/payments/actions";
-import { createPeyRequest } from "@/lib/payments/pey-actions";
+import { cancelOffer, confirmOffer, requestTraditionalCodiReview } from "@/lib/ai/actions";
+import type { Proposal, Reply } from "@/lib/ai/contracts";
+import { VarkConfirm } from "@/components/confirm/vark-confirm";
 import { mxn } from "@/lib/domain/debts/rules";
 import { checkoutUrl } from "@/lib/domain/checkout/rules";
 import { DraftNotice, useWorkspaceDraft } from "@/components/resilience/draft";
@@ -30,8 +32,8 @@ function readCodiDraft(value: unknown): CodiDraft | undefined {
   return draft;
 }
 
-export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, lines, debts, customers, preselected, storageKey, initialAllocation, initialClient, onRecorded, modality }: {
-  business: string; mode: VerifyMode; pilotMaxAmount?: string | null; initialRequest: string; lines: CheckoutLine[]; debts: VerifyDebtOption[];
+export function VerifyDraft({ business, businessName, mode, pilotMaxAmount, initialRequest, lines, debts, customers, preselected, storageKey, initialAllocation, initialClient, onRecorded, modality }: {
+  business: string; businessName: string; mode: VerifyMode; pilotMaxAmount?: string | null; initialRequest: string; lines: CheckoutLine[]; debts: VerifyDebtOption[];
   customers: {id: string; name: string; contact: string | null}[]; preselected?: string; storageKey: string;
   initialAllocation?: string; initialClient?: string; onRecorded: () => void; modality: ReactNode;
 }) {
@@ -41,7 +43,7 @@ export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, li
   const saved = useWorkspaceDraft(storageKey, readCodiDraft);
   const lock = useRef(false);
   const fields = saved.value ?? {
-    debtId: preselected ?? "", amount: initialAllocation ?? "", client: initialClient ?? "", notes: "", channel: "qr" as const, concept: "Cobro CoDi",
+    debtId: preselected ?? "", amount: initialAllocation ?? "", client: initialClient ?? "", notes: "", channel: "qr" as const, concept: "",
   };
   const { amount, notes, channel, concept } = fields;
   const debtId = debts.some(item => item.id === fields.debtId) ? fields.debtId : "";
@@ -52,6 +54,10 @@ export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, li
   const reviewButton = useRef<HTMLButtonElement>(null);
   const returningToDraft = useRef(false);
   const [review, setReview] = useState<{ items: string; total: string; breakdown: string }>();
+  const [codiReview, setCodiReview] = useState<{ offer: Proposal; scope: string }>();
+  const [codiResult, setCodiResult] = useState<Reply>();
+  const [codiBusy, setCodiBusy] = useState(false);
+  const [codiError, setCodiError] = useState("");
   function recorded(href: string) {
     recovery.clear();
     saved.clear();
@@ -65,7 +71,7 @@ export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, li
     recovery.start();
     form.set("request", recovery.id);
     try {
-      const result = await withDeadline((live ? createPeyRequest : createLocalRequest)(business, previous, form));
+      const result = await withDeadline(createLocalRequest(business, previous, form));
       if (result.href) recorded(result.href);
       return result;
     } catch {
@@ -82,7 +88,7 @@ export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, li
       reviewButton.current?.focus();
       returningToDraft.current = false;
     }
-  }, [review]);
+  }, [review, codiReview]);
 
   const items = lines.length === 1 && !lines[0].concept.trim() && !lines[0].unit_price.trim() && lines[0].quantity === "1" ? [] : lines;
   const sale = items.length ? checkoutTotal(items) : zero;
@@ -91,14 +97,63 @@ export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, li
   const total = sale !== null && allocation !== null ? sale + allocation : null;
   const serialized = JSON.stringify(items.map(({ concept, unit_price, quantity }) => ({ concept, unit_price, quantity })));
   const recipient = channel === "push" ? mexicanPhone(phone) : null;
-  const publicConcept = normalizePublicConcept(concept);
+  const publicConcept = normalizePublicConcept(concept, channel === "qr");
   const pilotCap = live && pilotMaxAmount ? toCents(pilotMaxAmount) : null;
   const exceedsPilotCap = total !== null && pilotCap !== null && total > pilotCap;
-  const ready = !exceedsPilotCap && total !== null && total > zero && total <= BigInt("99999999999999") && items.every(line => line.concept.trim())
-    && Boolean(publicConcept) && (channel !== "push" || Boolean(recipient))
+  const ready = !exceedsPilotCap && total !== null && total > zero && total <= BigInt("99999999999999") && publicConcept !== null && (channel !== "push" || Boolean(recipient))
     && (!debtId || (selected && allocation !== null && allocation <= (toCents(selected.pending_amount) ?? zero)));
 
-  const fieldsDisabled = Boolean(review) || pending || Boolean(href);
+  const fieldsDisabled = Boolean(review) || Boolean(codiReview) || codiBusy || pending || Boolean(href);
+
+  async function prepareCodiReview() {
+    if (lock.current || recovery.waiting || !ready || !canSendNow(canSend)) return;
+    lock.current = true;
+    setCodiBusy(true);
+    setCodiError("");
+    setCodiResult(undefined);
+    try {
+      const form = new FormData();
+      for (const [key, value] of Object.entries({ request: recovery.id, items: serialized, client: debtId ? "" : client,
+        debt: debtId, debt_amount: debtId ? amount : "", notes, pay_channel: "qr", pay_concept: publicConcept ?? "" })) {
+        form.set(key, value);
+      }
+      const { reply, scope } = await withDeadline(requestTraditionalCodiReview(business, form));
+      if (reply.offer && scope) setCodiReview({ offer: reply.offer, scope });
+      else setCodiError(reply.message);
+    } catch {
+      check();
+      setCodiError("No se pudo preparar la revisión. Vuelve a intentarlo.");
+    } finally {
+      lock.current = false;
+      setCodiBusy(false);
+    }
+  }
+
+  async function finishCodiReview(authorize: boolean) {
+    if (!codiReview || lock.current) return;
+    lock.current = true;
+    setCodiBusy(true);
+    try {
+      const { offer, scope } = codiReview;
+      if (authorize) recovery.start();
+      const result = await withDeadline(authorize ? confirmOffer(business, scope, offer.id, offer.digest) : cancelOffer(business, scope, offer.id));
+      if (result.redirectTo) recorded(result.redirectTo);
+      if (authorize || result.error) setCodiResult(result);
+      else closeCodiReview();
+    } catch {
+      check();
+      setCodiResult({ error: true, message: waitingForReceipt });
+    } finally {
+      lock.current = false;
+      setCodiBusy(false);
+    }
+  }
+
+  function closeCodiReview() {
+    returningToDraft.current = true;
+    setCodiReview(undefined);
+    setCodiResult(undefined);
+  }
 
   return (
     <>
@@ -131,7 +186,7 @@ export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, li
                 </select>
               </label>
             )}
-            <label className="block text-sm font-semibold">Concepto visible al cliente
+            <label className="block text-sm font-semibold">Concepto visible al cliente{channel === "qr" ? " (opcional)" : ""}
               <input className="ui-input mt-1" value={concept} maxLength={publicConceptLimit} onChange={event => patch({ concept: event.target.value })} />
             </label>
             <label className="block text-sm font-semibold">Notas (opcional)
@@ -185,7 +240,7 @@ export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, li
           <div className="rounded-control bg-mist p-3 text-sm">
             <h2 ref={reviewHeading} tabIndex={-1} className="font-semibold">Confirmar {payChannels[channel]}</h2>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{review.total}</p>
-            <p>{publicConcept}</p>
+            <p>{publicConcept || "Sin concepto"}</p>
             {recipient && <p className="font-semibold">Destinatario {recipient}</p>}
             <p>{review.breakdown}</p>
             <p className="text-muted">{live
@@ -204,17 +259,22 @@ export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, li
         </form>
       ) : (
         <CheckoutSummary method="codi" count={items.length} total={total !== null && total > zero ? moneyFromCents(total) : "—"}>
-          <button ref={reviewButton} type="button" className="ui-button ui-button-primary" disabled={!ready || !canSend || recovery.waiting} onClick={() => {
+          <button ref={reviewButton} type="button" className="ui-button ui-button-primary" disabled={!ready || !canSend || recovery.waiting || codiBusy} onClick={() => {
+            if (channel === "qr") { void prepareCodiReview(); return; }
             if (total !== null && sale !== null && allocation !== null) setReview({
               items: serialized, total: moneyFromCents(total),
               breakdown: "Conceptos " + moneyFromCents(sale) + " · Adeudo " + moneyFromCents(allocation),
             });
-          }}>Revisar solicitud</button>
+          }}>{codiBusy && !codiReview ? "Preparando revisión…" : "Revisar solicitud"}</button>
         </CheckoutSummary>
       )}
+      {codiError && <p role="alert" className="ui-alert ui-alert-error">{codiError}</p>}
+      <VarkConfirm offer={codiReview?.offer ?? null} business={businessName} simulation={!live} pending={codiBusy} result={codiResult}
+        onAuthorize={() => void finishCodiReview(true)} onCorrect={() => void finishCodiReview(false)}
+        onCancel={() => void finishCodiReview(false)} onClose={closeCodiReview} />
       <RecoveryNotice waiting={!pending && recovery.waiting} looking={recovery.looking} message={recovery.message}
         verify={() => void recovery.verify(result => recorded(checkoutUrl(business, { pago: result.id })))} />
-      <DraftNotice available={Boolean(saved.value)} saved={saved.saved} disabled={pending || recovery.waiting}
+      <DraftNotice available={Boolean(saved.value)} saved={saved.saved} disabled={pending || recovery.waiting || codiBusy || Boolean(codiReview)}
         discard={() => { saved.clear(); setPhone(""); setReview(undefined); }} />
     </>
   );

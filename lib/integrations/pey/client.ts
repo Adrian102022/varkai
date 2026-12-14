@@ -14,7 +14,7 @@ export type PeyClientConfig = { apiKey: string; baseUrl: string; timeoutMs: numb
 
 export type CreateQrInput = {
   amount: string;
-  concept: string;
+  concept?: string;
   expiration: number;
   numRef: string;
   bankAccountId?: string;
@@ -61,7 +61,7 @@ export function peyConcept(text: string) {
 export function validateCreateQr(input: CreateQrInput) {
   const amount = peyAmount(input.amount);
   if (amount === null) throw new PeyInputError("amount");
-  if (!input.concept || input.concept !== peyConcept(input.concept)) throw new PeyInputError("concept");
+  if (input.concept !== undefined && input.concept !== peyConcept(input.concept)) throw new PeyInputError("concept");
   if (!Number.isInteger(input.expiration) || input.expiration < 360 || input.expiration > 3600) throw new PeyInputError("expiration");
   if (!/^[0-9]{1,7}$/.test(input.numRef)) throw new PeyInputError("numRef");
   if (input.bankAccountId !== undefined && !peyUlid.test(input.bankAccountId)) throw new PeyInputError("bankAccountId");
@@ -70,7 +70,7 @@ export function validateCreateQr(input: CreateQrInput) {
     throw new PeyInputError("metadata");
   }
   return {
-    amount, concept: input.concept, expiration: input.expiration, numRef: input.numRef,
+    amount, ...(input.concept ? { concept: input.concept } : {}), expiration: input.expiration, numRef: input.numRef,
     generateImage: true, ...(input.bankAccountId === undefined ? {} : { bankAccountId: input.bankAccountId }),
     metadata: Object.fromEntries(entries),
   };
@@ -216,7 +216,7 @@ export async function verifyCodiQrPayment(config: PeyClientConfig, payment: {
     if (isRecord(item)) {
       return item.status === "PAID" && item.currency === "MXN" && item.paymentMethod === "CODI"
         && decimalAmount(amounts.get(item)) === amount && item.datePaid === paidAt
-        && item.description === payment.concept;
+        && (item.description ?? "") === payment.concept;
     }
     const cursor = result.payload.nextToken;
     if (typeof cursor !== "string" || !cursor || cursor === nextToken || cursor.length > 2048) return false;
@@ -257,14 +257,15 @@ export async function readCodiQrPaidTransactions(config: PeyClientConfig, qrId: 
       seenIds.add(item.id);
       if (item.status !== "PAID") continue;
       const amount = decimalAmount(amounts.get(item));
+      const concept = item.description ?? "";
       if (!amount || item.currency !== "MXN" || item.paymentMethod !== "CODI"
         || typeof item.datePaid !== "number" || !Number.isSafeInteger(item.datePaid)
         || item.datePaid <= 0 || item.datePaid > 253402300799
-        || typeof item.description !== "string") {
+        || typeof concept !== "string") {
         return { kind: "error", reason: "invalid_paid_payment" };
       }
       payments.push({ transactionId: item.id, amount, paidAt: new Date(item.datePaid * 1000).toISOString(),
-        concept: item.description });
+        concept });
     }
 
     const cursor = result.payload.nextToken;

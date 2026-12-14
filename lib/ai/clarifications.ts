@@ -27,7 +27,7 @@ export function missingFields(intent: DraftIntent, hasActiveCustomer = false): s
     case "checkout":
       if (intent.debtOnly || intent.relativeAmount) needCustomer();
       if (!has("amount") && !has("relativeAmount")) missing.push("amount");
-      if (!intent.debtOnly && !intent.relativeAmount && !has("concept")) missing.push("concept");
+      if (!intent.debtOnly && !intent.relativeAmount && (intent.concept?.length ?? 0) > 120) missing.push("concept");
       break;
     case "agreementPromise":
       needCustomer();

@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/db/supabase/admin";
 import { readMemberships, requireWorkspaceUser, resolveActiveMembership } from "@/lib/businesses/server";
@@ -37,7 +37,7 @@ export async function createPeyRequest(business: string, _state: { error?: strin
   if (!admin) return { error: unavailable };
 
   const concept = peyConcept(presentation.data.concept);
-  if (!concept) return { error: "Escribe un concepto con letras o números para el QR CoDi." };
+  if (presentation.data.concept && !concept) return { error: "Escribe un concepto con letras o números para el QR CoDi." };
   const reserved = await admin.rpc("begin_pey_qr_with_credentials", {
     p_business: business, p_actor: user.id, p_key: request, p_items: items, p_client: client || null,
     p_debt: debt || null, p_debt_amount: debtAmount, p_notes: notes || null,

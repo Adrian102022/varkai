@@ -70,7 +70,8 @@ test("importes: precisión decimal, millares con coma y palabras, sin redondeo n
 
 test("solo se pregunta lo que falta y el cobro con cliente pide primero el importe", () => {
   assert.deepEqual(missingFields({ operation: "checkout", amount: "350.00", concept: "reparación", method: "codi" }), []);
-  assert.deepEqual(missingFields({ operation: "checkout", customer: "Juan" }), ["amount", "concept"]);
+  assert.deepEqual(missingFields({ operation: "checkout", customer: "Juan" }), ["amount"]);
+  assert.deepEqual(missingFields({ operation: "checkout", amount: "350.00", method: "codi" }), []);
   assert.deepEqual(missingFields({ operation: "debt", amount: "500.00" }, true), ["concept", "due"]);
   assert.equal(checkoutFollowUp("Juan", { amount: true, concept: true }, false), "¿Qué importe quieres cobrarle a Juan?");
   assert.equal(checkoutFollowUp(undefined, { amount: false, concept: true }, true), "¿Qué concepto le ponemos al cobro?");

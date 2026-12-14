@@ -59,7 +59,8 @@ export function parsePaymentEvent(body: Uint8Array):
   }
   if (!hasText(numRef, 128)) return { kind: "invalid", field: "numRef" };
   if (typeof apiKeyId !== "string" || !ulid.test(apiKeyId)) return { kind: "invalid", field: "apiKeyId" };
-  if (typeof concept !== "string") return { kind: "invalid", field: "concept" };
+  const description = type === "codi.qr.payment_received" ? concept ?? "" : concept;
+  if (typeof description !== "string") return { kind: "invalid", field: "concept" };
   if (!isRecord(metadata)) return { kind: "invalid", field: "metadata" };
   // Pey envía null cuando el QR usa la cuenta CoDi asociada a la clave.
   const implicitQrAccount = type === "codi.qr.payment_received" && bankAccountId === null;
@@ -83,7 +84,7 @@ export function parsePaymentEvent(body: Uint8Array):
       amount,
       paid_at: new Date(datePaid * 1000).toISOString(),
       bank_reference: numRef,
-      concept,
+      concept: description,
       provider_key: apiKeyId,
       external_request: type === "codi.qr.payment_received" && typeof codiQrId === "string" ? codiQrId : null,
       vark_request: typeof varkRequest === "string" ? varkRequest.toLowerCase() : null,

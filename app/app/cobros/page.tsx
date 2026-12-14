@@ -203,7 +203,7 @@ export default async function CheckoutPage({ searchParams }: {
             fullCheckoutHref={fullCheckoutHref}
           />
         ) : (
-          <CheckoutForm key={businessId + (draftId ?? "")} businessId={businessId} draftKey={"vark-checkout:" + user.id + ":" + businessId + (draftId ? ":" + draftId : "")}
+          <CheckoutForm key={businessId + (draftId ?? "")} businessId={businessId} businessName={active.business.name} draftKey={"vark-checkout:" + user.id + ":" + businessId + (draftId ? ":" + draftId : "")}
             initialRequest={draft && draftId ? draftId : crypto.randomUUID()} customers={customers.options} assistantDraft={draft}
             newCustomer={customerUrl(businessId, { vista: "nuevo" })} selectedDebt={selectedDebt} selectedCustomer={selectedCustomer}
             verifyMode={verifyMode} pilotMaxAmount={pilotMaxAmount} coDiUnavailableReason={coDiUnavailableReason}

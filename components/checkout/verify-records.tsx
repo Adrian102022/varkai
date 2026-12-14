@@ -1,5 +1,7 @@
 "use client";
 
+import { ReceiptDownload } from "./receipt-download";
+
 import Link from "next/link";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { financialDate } from "@/components/debts/debt-display";
@@ -148,7 +150,7 @@ export function VerifyReceipt({ business, payment, balance, deadline, observedAt
           <h2 className="text-lg font-semibold tracking-tight">VARK Verify</h2>
           <PaymentState request={request} state={state} announce />
           <p className="text-sm font-medium text-muted">{request.confirmed_at ? "Comprobante interno" : "Solicitud de pago"}</p>
-          {payment.presentation.data && <p className="break-words text-sm font-semibold">{payment.presentation.data.concept}</p>}
+          {payment.presentation.data?.concept && <p className="break-words text-sm font-semibold">{payment.presentation.data.concept}</p>}
           <CopyReference reference={request.reference} />
           <p className="text-sm text-muted">{request.customer?.name ?? "Sin cliente"} · {request.provider === "local" ? "Simulación local" : "CoDi Pey"} · Sin validez fiscal</p>
           {paymentDateInfo && <p className="text-sm text-muted">{paymentDateInfo}</p>}
@@ -165,6 +167,9 @@ export function VerifyReceipt({ business, payment, balance, deadline, observedAt
           <div><dt className="text-muted">Al adeudo</dt><dd className="tabular-nums">{mxn(request.debt_amount)}</dd></div>
           {balance && <div><dt className="text-muted">Saldo actual del adeudo</dt><dd className="font-semibold tabular-nums">{mxn(balance)}</dd></div>}
         </dl>
+        {request.state === "confirmed" && payment.receiptEvidence.data && (
+          <ReceiptDownload key={business + ":" + request.id} business={business} payment={request.id} />
+        )}
         <div className="flex flex-wrap gap-2">
           {request.operation_id && <Link href={checkoutUrl(business, { folio: request.operation_id })} className="ui-button ui-button-secondary">Ver conceptos</Link>}
           {request.debt_id && <Link href={debtUrl(business, { folio: request.debt_id })} className="ui-button ui-button-secondary">Ver adeudo</Link>}

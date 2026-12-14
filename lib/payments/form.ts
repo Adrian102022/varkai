@@ -22,13 +22,13 @@ export function parseVerifyForm(form: FormData): { error: string } | { data: Ver
   }
   let items: unknown;
   try { items = JSON.parse(serialized); } catch { return { error: "Revisa los conceptos." }; }
-  if (!Array.isArray(items) || items.length > maxCheckoutItems || (!items.length && !debt)) return { error: "Agrega un concepto o un adeudo." };
+  if (!Array.isArray(items) || items.length > maxCheckoutItems || (!items.length && !debt)) return { error: "Agrega una partida o un adeudo." };
   const normalized = [];
   let totalCents = debtAmount ? toCents(debtAmount) ?? BigInt(0) : BigInt(0);
   for (const line of items) {
     const concept = normalizeCustomerText(line?.concept);
     const price = typeof line?.unit_price === "string" ? exactAmount(line.unit_price.trim()) : null;
-    if (!concept || [...concept].length > 120 || !price || typeof line?.quantity !== "string" || !/^[1-9]\d{0,2}$/.test(line.quantity)) {
+    if ((line?.concept != null && typeof line.concept !== "string") || [...concept].length > 120 || !price || typeof line?.quantity !== "string" || !/^[1-9]\d{0,2}$/.test(line.quantity)) {
       return { error: "Revisa el concepto, el precio y la cantidad de cada partida." };
     }
     normalized.push({ concept, unit_price: price, quantity: line.quantity });

@@ -329,12 +329,13 @@ const prepareCheckout: Tool = async (context, input) => {
       scoped.slots = { ...scoped.slots, debt: foundRelative.debt.id };
     }
   }
-  if (!amount || (!input.debtOnly && !next.debtOnly && (!concept || concept.length > 120))) {
+  const invalidConcept = !input.debtOnly && !next.debtOnly && concept.length > 120;
+  if (!amount || invalidConcept) {
     if (input.debtOnly || next.debtOnly) {
       return clarify(scoped, next, "Indica el importe exacto que quieres solicitar para el adeudo.", ["amount"]);
     }
     // Pregunta solo por lo que falta; con cliente identificado se pide primero el importe (2.3).
-    const missing = { amount: !amount, concept: !concept || concept.length > 120 };
+    const missing = { amount: !amount, concept: invalidConcept };
     const fields = missing.amount ? (missing.concept && !customer ? ["amount", "concept"] : ["amount"]) : ["concept"];
     return clarify(scoped, next, checkoutFollowUp(customer?.name, missing, input.method === "codi"), fields);
   }
@@ -383,12 +384,12 @@ const prepareCheckout: Tool = async (context, input) => {
     }, { ...finish(scoped.slots), sale: effectiveDebtOnly ? scoped.slots.sale : { amount, concept, customer: customer?.id, day: context.day } }),
     prepared: { kind: "checkout", payload, card: {
       title: input.composed ? "Preparar cobro compuesto" : method === "codi" ? "Preparar solicitud CoDi" : "Preparar cobro",
-      customer: customer?.name, concept, amount: decimalFromCents(total),
+      customer: customer?.name, concept: concept || "Sin concepto", amount: decimalFromCents(total),
       method: method === "codi" ? "CoDi · borrador" : method === "efectivo" ? "Efectivo · borrador" : "Por elegir en Cobros",
       current, estimate: allocation && current ? decimalFromCents(cents(current) - cents(allocation)) : undefined,
       details: allocation ? (effectiveDebtOnly ? "Al adeudo " : "Venta " + mxn(amount) + " · al adeudo ") + mxn(allocation) : undefined,
       breakdown: allocation ? [
-        ...(effectiveDebtOnly ? [] : [{ label: "Venta · " + concept, amount }]),
+        ...(effectiveDebtOnly ? [] : [{ label: concept ? "Venta · " + concept : "Venta sin concepto", amount }]),
         { label: "Al adeudo · " + (effectiveDebtOnly ? concept : "saldo anterior"), amount: allocation },
       ] : undefined,
     } },

@@ -30,6 +30,7 @@ type Progress = Extract<RecognitionEvent, { type: "progress" }>;
 export type VoiceHandle = {
   suspend: () => void;
   isListening?: () => boolean;
+  restartListening?: () => boolean;
 };
 
 export type VoicePresentation = {
@@ -51,6 +52,9 @@ type VoiceProps = {
   busy: boolean;
   playing: boolean;
   playbackError: boolean;
+  isPlaybackActive?: () => boolean;
+  continuous?: boolean;
+  onCaptureStopped?: () => void;
   compact?: boolean;
   onInterrupt: () => void;
   onStop: () => void;
@@ -58,7 +62,7 @@ type VoiceProps = {
   ref?: Ref<VoiceHandle>;
 };
 
-export function useVarkVoice({ business, speaks, cartesia = false, enabled = true, reviewOpen, busy, playing, playbackError, compact = false, onInterrupt, onStop, onFinal, ref }: VoiceProps) {
+export function useVarkVoice({ business, speaks, cartesia = false, enabled = true, reviewOpen, busy, playing, playbackError, isPlaybackActive, continuous = false, onCaptureStopped, compact = false, onInterrupt, onStop, onFinal, ref }: VoiceProps) {
   const title = useId();
   const hint = useId();
   const [session, setSession] = useState(initialVoice);
@@ -75,8 +79,9 @@ export function useVarkVoice({ business, speaks, cartesia = false, enabled = tru
   const [hasSamples, setHasSamples] = useState(false);
   const [metrics, setMetrics] = useState<Metrics>({});
   const deliver = useRef(onFinal);
+  const captureStopped = useRef(onCaptureStopped);
 
-  useEffect(() => { deliver.current = onFinal; }, [onFinal]);
+  useEffect(() => { deliver.current = onFinal; captureStopped.current = onCaptureStopped; }, [onCaptureStopped, onFinal]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -108,9 +113,8 @@ export function useVarkVoice({ business, speaks, cartesia = false, enabled = tru
       setProgress(undefined);
       setHasSamples(false);
     }
+    if (closeMic && !submit) captureStopped.current?.();
     if (submit) {
-      // "submit" es el final validado por la máquina de estados. Aquí solo
-      // vuelve al compositor editable. Su formulario controla el envío.
       deliver.current(submit);
       const next = reduceVoice(sessionRef.current, { type: "reply", offer: false, audio: false }).state;
       sessionRef.current = next;
@@ -125,7 +129,8 @@ export function useVarkVoice({ business, speaks, cartesia = false, enabled = tru
   useImperativeHandle(ref, () => ({
     suspend,
     isListening: () => micOpen(sessionRef.current.phase),
-  }), [suspend]);
+    restartListening: () => begin(true),
+  }));
 
   useEffect(() => () => {
     teardown();
@@ -188,18 +193,20 @@ export function useVarkVoice({ business, speaks, cartesia = false, enabled = tru
     if (live.current === current) current.timers.push(window.setTimeout(() => dispatch({ type: "silence" }), 3000));
   }
 
-  function begin() {
-    if (!enabled || busy || reviewOpen || live.current) return;
+  function begin(automatic = false) {
+    if (!enabled || busy || reviewOpen || live.current || (automatic && isPlaybackActive?.())) return false;
     if (!voiceNoticeAccepted.current) {
+      if (automatic) return false;
       const accepted = window.confirm(
         "Para reconocer el dictado, tu navegador o Cartesia pueden recibir audio según el motor. Vosk procesa en tu dispositivo. Puedes escribir sin activar el micrófono. ¿Quieres continuar con la voz?",
       );
-      if (!accepted) return;
+      if (!accepted) return false;
       voiceNoticeAccepted.current = true;
     }
     const clickedAt = performance.now();
     const preference = selection === "cartesia" && !cartesia ? "auto" : selection;
-    onInterrupt();
+    if (!automatic) onInterrupt();
+    if (isPlaybackActive?.()) return false;
     setMetrics({});
     dispatch({ type: "start" });
     const turn = createRecognitionTurn(preference, (provider, emit) => {
@@ -273,6 +280,7 @@ export function useVarkVoice({ business, speaks, cartesia = false, enabled = tru
     const current: Live = { turn, clickedAt, heardSpeech: false, timers: [] };
     live.current = current;
     void turn.start();
+    return true;
   }
 
   const phase = listening ? session.phase : playing ? "speaking" : reviewOpen ? "awaiting"
@@ -299,7 +307,7 @@ export function useVarkVoice({ business, speaks, cartesia = false, enabled = tru
             {phase === "connecting" ? "Cancelar" : "Cancelar grabación"} <kbd className="ml-1 hidden text-xs text-muted sm:inline">Esc</kbd>
           </button>
         ) : (
-          <button type="button" onClick={begin} onPointerEnter={() => { if (selected !== "web-speech") void preloadPcmWorklet(); }}
+          <button type="button" onClick={() => begin()} onPointerEnter={() => { if (selected !== "web-speech") void preloadPcmWorklet(); }}
             disabled={busy || reviewOpen} aria-describedby={hint}
             className={"ui-button ui-button-secondary " + (compact ? "min-h-11 px-3 py-2 text-xs" : "")}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
@@ -343,7 +351,7 @@ export function useVarkVoice({ business, speaks, cartesia = false, enabled = tru
       )}
       {session.partial && <p className="text-sm italic text-muted [overflow-wrap:anywhere]">{session.partial}</p>}
       {session.error && <p role="alert" className="ui-alert ui-alert-error">{session.error}</p>}
-      <p id={hint} className="text-xs text-muted">{privacy} Revisa el dictado antes de enviarlo.</p>
+      <p id={hint} className="text-xs text-muted">{privacy} {continuous ? "El dictado se envía al terminar." : "Revisa el dictado antes de enviarlo."}</p>
       {!compact && metrics.readyMs !== undefined && (
         <p className="text-xs tabular-nums text-muted">
           Micrófono listo en {metrics.readyMs} ms

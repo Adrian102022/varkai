@@ -144,7 +144,7 @@ export function SmartCollectForm({
     && amountCents > BigInt(0)
     && !exceedsBalance
     && !exceedsPilotCap
-    && sanitizedConcept
+    && (!concept.trim() || sanitizedConcept)
     && (collectMode === "independent" || Boolean(selectedDebt))
     && (!pendingQrForDebt || replacePending),
   );
@@ -508,7 +508,7 @@ export function SmartCollectForm({
 
             {/* Paso 3 y 4: Importe, saldo y concepto */}
             <SectionCard labelledBy="smart-collect-amount-title" className="space-y-3 p-4 sm:p-5">
-              <h2 id="smart-collect-amount-title" className="text-lg font-semibold tracking-tight">2. Importe y concepto</h2>
+              <h2 id="smart-collect-amount-title" className="text-lg font-semibold tracking-tight">2. Importe</h2>
 
               {selectedDebt && (
                 <div className="rounded-control bg-mist px-3.5 py-2.5 text-sm">
@@ -543,7 +543,7 @@ export function SmartCollectForm({
                   />
                 </label>
                 <label className="block min-w-0 text-sm font-semibold">
-                  Concepto para CoDi
+                  Concepto para CoDi (opcional)
                   <input
                     name="concept"
                     value={concept}
@@ -596,7 +596,7 @@ export function SmartCollectForm({
               <p className="text-xs text-muted">
                 {sanitizedConcept
                   ? <>Concepto visible en CoDi: <strong className="text-ink">{sanitizedConcept}</strong></>
-                  : "Escribe hasta 40 caracteres con letras o números."}
+                  : "Si agregas un concepto, usa hasta 40 caracteres."}
               </p>
 
               {/* Aviso de QR pendiente existente para el mismo adeudo */}
