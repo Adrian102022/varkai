@@ -4,6 +4,8 @@
 
 > VARK escucha, comprende, propone y comunica. El comerciante conserva el control de su dinero.
 
+**VARK Voice 2.0 (14 de diciembre de 2026).** El dictado se envía solo a VARK Intelligence al terminar de hablar. Hay conversación continua opcional y un fin de turno que tolera pausas. Arquitectura, benchmark y limitaciones en [VARK_VOICE_2.md](VARK_VOICE_2.md).
+
 VARK Voice permite hablarle al asistente por turnos. Está dentro de VARK Intelligence y se abre desde el dashboard con **Hablar con VARK**. Está apagado por defecto (`VARK_VOICE_ENABLED=0`).
 
 ## Reconocimiento de voz
@@ -24,7 +26,7 @@ VARK usa los paquetes que el navegador ya tiene instalados. La detección de `pr
 
 ### Micrófono flotante
 
-El micrófono de la esquina inferior derecha abre una captura con la prioridad automática de VARK Voice. Pulsa de nuevo mientras escucha para terminar el dictado. **Esc** cancela la captura sin incorporar la vista previa al borrador. El resultado final aparece en **Revisa el dictado**, donde puedes editarlo y enviarlo aunque el mini chat esté cerrado.
+El micrófono de la esquina inferior derecha abre una captura con la prioridad automática de VARK Voice. Pulsa de nuevo mientras escucha para terminar el dictado. **Esc** cancela la captura sin incorporar la vista previa al borrador. Al terminar de hablar, la instrucción se envía sola a VARK Intelligence, aunque el mini chat esté cerrado. Con **Revisar antes de enviar** activado, o si la transcripción es dudosa, el texto aparece en **Revisa el dictado** para editarlo y enviarlo.
 
 El turno se incorpora a la conversación habitual. La respuesta escrita y el control para escuchar aparecen en la tarjeta. Si la reproducción automática está habilitada, comienza al llegar el audio. Las propuestas de operaciones sensibles abren VARK Confirm. Si falta conexión, el dictado queda editable y puede enviarse cuando se restablezca.
 

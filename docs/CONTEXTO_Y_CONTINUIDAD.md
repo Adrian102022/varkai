@@ -1,5 +1,7 @@
 # VARK AI y continuidad del proyecto
 
+**Último relevo (14 de diciembre de 2026).** Claude integró VARK Voice 2.0 con la conversación continua del Prompt 047 y activó GLM como intérprete generalista (`VARK_AI_MODE=glm`). [Prompt 048](#2026-12-14--claude--prompt-048--vark-intelligence-generalista-y-vark-voice-20) · [GLM](VARK_GLM_INTEGRATION.md) · [Voice 2.0](VARK_VOICE_2.md)
+
 **Relevo del 9 de diciembre de 2026.** Codex corrigió la confirmación y el reenvío de Auth en producción. El flujo se validó en Chrome y Mailpit. Las plantillas de Supabase esperan autorización. [Incidente y SMTP](AUTH_AMPLIFY.md)
 
 **Último relevo del 9 de diciembre de 2026.** Las 29 migraciones de Supabase se aplicaron tras verificar el respaldo. El catálogo remoto coincide con el local. [Auditoría de Supabase](SUPABASE_REMOTE_READINESS.md)
@@ -1718,3 +1720,35 @@ Los cambios abarcan `app/`, `components/`, `lib/`, activos de `public/`, scripts
 - Voz. `components/intelligence/{assistant-provider,mini-chat,panel}.tsx`, `components/voice/{continuous,playback,vark-voice}.tsx` y `lib/voice/continuous.ts`.
 - Recibos. `app/api/pay/receipt/route.ts`, `components/checkout/{receipt-download,verify-records}.tsx`, `lib/payments/{receipt,receipt-share,requests}.ts`, `package.json` y `package-lock.json`.
 - Pruebas y continuidad. `tests/payments/{prompt047,vark-intelligence23}.test.mjs`, `tests/voice/continuous.test.mjs`, `tests/sql/optional_checkout_concept.sql`, `docs/CHANGELOG.md` y `docs/CONTEXTO_Y_CONTINUIDAD.md`.
+
+## 2026-12-14 · Claude · Prompt 048 — VARK Intelligence generalista y VARK Voice 2.0
+
+- **Base y método.** Checkout aislado `D:\Hackathon\build\worktrees\voice-2`, rama `claude/glm-voice-048`, creada desde `origin/release/aws-amplify` (`d595ef7e`). No se tocaron el checkout principal ni los worktrees de Codex. El commit de esta integración se publica en `release/aws-amplify`. El SHA y el despliegue de Amplify quedan en el informe del hilo y en el siguiente relevo.
+- **Voz.**
+  - Un solo ciclo: `lib/voice/conversation.ts`.
+  - Un solo envío: `submitDictation` → `sendTurn({ source: "voice", onAudioFinished })`, con compuerta de duplicados.
+  - Un solo botón de conversación continua.
+  - Se conservaron el aviso de privacidad, `isPlaybackActive`, `restartListening`, el corte de la respuesta y la pausa de la continua ante una propuesta.
+- **Intelligence.**
+  - `unequivocal()` decide qué resuelve el intérprete local sin modelo.
+  - Con `glm`, el resto lo interpreta GLM, con campos anclados, bloqueos previos y pregunta ante dos importes.
+  - Si el presupuesto se agota o la cuota no se verifica, el turno sigue con el respaldo determinista y un mensaje claro.
+  - El modo se lee con `interpreterMode()`.
+- **Archivos.**
+  - Voz: `components/voice/vark-voice.tsx`, `components/intelligence/{assistant-provider,mini-chat,panel,message-view,assistant-launcher}.tsx`, `lib/voice/{conversation,endpointing,web-speech,cartesia-recognition,audio-engine,recognition,session,vosk-recognition}.ts`.
+  - Intelligence: `lib/ai/{glm-brain,turn-runner}.ts`, `lib/ai/openrouter.server.mjs`, `lib/ecosystem/catalog.ts`.
+  - Eliminados: `lib/voice/continuous.ts`, `components/voice/continuous.tsx`, `tests/voice/continuous.test.mjs`.
+  - Pruebas: `tests/voice/{conversation,voice2-pipeline,vark-voice}.test.mjs`, `tests/payments/{glm-generalist,vark-intelligence22}.test.mjs`.
+  - Benchmarks: `scripts/benchmark/voice2-*.mjs`.
+  - Documentación: `docs/{VARK_VOICE_2,VARK_GLM_INTEGRATION,VARK_VOICE,AWS_AMPLIFY_DEPLOYMENT}.md`, `.env.aws.example`, `docs/capturas/voice-2/`.
+- **Pruebas.**
+  - Node: 244/253 aprobadas, 0 fallidas, 9 omitidas por JWT.
+  - JWT en Supabase Local: 28/29. Falla `legal-acceptance` porque la migración `20261214053638` falta solo en local.
+  - Voz 53/53 y GLM generalista 12/12. TypeScript, ESLint y `next build --webpack` aprobados.
+  - Evaluaciones offline sin fallas. `glm-current` 149/150.
+  - GLM real: `intelligence23`, principal y ciego, sin fallas ni errores críticos. Corpus de voz con 100 % de intención.
+  - Laboratorio de navegador con 12 estados: un solo aviso de privacidad y cero envíos duplicados.
+  - En Windows, los archivos congelados de `action-engine2` necesitan LF.
+- **No verificado:** Web Speech con micrófono físico, audio real de comerciantes y ruido de tienda.
+- **Migraciones.** Ninguna nueva. Producción ya tenía las del Prompt 047.
+- **Siguiente paso:** confirmar en producción `VARK_AI_MODE=glm`, `OPENROUTER_API_KEY` como Secret y el límite mensual de la clave. Después, revisar el registro `[intelligence] clasificación` (`mode=glm`, `budget`) durante los primeros días.

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { glmPrimaryStatus } from "@/lib/ai/openrouter.server.mjs";
+import { glmPrimaryStatus, interpreterMode } from "@/lib/ai/openrouter.server.mjs";
 import { readPeyLiveConfig } from "@/lib/payments/pey-config";
 import { localVerifyEnabled } from "@/lib/payments/providers";
 import { ttsState, voiceState } from "@/lib/voice/server";
@@ -71,7 +71,9 @@ function withBusiness(path: string, businessId: string) {
 }
 
 export function buildEcosystemSnapshot(businessId: string, businessName: string): EcosystemSnapshot {
-  const glm = glmPrimaryStatus(process.env);
+  // «Activo con GLM» solo cuando GLM interpreta de verdad a los usuarios: shadow y el modo determinista no cuentan.
+  const glmStatus = glmPrimaryStatus(process.env);
+  const glm = { ...glmStatus, enabled: glmStatus.enabled && interpreterMode(process.env) === "glm" };
   const stt = voiceState();
   const tts = ttsState();
   const pey = readPeyLiveConfig(process.env);

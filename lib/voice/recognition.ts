@@ -7,7 +7,9 @@ export type RecognitionEvent =
   | { type: "mode"; local: boolean }
   | { type: "activity" | "flushing" | "resumed" }
   | { type: "progress"; stage: "download" | "load"; percent?: number }
-  | { type: "partial" | "final"; text: string }
+  | { type: "partial"; text: string }
+  /** `confidence` (0–1) solo cuando el proveedor la informa. Una confianza baja manda el texto a revisión. */
+  | { type: "final"; text: string; confidence?: number }
   | { type: "error"; code: RecognitionError; message?: string };
 
 export type EmitRecognition = (event: RecognitionEvent) => void;

@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { CriticalBlock } from "@/components/confirm/vark-confirm";
 import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import { MotionSpinner } from "@/components/motion/feedback";
-import { ContinuousVoiceToggle, useContinuousVoice } from "@/components/voice/continuous";
 import { ResponseAudio } from "@/components/voice/playback";
 import { useVarkVoice, type VoiceHandle } from "@/components/voice/vark-voice";
 import type { AssistantSuggestion } from "@/lib/ai/context";
@@ -76,9 +75,6 @@ function MiniChat({ businessId, businessName, assistant }: { businessId: string;
   const wasReviewOpen = useRef(false);
   const reviewOpen = Boolean(review);
   const voiceEnabled = voice.enabled && voice.listen !== false;
-  const continuousAvailable = voiceEnabled && voice.speaks && voice.autoplay !== false;
-  const continuous = useContinuousVoice(continuousAvailable && open && canSend && !reviewOpen,
-    businessId + ":" + section, voiceRef);
 
   const bindVoice = useCallback((handle: VoiceHandle | null) => {
     voiceRef.current = handle;
@@ -172,17 +168,31 @@ function MiniChat({ businessId, businessName, assistant }: { businessId: string;
     void sendTurn(suggestion.instruction);
   }
 
+  // Revisión (preferencia o transcripción dudosa): el texto queda editable y el usuario decide cuándo enviarlo.
   function receiveDictation(transcript: string) {
-    if (!text.trim() && !hasPendingOffer && continuous.submit(transcript, sendTurn)) return;
-    continuous.stop();
     setText(appendDictation(text, transcript));
     if (open) inputRef.current?.focus();
     else setVoicePanel("draft");
   }
 
+  // Envío automático: la transcripción final llega una sola vez a VARK Intelligence. El borrador escrito no se toca.
+  function submitDictation(transcript: string) {
+    if (!open) {
+      setPreviousTurn(latestMessage?.id);
+      setVoicePanel("result");
+    }
+    // Único camino de envío del dictado. El fin real del audio vuelve a VARK Voice para decidir la siguiente escucha.
+    void sendTurn(transcript, { source: "voice", onAudioFinished: naturalEnd => voiceRef.current?.audioFinished?.(naturalEnd) });
+  }
+
+  function correctDictation(instruction: string) {
+    setText(instruction);
+    if (open) requestAnimationFrame(() => inputRef.current?.focus());
+    else setVoicePanel("draft");
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    continuous.stop();
     void sendTurn(text, { consumeDraft: true });
   }
 
@@ -190,7 +200,6 @@ function MiniChat({ businessId, businessName, assistant }: { businessId: string;
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       if (text.trim() && !working) {
-        continuous.stop();
         void sendTurn(text, { consumeDraft: true });
       }
     }
@@ -228,10 +237,10 @@ function MiniChat({ businessId, businessName, assistant }: { businessId: string;
   const { capture, composer } = useVarkVoice({
     ref: voiceEnabled ? bindVoice : undefined,
     compact: true, enabled: voiceEnabled, business: businessId, speaks: voice.speaks, cartesia: voice.cartesia,
-    busy: working, reviewOpen, playing: Boolean(playback.playing || playback.paused || playback.loading),
-    isPlaybackActive: playback.isActive, continuous: continuous.enabled, onCaptureStopped: continuous.stop,
+    busy: working, reviewOpen, playing: Boolean(playback.playing || playback.paused), audioPending: Boolean(playback.loading),
+    isPlaybackActive: playback.isActive,
     playbackError: Boolean(voice.speaks && (playback.failure || latestMessage?.audio?.spokenError || latestMessage?.confirmationAudio?.spokenError)),
-    onFinal: receiveDictation, onInterrupt: () => { playback.arm(); playback.stop(); }, onStop: playback.stop,
+    onSubmit: submitDictation, onFinal: receiveDictation, onInterrupt: () => { playback.arm(); playback.stop(); }, onStop: playback.stop,
   });
 
   const directMessage = voicePanel === "result" && latestMessage?.id !== previousTurn ? latestMessage : undefined;
@@ -413,6 +422,15 @@ function MiniChat({ businessId, businessName, assistant }: { businessId: string;
                   <p className="vark-thread-user">
                     {message.instruction}
                   </p>
+                  {message.source === "voice" && (
+                    <p className="flex flex-wrap items-center justify-end gap-x-2 text-[0.72rem] text-muted">
+                      <span>Dictado</span>
+                      {index === messages.length - 1 && !working && !reviewOpen && (
+                        <button type="button" onClick={() => correctDictation(message.instruction)}
+                          className="ui-button ui-button-ghost min-h-8 px-2 py-1 text-xs">Corregir texto</button>
+                      )}
+                    </p>
+                  )}
                   {!message.reply && (
                     <div className="flex flex-wrap items-center gap-2">
                       <p role="status" className="inline-flex items-center gap-2 rounded-control bg-subtle px-3 py-2 text-xs font-medium text-muted">
@@ -433,7 +451,6 @@ function MiniChat({ businessId, businessName, assistant }: { businessId: string;
 
           <footer className="shrink-0 space-y-2.5 border-t border-line bg-paper p-3">
             {voiceEnabled && composer}
-            {continuousAvailable && <ContinuousVoiceToggle enabled={continuous.enabled} available={continuous.available} onToggle={continuous.toggle} />}
 
             <form onSubmit={handleSubmit} className="flex items-end gap-2 pt-0.5">
               <div className="min-w-0 flex-1">

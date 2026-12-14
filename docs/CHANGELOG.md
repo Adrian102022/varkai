@@ -923,3 +923,26 @@ npm run build         # ✅ Producción compilada correctamente
 - La conversación continua se activa por sesión en el mini chat y en Intelligence. Vuelve a escuchar tras el fin natural del audio y se detiene cuando se cancela, falla la captura o se requiere autorización.
 - VARK Verify genera recibos PDF privados desde el pago y su evidencia aplicada. El comercio puede compartir el archivo mediante Web Share o descargarlo y adjuntarlo en WhatsApp. El documento se identifica como recibo interno.
 - Pasaron 225 pruebas Node, 16 archivos SQL, 16 pruebas de webhook, TypeScript, ESLint, compilación de producción y los recorridos de Chrome con servicios simulados. Se comprobaron descarga, apertura de PDF, bloqueo de pendientes, aislamiento entre negocios y alternativa móvil de WhatsApp. La integración y la validación se hicieron en un checkout de publicación separado.
+
+## 2026-12-14 · Claude · Prompt 048 — VARK Intelligence generalista y VARK Voice 2.0
+
+- **Voz unificada sobre `d595ef7e`.** VARK Voice 2.0 se integró con la conversación continua del Prompt 047 en un solo ciclo y un solo camino de envío: `onSubmit` → `sendTurn({ source: "voice", onAudioFinished })` con compuerta de duplicados. Se retiraron `lib/voice/continuous.ts`, `components/voice/continuous.tsx` y su prueba. Sus garantías pasaron a `tests/voice/conversation.test.mjs`.
+- **Lo que se conservó de producción:** el aviso de privacidad del micrófono, `isPlaybackActive` (el audio en pausa o cargando cuenta como turno de VARK), `restartListening` y el corte de la respuesta que apaga la continua.
+- **Cambio de decisión:** con una propuesta, la conversación continua se apaga en vez de esperar a VARK Confirm, como en producción. Se ajustó la prueba correspondiente.
+- **Lo que aporta Voice 2.0:** fin de turno con espera mayor si la frase queda abierta, recuperación ante cortes, revisión opcional y por baja confianza, y «Corregir texto».
+- **GLM como intérprete generalista** con `VARK_AI_MODE=glm`:
+  - El intérprete local responde solo a lo inequívoco. GLM interpreta paráfrasis, muletillas, autocorrecciones, cambios de idea y frases largas.
+  - Los campos se anclan a la instrucción y los bloqueos ocurren antes del modelo. Una autocorrección con dos importes siempre pregunta.
+  - Se acepta una operación parafraseada solo con evidencia comercial e importe o cliente anclados.
+  - «X pesos con Y centavos» cuenta como un solo importe. Las muletillas ya no impiden reconocer una orden en el respaldo.
+- **Presupuesto agotado o cuota sin verificar:** el turno sigue con el intérprete determinista y explica qué sigue funcionando, en vez de un error genérico.
+- **Etiqueta de Ecosistema:** «Activo con GLM» aparece solo en modo `glm`. `VARK_AI_MODE` se lee sin distinguir mayúsculas ni espacios (`interpreterMode`).
+- **Cambio de decisión:** el Prompt 020.3 rechazaba `glm`. Adrian autorizó GLM en producción en el Prompt 048. La prueba que fijaba el texto del antiguo control en `vark-intelligence22.test.mjs` ahora verifica el nuevo.
+- **Verificación:**
+  - Node: 244 aprobadas, 0 fallidas, 9 omitidas.
+  - JWT contra Supabase Local: 28/29. El fallo legal se debe a la migración `20261214053638`, que falta solo en local.
+  - Voz 53/53, GLM generalista 12/12. TypeScript, ESLint y build aprobados.
+  - `intelligence23` (principal y ciego), `intelligence22` y `sprint1` sin fallas. `glm-current` 149/150.
+  - Con GLM real: `intelligence23`, principal y ciego, con 0 fallas y 0 errores críticos. `voice2-eval --live` con 100 % de intención y 0 importes inventados.
+  - Recorrido de navegador con 12 estados en un laboratorio temporal, con reconocedor e Intelligence simulados. Sin cobros reales.
+- **Sin cambios** en CoDi, Pey, VARK Verify, VARK Confirm, RLS, migraciones, la voz Diana ni los proveedores. No se usaron skills Humanizer ni Design UX/UI porque no están disponibles en esta sesión. Los textos nuevos siguen el tono existente.

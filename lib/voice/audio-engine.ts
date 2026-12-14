@@ -160,7 +160,7 @@ export class VoiceAudioPool {
 
 export function createMicrophone(pool: VoiceAudioPool, sampleRate: number, acquire = () => navigator.mediaDevices.getUserMedia({
   audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-})) {
+}), onLost?: () => void) {
   let closed = false;
   let stream: MediaStream | undefined;
   let pending: Promise<MediaStream> | undefined;
@@ -170,7 +170,13 @@ export function createMicrophone(pool: VoiceAudioPool, sampleRate: number, acqui
     open() {
       pending = acquire().then(value => {
         if (closed) value.getTracks().forEach(track => track.stop());
-        else stream = value;
+        else {
+          stream = value;
+          // Permiso revocado o micrófono desconectado a mitad del turno: la pista termina sola.
+          for (const track of value.getTracks()) {
+            if (typeof track.addEventListener === "function") track.addEventListener("ended", () => { if (!closed) onLost?.(); }, { once: true });
+          }
+        }
         return value;
       });
       return pending;

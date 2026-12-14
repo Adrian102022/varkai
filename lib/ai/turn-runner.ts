@@ -106,12 +106,14 @@ export async function executeIntelligenceTurn(
     });
     const interpretMs = Math.round((performance.now() - t0) * 100) / 100;
 
-    if (budgetExhausted) {
+    // Sin presupuesto de GLM, el intérprete determinista sigue atendiendo lo que reconoce (propuestas y consultas,
+    // siempre con VARK Confirm). Si tampoco lo reconoce, se explica qué sigue funcionando en lugar de un error genérico.
+    if (budgetExhausted && plan.kind !== "intent" && plan.kind !== "clarify" && plan.kind !== "cancel" && plan.kind !== "choice" && plan.kind !== "blocked") {
       return {
         actor: user.id,
         reply: {
-          error: true,
-          message: "El servicio inteligente alcanzó su límite autorizado. Vuelve a intentar más tarde.",
+          message: "El intérprete avanzado llegó a su límite de gasto autorizado. Sigo atendiendo instrucciones directas, "
+            + "como «Cobra 300 pesos a Carlos» o «¿Cuánto me debe Ana?».",
         },
       };
     }
@@ -121,6 +123,8 @@ export async function executeIntelligenceTurn(
       scope: classification,
       op: plan.kind === "intent" ? plan.intent.operation : plan.kind,
       mode: telemetry.mode,
+      glmError: telemetry.error,
+      budget: budgetExhausted ? "exhausted" : undefined,
       ms: telemetry.ms ?? interpretMs,
       stage: trace?.stage,
       reason: trace?.reason,

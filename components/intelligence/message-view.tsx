@@ -10,6 +10,8 @@ import type { VoiceReply } from "@/lib/voice/actions";
 export type AssistantMessage = {
   id: number;
   instruction: string;
+  /** Dictado enviado de forma automática. Permite recuperar el texto para corregirlo. */
+  source?: "voice";
   reply?: Reply;
   confirmation?: Reply;
   closed?: "cancelled" | "correcting";

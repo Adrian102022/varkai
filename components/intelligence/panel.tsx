@@ -7,7 +7,6 @@ import { SectionCard } from "@/components/ui/section-card";
 import { WorkspaceGlyph } from "@/components/ui/workspace-glyph";
 import { CriticalBlock } from "@/components/confirm/vark-confirm";
 import { VarkVoice, type VoiceHandle } from "@/components/voice/vark-voice";
-import { ContinuousVoiceToggle, useContinuousVoice } from "@/components/voice/continuous";
 import { ResponseAudio } from "@/components/voice/playback";
 import type { VoiceAvailability } from "@/lib/voice/actions";
 import { appendDictation } from "@/lib/voice/session";
@@ -74,8 +73,6 @@ export function IntelligencePanel({
   const log = useRef<HTMLDivElement>(null);
   const reviewWasOpen = useRef(false);
   const reviewOpen = Boolean(review);
-  const continuousAvailable = Boolean(voice?.enabled && voice.listen !== false && voice.speaks && voice.autoplay !== false);
-  const continuous = useContinuousVoice(continuousAvailable && canSend && !reviewOpen, business, voiceControl);
 
   useEffect(() => {
     registerVoiceHandle(voiceControl.current);
@@ -101,17 +98,20 @@ export function IntelligencePanel({
   }, [messages]);
 
   async function request(instruction: string, consumeDraft = false) {
-    continuous.stop();
     await sendTurn(instruction, { consumeDraft, autoplay: voice?.autoplay !== false });
   }
 
+  // Revisión: el dictado queda editable en el compositor.
   function receiveDictation(transcript: string) {
-    const latest = messages.at(-1);
-    const pendingOffer = latest?.reply?.offer && !latest.closed && (!latest.confirmation || latest.confirmation.error);
-    if (!text.trim() && !pendingOffer && continuous.submit(transcript, sendTurn)) return;
-    continuous.stop();
     setText(appendDictation(text, transcript));
     input.current?.focus();
+  }
+
+  // Envío automático de la transcripción final. El texto escrito en el compositor se conserva.
+  function submitDictation(transcript: string) {
+    // Único camino de envío del dictado. El fin real del audio vuelve a VARK Voice para decidir la siguiente escucha.
+    void sendTurn(transcript, { source: "voice", autoplay: voice?.autoplay !== false,
+      onAudioFinished: naturalEnd => voiceControl.current?.audioFinished?.(naturalEnd) });
   }
 
   // La autorización solo sale del botón de VARK Confirm, con la huella de la versión mostrada.
@@ -178,6 +178,15 @@ export function IntelligencePanel({
               <p className="vark-thread-user">
                 {message.instruction}
               </p>
+              {message.source === "voice" && (
+                <p className="flex flex-wrap items-center justify-end gap-x-2 text-xs text-muted">
+                  <span>Dictado</span>
+                  {index === messages.length - 1 && !working && !review && (
+                    <button type="button" className="ui-button ui-button-ghost min-h-8 px-2 py-1 text-xs"
+                      onClick={() => { setText(message.instruction); input.current?.focus(); }}>Corregir texto</button>
+                  )}
+                </p>
+              )}
               {!message.reply && (
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="vark-thread-pending" role="status">
@@ -275,12 +284,12 @@ export function IntelligencePanel({
                 cartesia={voice.cartesia}
                 busy={working}
                 reviewOpen={Boolean(reviewing?.reply?.offer)}
+                onSubmit={submitDictation}
                 onFinal={receiveDictation}
+                audioPending={Boolean(playback.loading)}
                 ref={voiceControl}
-                playing={Boolean(playback.playing || playback.paused || playback.loading)}
+                playing={Boolean(playback.playing || playback.paused)}
                 isPlaybackActive={playback.isActive}
-                continuous={continuous.enabled}
-                onCaptureStopped={continuous.stop}
                 playbackError={Boolean(
                   voice.speaks &&
                     (playback.failure ||
@@ -293,7 +302,6 @@ export function IntelligencePanel({
                 }}
                 onStop={playback.stop}
               />
-              {continuousAvailable && <ContinuousVoiceToggle enabled={continuous.enabled} available={continuous.available} onToggle={continuous.toggle} />}
             </div>
           )}
           {turnPhase !== "idle" && !working && turnPhaseLabel && (

@@ -12,7 +12,8 @@ const voiceActions = {
   transcribing: "Cancelar dictado",
   interpreting: "Procesando instrucción",
   awaiting: "Operación pendiente de autorización",
-  speaking: "Detener respuesta hablada",
+  speaking: "Interrumpir la respuesta y hablar",
+  recovering: "Cancelar la reconexión del micrófono",
   error: "Reintentar micrófono de VARK AI",
 } as const;
 
@@ -28,7 +29,7 @@ export function AssistantLauncher({ voice, pendingOffer, bindChat, bindMic, onCh
   const phase = voice?.phase ?? "idle";
   const acquiring = phase === "connecting";
   const listening = phase === "listening";
-  const pending = phase === "transcribing" || phase === "interpreting";
+  const pending = phase === "transcribing" || phase === "interpreting" || phase === "recovering";
   const error = phase === "error";
   const showStatus = Boolean(voice && phase !== "idle" && !panel);
   const privacyVisible = acquiring || listening || phase === "transcribing";
@@ -47,6 +48,7 @@ export function AssistantLauncher({ voice, pendingOffer, bindChat, bindMic, onCh
             <progress aria-label="Descarga del modelo de voz" className="w-full accent-action" max={100} value={voice.downloadPercent} />
           )}
           {voice?.partial && <p className="line-clamp-2 wrap-anywhere text-muted">{voice.partial}</p>}
+          {voice?.notice && !voice.error && <p className="text-xs text-muted">{voice.notice}</p>}
           {privacyVisible && <p className="text-xs leading-snug text-muted">{voice?.privacy}</p>}
         </div>
       )}

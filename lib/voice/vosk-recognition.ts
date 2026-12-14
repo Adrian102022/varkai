@@ -33,7 +33,7 @@ export function createVoskRecognition(
 ): Recognizer {
   const controller = new AbortController();
   const { signal } = controller;
-  const mic = createMicrophone(pool, sampleRate, acquire);
+  const mic = createMicrophone(pool, sampleRate, acquire, () => emit({ type: "error", code: "microphone" }));
   let worker: Worker | undefined;
   let objectUrl: string | undefined;
   let recognizer: InstanceType<Model["KaldiRecognizer"]> | undefined;

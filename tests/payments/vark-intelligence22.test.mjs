@@ -157,11 +157,13 @@ test("mensajes del servidor para resolución de clientes y datos faltantes", () 
   assert.match(debtFollowUp("Juan", { amount: false, concept: false, due: true }), /vence/);
 });
 
-test("GLM permanece en shadow y la capa semántica no accede a datos ni ejecuta operaciones", () => {
+// Prompt 048: GLM interpreta en producción solo con VARK_AI_MODE=glm; shadow y el modo determinista no lo llaman.
+test("GLM solo interpreta con VARK_AI_MODE=glm y la capa semántica no accede a datos ni ejecuta operaciones", () => {
   const runner = readFileSync(new URL("../../lib/ai/turn-runner.ts", import.meta.url), "utf8");
   assert.match(runner, /preferDeterministic: true/);
   const brain = readFileSync(new URL("../../lib/ai/glm-brain.ts", import.meta.url), "utf8");
-  assert.match(brain, /process\.env\.VARK_AI_MODE !== "glm"/);
+  assert.match(brain, /interpreterMode\(process\.env\) === "glm"/);
+  assert.match(brain, /if \(!glmMode\) return fallback\(det\)/);
   const semantics = readFileSync(new URL("../../lib/ai/semantics.ts", import.meta.url), "utf8");
   const imports = [...semantics.matchAll(/from "([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(imports, ["./language.ts"]);

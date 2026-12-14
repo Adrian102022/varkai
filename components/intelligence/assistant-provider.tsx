@@ -17,6 +17,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { prepareConfirmationCue } from "@/components/confirm/confirmation-cue";
 import { useVoicePlayback } from "@/components/voice/playback";
 import type { VoiceHandle } from "@/components/voice/vark-voice";
+import { createSubmissionGate } from "@/lib/voice/conversation";
 import { cancelOffer, confirmOffer, interpretTurn, openConversation } from "@/lib/ai/actions";
 import {
   assistantSectionMeta,
@@ -128,6 +129,8 @@ function writeStoredChat(userId: string, businessId: string, scope: string | und
   }
 }
 
+/** `source: "voice"`: transcripción final enviada sola. Se descarta si repite la anterior dentro de la ventana de duplicados. */
+
 export type AssistantTurnPhase = "idle" | "preparing" | "interpreting" | "ready" | "clarify" | "error";
 
 export const assistantTurnPhaseLabels: Record<AssistantTurnPhase, string> = {
@@ -139,7 +142,14 @@ export const assistantTurnPhaseLabels: Record<AssistantTurnPhase, string> = {
   error: "Error recuperable",
 };
 
-type SendTurnOptions = { consumeDraft?: boolean; autoplay?: boolean; resetHistory?: boolean; onAudioFinished?: (naturalEnd: boolean) => void };
+type SendTurnOptions = {
+  consumeDraft?: boolean;
+  autoplay?: boolean;
+  resetHistory?: boolean;
+  /** Dictado de VARK Voice: pasa por la barrera de duplicados y queda marcado en el historial. */
+  source?: "voice" | "text";
+  onAudioFinished?: (naturalEnd: boolean) => void;
+};
 
 export type VarkAssistantValue = {
   userId: string;
@@ -250,6 +260,7 @@ export function VarkAssistantProvider({
   const requestToken = useRef(0);
   const pendingTurnRef = useRef<{ businessId: string; isDemoMode: boolean; id: number; instruction: string } | null>(null);
   const serial = useRef(0);
+  const voiceGate = useRef(createSubmissionGate());
   const verifiedScopes = useRef(new Set<string>());
   const warmedScopes = useRef(new Map<string, Promise<{ scope?: string; error?: string }>>());
 
@@ -458,6 +469,10 @@ export function VarkAssistantProvider({
   const sendTurn = useCallback(async (instruction: string, options?: SendTurnOptions) => {
     const targetBusiness = businessId;
     if (!targetBusiness || !instruction.trim()) { options?.onAudioFinished?.(false); return; }
+    if (options?.source === "voice") {
+      // Segunda barrera contra duplicados: un mismo dictado entregado dos veces por el proveedor no crea otro turno.
+      if (!voiceGate.current(instruction, Date.now())) return;
+    }
     if (locking.current) {
       setConnectionError("La consulta anterior sigue pendiente. Espera su resultado o cancélala antes de reenviar.");
       options?.onAudioFinished?.(false);
@@ -480,7 +495,7 @@ export function VarkAssistantProvider({
     if (!isDemoMode) prepareConfirmationCue();
     if (voice.speaks) playback.arm();
     playback.stop();
-    voiceControl.current?.suspend();
+    voiceControl.current?.suspend({ keepConversation: true });
 
     const maxExisting = (buckets[targetBusiness]?.businessMessages ?? fallbackMessages).reduce((max, item) => Math.max(max, item.id), 0);
     if (maxExisting > serial.current) serial.current = maxExisting;
@@ -488,7 +503,7 @@ export function VarkAssistantProvider({
     const token = ++requestToken.current;
     pendingTurnRef.current = { businessId: targetBusiness, isDemoMode, id, instruction };
 
-    setModeMessages(targetBusiness, isDemoMode, fallbackMessages, fallbackScope, previous => [...previous.slice(-7), { id, instruction }]);
+    setModeMessages(targetBusiness, isDemoMode, fallbackMessages, fallbackScope, previous => [...previous.slice(-7), { id, instruction, ...(options?.source === "voice" ? { source: "voice" as const } : {}) }]);
     locking.current = true;
     setVoiceBusy(true);
     setTurnPhase(currentScope || isDemoMode ? "interpreting" : "preparing");

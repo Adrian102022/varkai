@@ -1,5 +1,5 @@
 // Máquina de estados pura de VARK Voice. Conversación por turnos con activación explícita del micrófono.
-export type VoicePhase = "idle" | "connecting" | "listening" | "transcribing" | "interpreting" | "awaiting" | "speaking" | "error";
+export type VoicePhase = "idle" | "connecting" | "listening" | "transcribing" | "interpreting" | "awaiting" | "speaking" | "recovering" | "error";
 export type VoiceSession = { phase: VoicePhase; partial: string; final: string; error?: string };
 export type VoiceEvent =
   | { type: "start" } | { type: "retrying" } | { type: "connected" } | { type: "speech-started" } | { type: "partial"; text: string }
@@ -9,7 +9,7 @@ export type VoiceEvent =
 
 export const phaseLabels: Record<VoicePhase, string> = {
   idle: "Disponible", connecting: "Conectando", listening: "Escuchando", transcribing: "Transcribiendo",
-  interpreting: "Pensando", awaiting: "Esperando confirmación", speaking: "Hablando", error: "Error",
+  interpreting: "Procesando", awaiting: "Esperando confirmación", speaking: "Respondiendo", recovering: "Reconectando", error: "Error",
 };
 
 export const initialVoice: VoiceSession = { phase: "idle", partial: "", final: "" };

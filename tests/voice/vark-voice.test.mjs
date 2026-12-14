@@ -269,7 +269,8 @@ test("un final vacío cierra el micrófono y una respuesta tardía no reabre el 
 test("la preferencia manual conserva el audio y detiene la captura antes de reproducir", () => {
   const panel = readFileSync(new URL("../../components/intelligence/panel.tsx", import.meta.url), "utf8");
   const playback = readFileSync(new URL("../../components/voice/playback.tsx", import.meta.url), "utf8");
-  assert.equal((panel.match(/voice\?\.autoplay !== false/g) ?? []).length, 3);
+  // Confirmar, cancelar, consultas escritas y dictado enviado solo (Voice 2.0) respetan la misma preferencia.
+  assert.equal((panel.match(/voice\?\.autoplay !== false/g) ?? []).length, 4);
   assert.equal((panel.match(/onPlay=\{stopCapture\}/g) ?? []).length, 3);
   assert.match(panel, /stopCapture = \(\) => voiceControl\.current\?\.suspend\(\)/);
   assert.match(playback, /onPlay\(\);\s+playback\.arm\(\);\s+void playback\.play\(id, spoken\)/);
