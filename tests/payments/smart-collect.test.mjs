@@ -155,6 +155,14 @@ test("Smart Collect: cobro independiente, vinculado a adeudo, límite piloto e i
   );
   assert.ok("error" in pilotBlocked);
   assert.match(pilotBlocked.error, /piloto/i);
+  for (const amount of ["0.01", "20", "100", "500", "1000", "1000.01"]) {
+    const result = validateSmartCollect(
+      { mode: "independent", customerId: "", debtId: "", amount, concept: "Prueba", pilotMaxAmount: "1000.00" },
+      null,
+      null,
+    );
+    assert.equal("error" in result, amount === "1000.01");
+  }
 });
 
 test("Smart Collect UI: precarga desde cliente/adeudo, móvil, QR pendiente existente y VARK Confirm", async () => {

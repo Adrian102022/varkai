@@ -8,6 +8,7 @@ import { readRecentActivity } from "@/lib/domain/debts/dashboard";
 import { debtUrl, exactAmount, mxn, paymentMethods, validDueDate } from "@/lib/domain/debts/rules";
 import { debtOverview, listDebts, listPayments, readDebt } from "@/lib/domain/debts/store";
 import { listRequests, readRequest, type PaymentRequest } from "@/lib/payments/requests";
+import { peyLiveState } from "@/lib/payments/pey-server";
 import { agreementUrl, decimal, divideSchedule, maxInstallments, reminderText, type Installment } from "@/lib/domain/agreements/rules";
 import { listAgreements, readInstallments } from "@/lib/domain/agreements/store";
 import { prepareAgreement } from "@/lib/domain/agreements/prepare";
@@ -360,6 +361,15 @@ const prepareCheckout: Tool = async (context, input) => {
 
   const total = (effectiveDebtOnly ? BigInt(0) : toCents(amount) ?? BigInt(0)) + (allocation ? cents(allocation) : BigInt(0));
   if (total > BigInt("99999999999999")) return clarify(scoped, next, "El total supera el importe que admite el punto de cobro.");
+  if (method === "codi") {
+    const live = peyLiveState();
+    if (live.enabled && live.config.pilotBusinessId === context.business.toLowerCase() && total > cents(live.config.maxAmount)) {
+      return author(scoped, {
+        error: true,
+        message: "El límite por cobro CoDi es " + mxn(live.config.maxAmount) + ". Indica un importe menor o igual al límite.",
+      });
+    }
+  }
   const payload: Record<string, string> = { amount, concept };
   if (customer) payload.customer = customer.id;
   if (method) payload.method = method;

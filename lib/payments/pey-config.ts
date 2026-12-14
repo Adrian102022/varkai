@@ -1,7 +1,7 @@
 // Configuración del cobro real. Solo se importa desde código de servidor.
 import { createHash } from "node:crypto";
 import { Webhook } from "standardwebhooks";
-import { peyBearerToken, peyOfficialBaseUrl, peyUlid, type PeyClientConfig } from "../integrations/pey/client.ts";
+import { peyAmount, peyBearerToken, peyOfficialBaseUrl, peyUlid, type PeyClientConfig } from "../integrations/pey/client.ts";
 
 type Env = Record<string, string | undefined>;
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -55,8 +55,10 @@ export function readPeyLiveConfig(env: Env): PeyConfigState {
   if (expirationSeconds !== 360) {
     return { enabled: false, reason: "expiration" };
   }
-  const maxAmount = env.PEY_PILOT_MAX_AMOUNT?.trim() || "0.01";
-  if (maxAmount !== "0.01") return { enabled: false, reason: "max_amount" };
+  const configuredMax = peyAmount((env.PEY_PILOT_MAX_AMOUNT ?? "0.01").trim());
+  // Mantener esta barrera alineada con la reserva SQL del piloto.
+  if (configuredMax === null || configuredMax > 1000) return { enabled: false, reason: "max_amount" };
+  const maxAmount = configuredMax.toFixed(2);
   return {
     enabled: true,
     config: {

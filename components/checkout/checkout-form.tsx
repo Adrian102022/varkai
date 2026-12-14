@@ -35,7 +35,7 @@ function readCheckoutDraft(value: unknown): CheckoutFields | undefined {
     || ![fields.clientId, fields.received, fields.dueDate, fields.notes].every(item => typeof item === "string" && item.length <= 500)) return;
   return fields;
 }
-export function CheckoutForm({ businessId, draftKey, initialRequest, customers, newCustomer, verifyDebts, verifyMode, coDiUnavailableReason, selectedDebt, selectedCustomer, assistantDraft }: {
+export function CheckoutForm({ businessId, draftKey, initialRequest, customers, newCustomer, verifyDebts, verifyMode, pilotMaxAmount, coDiUnavailableReason, selectedDebt, selectedCustomer, assistantDraft }: {
   businessId: string;
   draftKey: string;
   initialRequest: string;
@@ -43,6 +43,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
   newCustomer: string;
   verifyDebts?: VerifyDebtOption[];
   verifyMode?: VerifyMode;
+  pilotMaxAmount?: string | null;
   coDiUnavailableReason?: string;
   selectedDebt?: string;
   selectedCustomer?: string;
@@ -267,7 +268,7 @@ export function CheckoutForm({ businessId, draftKey, initialRequest, customers, 
       </SectionCard>
 
       {method === "codi" ? (
-        verifyDebts && verifyMode ? <VerifyDraft business={businessId} mode={verifyMode} initialRequest={initialRequest} lines={lines} debts={verifyDebts}
+        verifyDebts && verifyMode ? <VerifyDraft business={businessId} mode={verifyMode} pilotMaxAmount={pilotMaxAmount} initialRequest={initialRequest} lines={lines} debts={verifyDebts}
             customers={customers} preselected={selectedDebt} initialAllocation={assistantDraft?.allocation} initialClient={assistantDraft?.customer ?? selectedCustomer}
             storageKey={draftKey + ":pay"} onRecorded={savedDraft.clear} modality={modality} /> : (
           <>

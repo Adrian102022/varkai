@@ -30,8 +30,8 @@ function readCodiDraft(value: unknown): CodiDraft | undefined {
   return draft;
 }
 
-export function VerifyDraft({ business, mode, initialRequest, lines, debts, customers, preselected, storageKey, initialAllocation, initialClient, onRecorded, modality }: {
-  business: string; mode: VerifyMode; initialRequest: string; lines: CheckoutLine[]; debts: VerifyDebtOption[];
+export function VerifyDraft({ business, mode, pilotMaxAmount, initialRequest, lines, debts, customers, preselected, storageKey, initialAllocation, initialClient, onRecorded, modality }: {
+  business: string; mode: VerifyMode; pilotMaxAmount?: string | null; initialRequest: string; lines: CheckoutLine[]; debts: VerifyDebtOption[];
   customers: {id: string; name: string; contact: string | null}[]; preselected?: string; storageKey: string;
   initialAllocation?: string; initialClient?: string; onRecorded: () => void; modality: ReactNode;
 }) {
@@ -92,7 +92,9 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
   const serialized = JSON.stringify(items.map(({ concept, unit_price, quantity }) => ({ concept, unit_price, quantity })));
   const recipient = channel === "push" ? mexicanPhone(phone) : null;
   const publicConcept = normalizePublicConcept(concept);
-  const ready = total !== null && total > zero && total <= BigInt("99999999999999") && items.every(line => line.concept.trim())
+  const pilotCap = live && pilotMaxAmount ? toCents(pilotMaxAmount) : null;
+  const exceedsPilotCap = total !== null && pilotCap !== null && total > pilotCap;
+  const ready = !exceedsPilotCap && total !== null && total > zero && total <= BigInt("99999999999999") && items.every(line => line.concept.trim())
     && Boolean(publicConcept) && (channel !== "push" || Boolean(recipient))
     && (!debtId || (selected && allocation !== null && allocation <= (toCents(selected.pending_amount) ?? zero)));
 
@@ -164,6 +166,11 @@ export function VerifyDraft({ business, mode, initialRequest, lines, debts, cust
           </div>
         </SectionCard>
       </div>
+      {live && pilotMaxAmount && (
+        <p role={exceedsPilotCap ? "status" : undefined} className="text-sm text-muted">
+          El límite por cobro CoDi es {mxn(pilotMaxAmount)}.
+        </p>
+      )}
       {review ? (
         <form action={submit} aria-label="Confirmar solicitud pendiente" className="vark-motion-enter ui-surface space-y-3 p-4 sm:p-5">
           <input type="hidden" name="request" value={recovery.id} />

@@ -44,7 +44,7 @@ El inventario cubre las 27 variables de desarrollo y las adicionales que reconoc
 | `PEY_BANK_ACCOUNT_ID` | Normal privada · servidor | ULID obligatorio en modo `explicit`. Omite en `api_key_default`. Identificador bancario. Se puede marcar Secret para limitar su visibilidad en consola. |
 | `PEY_PILOT_BUSINESS_ID` | Normal privada · servidor | UUID obligatorio para el piloto. Debe pertenecer al negocio autorizado del Supabase remoto. |
 | `PEY_QR_EXPIRATION_SECONDS` | Normal · servidor | Opcional. El piloto solo admite `360`. |
-| `PEY_PILOT_MAX_AMOUNT` | Normal · servidor | Opcional. El piloto solo admite `0.01` MXN. |
+| `PEY_PILOT_MAX_AMOUNT` | Normal · servidor | Opcional. Tope por solicitud entre `0.01` y `1000.00` MXN, con hasta dos decimales. Valor predeterminado `0.01`. Requiere la migración `20261214051502_pey_configurable_pilot_amount.sql` para superar un centavo. |
 | `VARK_VOICE_ENABLED` | Normal · servidor | `0` en el perfil base. `1` habilita Web Speech/Vosk y los proveedores con credenciales válidas. El dictado local del navegador puede operar sin Cartesia. |
 | `CARTESIA_API_KEY` | **Secret** · servidor | Obligatoria si se ofrece reconocimiento externo por Cartesia. Usa una credencial de Cartesia para ese entorno y configura el secreto administrativo de Supabase para sus reservas de uso. |
 | `CARTESIA_STT_MODEL` | Normal · servidor | Opcional. El modelo de streaming admitido es `ink-2`. El código fija `ink-whisper` para el respaldo por lote. |
@@ -93,3 +93,14 @@ Configura el webhook solo después de autorizar la prueba de pagos. La URL públ
 1. Si falla el build, conserva el commit y revisa el log de Amplify, la versión de Node.js, el adaptador, las fuentes y los nombres de las variables. Corrige en Git y vuelve a compilar con el lockfile.
 2. Si falla la vista previa, comprueba primero el origen de Auth, Proxy, los secretos del entorno y la traza SSR. Si es la primera publicación, mantenla sin promocionar hasta que pasen las pruebas.
 3. Si un despliegue ya operativo falla, restaura el último despliegue verificado de la rama y vuelve a probar Auth y las rutas API. Coordina cualquier reversión de datos por separado y verifica la compatibilidad del esquema con la versión restaurada. [Rollback en Amplify Gen 3](https://docs.aws.amazon.com/amplify/latest/userguide/instant-rollback.html)
+
+### Activación posterior del tope comercial CoDi
+
+1. Tras la aprobación, aplica la migración del tope configurable al proyecto Supabase autorizado y verifica la reserva SQL. La migración es compatible con el valor anterior de un centavo.
+2. Publica el código preparado conservando el negocio piloto, la cuenta receptora y la vigencia de 360 segundos.
+3. En Amplify Gen 3, define la variable normal de servidor PEY_PILOT_MAX_AMOUNT en production, con alcance ALL, usando punto decimal. Ejemplo: 1000.00 si la cuenta y el banco admiten ese importe. Mantén 0.01 para las primeras pruebas autorizadas. Verifica que el siguiente despliegue activo reciba el valor.
+4. Para volver al alcance anterior, configura 0.01 en Amplify y activa la configuración mediante el flujo de despliegue habitual.
+
+### Reversión del tope configurable
+
+Si se requiere revertir la función, mantén primero el tope efectivo en 0.01 y verifica el entorno activo. Aplica el [SQL de reversión](sql/rollback-pey-configurable-pilot-amount.sql) con aprobación y como migración correctiva nueva. Restaura la definición anterior de la reserva sin borrar el historial ni tocar solicitudes existentes. La aplicación puede seguir enviando el tope de 0.01.

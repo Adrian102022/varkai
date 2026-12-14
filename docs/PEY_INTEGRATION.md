@@ -64,7 +64,7 @@ Variables solo de servidor, en `.env.local` (excluido de Git) o en el entorno de
 | `PEY_BANK_ACCOUNT_ID` | ULID de la cuenta receptora registrada en Pey para `explicit`. En `api_key_default`, deja la variable sin definir o vacía. |
 | `PEY_PILOT_BUSINESS_ID` | UUID del único negocio autorizado para cobros reales. |
 | `PEY_QR_EXPIRATION_SECONDS` | 360 segundos para el piloto. |
-| `PEY_PILOT_MAX_AMOUNT` | Tope de $0.01 MXN por cobro durante el piloto. |
+| `PEY_PILOT_MAX_AMOUNT` | Tope por cobro del negocio piloto. Predeterminado $0.01 MXN. Máximo interno $1,000.00 MXN, sujeto a los límites de la cuenta y el banco. |
 | `VARK_DEV_TUNNEL_HOST` | Dominio único de ngrok, sin esquema ni comodines. |
 
 El servidor exige `PAYMENT_PROVIDER=pey`, `PEY_LIVE_PAYMENTS_ENABLED=1`, simulación desactivada, configuración válida y negocio activo igual a `PEY_PILOT_BUSINESS_ID`. PostgreSQL coteja la huella privada del Bearer y el secreto del webhook con la vinculación habilitada del negocio. La modalidad explícita también exige el ULID bancario de una cuenta CoDi activa. La simulación local conserva su comprobación de loopback.

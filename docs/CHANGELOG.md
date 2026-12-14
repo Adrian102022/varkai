@@ -893,3 +893,12 @@ npm run build         # ✅ Producción compilada correctamente
 - Agregó `lib/payments/smart-collect-rules.ts`, `components/checkout/smart-collect.tsx`, `requestSmartCollectReview` en `lib/ai/actions.ts`, diferenciación **1. Cobro rápido** / **2. Dictar cobro** y precarga `?cliente=`/`?adeudo=` en `app/app/cobros/page.tsx`, `components/checkout/checkout-form.tsx`, `components/customers/customer-profile.tsx` y `app/app/adeudos/page.tsx`.
 - Agregó `tests/payments/smart-collect.test.mjs` cubriendo cobro independiente, vinculado a adeudo, precarga desde cliente y adeudo, importe superior al saldo, tope piloto, doble clic, reintento con nueva clave de idempotencia, QR pendiente existente, ocultamiento de QR en `started`/`failed`/`ambiguous`, recuperación y aislamiento multiempresa.
 - No se modificaron el adaptador/motor de Pey, VARK Verify, webhooks, configuración del piloto, credenciales, migraciones, VARK Voice ni Money Timeline, ni se ejecutaron cobros reales. Commit/push pendiente de ejecución por ausencia de `git` en el entorno.
+
+
+## 2026-12-13 · Codex · Prompt 042 — Importes configurables de CoDi
+
+- Se conservó el valor predeterminado de $0.01 MXN. El servidor admite PEY_PILOT_MAX_AMOUNT entre $0.01 y $1,000.00 MXN y la migración 20261214051502_pey_configurable_pilot_amount.sql aplica la misma barrera en la reserva. El tope efectivo se muestra en Smart Collect y en el formulario completo. Intelligence consulta el tope antes de preparar una propuesta CoDi y el emisor lo vuelve a validar al confirmar.
+- Se añadió la leyenda de pruebas de $0.01 MXN y se documentó la activación en Amplify. El máximo de $1,000.00 es una decisión de este piloto. La especificación pública de Pey no publica un máximo para el campo del QR. Antes de habilitar el importe comercial se debe cotejar la capacidad de la cuenta y de la institución financiera.
+- Pasaron 217 pruebas Node, 14 archivos SQL sobre Supabase local, 16 pruebas de webhooks simulados, ESLint, TypeScript y el build. Las reservas SQL y el adaptador simulado cubrieron $0.01, $20, $100, $500 y $1,000 MXN. La migración se ejecutó solo en el stack aislado.
+- Se aplicó y verificó la migración en Supabase de producción. Amplify conservó el tope configurado de $0.01 MXN. La reversión restaura la función anterior mediante una migración correctiva. No se hicieron cobros reales.
+- En el checkout aislado de publicación pasaron 215 de 216 pruebas Node. El único fallo fue el benchmark histórico 020.4.2, ya presente en 28383fc5. El build exacto de publicación pasó.

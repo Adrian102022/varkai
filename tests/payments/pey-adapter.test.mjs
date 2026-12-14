@@ -198,7 +198,9 @@ test("pagos reales apagados por defecto y separados de la simulación", () => {
   assert.equal(on.config.receivingMode, "explicit");
   assert.equal(on.config.maxAmount, "0.01");
   assert.equal(on.config.expirationSeconds, 360);
-  assert.equal(readPeyLiveConfig({ ...liveEnv, PEY_PILOT_MAX_AMOUNT: "0.02" }).reason, "max_amount");
+  for (const amount of ["0", "1000.01", "1.001", "NaN", "1e3", ""]) {
+    assert.equal(readPeyLiveConfig({ ...liveEnv, PEY_PILOT_MAX_AMOUNT: amount }).reason, "max_amount");
+  }
 });
 
 test("configurar una cuenta vinculada requiere un modo explícito y ausencia de ULID bancario", () => {
@@ -275,4 +277,17 @@ test("actualización automática: solo mientras el pago sigue abierto", () => {
   assert.equal(qrDeadline("2026-11-29T12:00:00Z", 900), now + 900_000);
   assert.equal(remainingLabel(now + 61_000, now), "1:01");
   assert.equal(remainingLabel(now - 1, now), "0:00");
+});
+
+
+test("el piloto admite importes configurados y el adaptador los envía exactamente una vez", async () => {
+  for (const amount of ["0.01", "20", "100", "500", "1000"]) {
+    const state = readPeyLiveConfig({ ...liveEnv, PEY_PILOT_MAX_AMOUNT: amount });
+    assert.equal(state.enabled, true);
+    assert.equal(state.config.maxAmount, Number(amount).toFixed(2));
+    const { calls, config } = mock([{ status: 201, body: { id: "fixture", qrString: "fixture", qrImage: "iVBORw0KGgo=" } }]);
+    assert.equal((await createCodiQr(config, { ...input, amount: state.config.maxAmount, expiration: 360 })).kind, "created");
+    assert.equal(calls.length, 1);
+    assert.equal(JSON.parse(calls[0].init.body).amount, Number(amount));
+  }
 });

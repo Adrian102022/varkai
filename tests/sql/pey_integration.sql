@@ -217,6 +217,7 @@ declare
   attempt record;
   replay record;
   poll_attempt record;
+  commercial_amount numeric;
   first_claim record;
   second_claim record;
   poll_transaction text := '01K0000000000000000000009Y';
@@ -229,6 +230,19 @@ begin
     raise exception 'Autorización sin cotejo del portal';
   exception when invalid_parameter_value then null; end;
   binding := public.authorize_pey_credentials(business,owner_id,'api_key_default',null,null,credential,true,true);
+  foreach commercial_amount in array array[0.01,20,100,500,1000] loop
+    select * into attempt from public.begin_pey_qr_with_credentials(business,owner_id,gen_random_uuid(),
+      jsonb_build_array(jsonb_build_object('concept','Prueba','unit_price',commercial_amount::text,'quantity','1')),
+      null,null,null,null,null,'Prueba',360,1000,'api_key_default',credential);
+    if not attempt.claimed or attempt.amount::numeric <> commercial_amount then
+      raise exception 'La reserva simulada cambió el importe %', commercial_amount;
+    end if;
+  end loop;
+  begin
+    perform * from public.begin_pey_qr_with_credentials(business,owner_id,gen_random_uuid(),items,null,null,null,null,null,
+      'Piloto',360,1000.01,'api_key_default',credential);
+    raise exception 'Se aceptó un tope superior al máximo interno';
+  exception when invalid_parameter_value then null; end;
   begin
     perform * from public.begin_pey_qr_with_credentials(business,owner_id,request_key,items,null,null,null,null,null,
       'Piloto',360,0.01,'api_key_default',repeat('b',64));

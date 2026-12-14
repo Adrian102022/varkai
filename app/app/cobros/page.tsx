@@ -59,7 +59,7 @@ export default async function CheckoutPage({ searchParams }: {
   // La simulación y el cobro real se excluyen: la simulación solo existe en loopback y sin Pey activo.
   const showActivePayments = capturing || paymentsTab;
   const simulation = (capturing || paymentsTab || paymentId) ? await localSimulationAvailable() : false;
-  const peyStatus = capturing && !simulation && !draftId ? await readPeyCheckoutStatus(businessId) : null;
+  const peyStatus = capturing && !simulation ? await readPeyCheckoutStatus(businessId) : null;
   const verifyMode = !capturing ? undefined : simulation ? "local" as const : peyStatus?.available ? "pey" as const : undefined;
   const liveState = capturing && !simulation && peyStatus?.available ? peyLiveState() : null;
   const pilotMaxAmount = liveState?.enabled ? liveState.config.maxAmount : null;
@@ -206,7 +206,7 @@ export default async function CheckoutPage({ searchParams }: {
           <CheckoutForm key={businessId + (draftId ?? "")} businessId={businessId} draftKey={"vark-checkout:" + user.id + ":" + businessId + (draftId ? ":" + draftId : "")}
             initialRequest={draft && draftId ? draftId : crypto.randomUUID()} customers={customers.options} assistantDraft={draft}
             newCustomer={customerUrl(businessId, { vista: "nuevo" })} selectedDebt={selectedDebt} selectedCustomer={selectedCustomer}
-            verifyMode={verifyMode} coDiUnavailableReason={coDiUnavailableReason}
+            verifyMode={verifyMode} pilotMaxAmount={pilotMaxAmount} coDiUnavailableReason={coDiUnavailableReason}
             verifyDebts={verifyEnabled ? [...eligible.values()].map(({ id, concept, client_name, pending_amount }) => ({ id, concept, client_name, pending_amount })) : undefined}
           />
         )
@@ -235,6 +235,9 @@ export default async function CheckoutPage({ searchParams }: {
         ? <p role="alert" className="ui-alert ui-alert-error">No se pudo cargar la modalidad de cobro. Revisa el estado antes de iniciar otro.</p>
         : <PayPanel request={payRequest} attempt={qrAttempt} presentation={presentation} source={qrImage}
             deadline={deadline} observedAt={observedAt} />)}
+      {capturing && verifyMode === "pey" && (
+        <p className="text-xs text-muted">Para las pruebas autorizadas de CoDi, usa $0.01 MXN por cobro.</p>
+      )}
       {payment?.request.data && <VerifyReceipt business={businessId} payment={payment} deadline={deadline} observedAt={observedAt}
         balance={linkedDebt ? debts.data[linkedDebt]?.pending_amount : undefined} />}
     </WorkspaceContent>
